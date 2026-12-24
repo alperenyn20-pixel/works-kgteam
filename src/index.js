@@ -305,10 +305,102 @@ async function handleAdminApi(request, env) {
   return json({ error: "Method not allowed" }, 405);
 }
 
+const REQUEST_TYPES = {
+  "admin-application": "Admin başvurusu",
+  support: "Destek talebi",
+  report: "Şikayet / rapor",
+  suggestion: "Öneri / istek"
+};
+async function handleCommunityRequest(request, env) {
+  const kv = env.KINGTEAM_SESSIONS;
+  if (!kv) return json({ error: "KINGTEAM_SESSIONS KV bağlantısı ayarlanmamış." }, 503);
+  let form;
+  try { form = await request.formData(); } catch { return json({ error: "Form verileri okunamadı." }, 400); }
+  const type = String(form.get("type") || "");
+  if (!Object.hasOwn(REQUEST_TYPES, type)) return json({ error: "Form türü geçersiz." }, 400);
+  const remoteAddress = request.headers.get("CF-Connecting-IP") || "unknown";
+  const rateKey = `community-request-rate:${await hmac(remoteAddress, env.KINGTEAM_SESSION_SECRET || "")}`;
+  const rateCount = Number(await kv.get(rateKey) || 0);
+  if (rateCount >= 5) return json({ error: "Kısa sürede çok fazla form gönderdin. Birkaç dakika sonra tekrar dene." }, 429);
+  await kv.put(rateKey, String(rateCount + 1), { expirationTtl: 600 });
+  let fields;
+  try { fields = JSON.parse(String(form.get("fields") || "{}")); } catch { return json({ error: "Form alanları geçersiz." }, 400); }
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) return json({ error: "Form alanları geçersiz." }, 400);
+  const cleanFields = Object.fromEntries(Object.entries(fields).slice(0, 12).map(([label, value]) => [
+    String(label).trim().slice(0, 60), String(value || "").trim().slice(0, 1800)
+  ]).filter(([label, value]) => label && value));
+  if (!Object.keys(cleanFields).length) return json({ error: "Form açıklaması boş olamaz." }, 400);
+  const files = form.getAll("attachments").filter(file => file && typeof file === "object" && typeof file.arrayBuffer === "function" && file.size > 0);
+  if (files.length > 5 || files.reduce((sum, file) => sum + file.size, 0) > 8 * 1024 * 1024) return json({ error: "En fazla 5 dosya ve toplam 8 MB ekleyebilirsin." }, 413);
+  const user = await getSessionUser(request, env);
+  const item = {
+    id: crypto.randomUUID(), type, typeLabel: REQUEST_TYPES[type], fields: cleanFields,
+    files: files.map(file => String(file.name || "Dosya").slice(0, 120)),
+    steamId: user?.steamId || "", sender: user?.name || "Ziyaretçi",
+    status: "new", createdAt: new Date().toISOString(), discordSent: false
+  };
+  const key = "community-requests-v1";
+  const existing = await kv.get(key, "json");
+  const requests = Array.isArray(existing) ? existing : [];
+  requests.unshift(item);
+  await kv.put(key, JSON.stringify(requests.slice(0, 300)));
+
+  let discordSent = false;
+  const webhook = String(env.DISCORD_WEBHOOK_URL || "").trim();
+  if (webhook) {
+    const details = Object.entries(cleanFields).map(([label, value]) => `**${label}**\n${value}`).join("\n\n").slice(0, 1600);
+    const payload = { content: `📨 **${REQUEST_TYPES[type]}**\n${details}${user?.steamId ? `\n\nSteam ID: ${user.steamId}` : ""}`, allowed_mentions: { parse: [] } };
+    try {
+      let discordResponse;
+      if (files.length) {
+        const discordForm = new FormData();
+        discordForm.set("payload_json", JSON.stringify(payload));
+        files.forEach((file, index) => discordForm.append(`files[${index}]`, file, String(file.name || `ek-${index + 1}`)));
+        discordResponse = await fetch(webhook, { method: "POST", body: discordForm, signal: AbortSignal.timeout(12000) });
+      } else {
+        discordResponse = await fetch(webhook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(12000) });
+      }
+      discordSent = discordResponse.ok;
+    } catch (error) { console.error("Discord bildirim isteği başarısız oldu:", error); }
+  }
+  item.discordSent = discordSent;
+  requests[0] = item;
+  await kv.put(key, JSON.stringify(requests.slice(0, 300)));
+  return json({ ok: true, discordSent, item }, 201);
+}
+async function handleAdminRequestsApi(request, env) {
+  const user = await getSessionUser(request, env);
+  if (!user) return json({ error: "Admin paneli için Steam ile giriş yapmalısın." }, 401);
+  if (!ADMIN_STEAM_IDS.has(String(user.steamId))) return json({ error: "Bu işlem için yönetici yetkisi gerekli." }, 403);
+  const kv = env.KINGTEAM_SESSIONS;
+  if (!kv) return json({ error: "KINGTEAM_SESSIONS KV bağlantısı ayarlanmamış." }, 503);
+  const key = "community-requests-v1";
+  if (request.method === "GET") {
+    const stored = await kv.get(key, "json");
+    return json({ ok: true, requests: Array.isArray(stored) ? stored : [] });
+  }
+  if (request.method === "PATCH") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Geçersiz istek." }, 400); }
+    const id = String(body.id || ""), status = String(body.status || "");
+    if (!id || !["new", "seen", "closed"].includes(status)) return json({ error: "Başvuru durumu geçersiz." }, 400);
+    const stored = await kv.get(key, "json");
+    const requests = Array.isArray(stored) ? stored : [];
+    const item = requests.find(entry => entry.id === id);
+    if (!item) return json({ error: "Başvuru bulunamadı." }, 404);
+    item.status = status;
+    await kv.put(key, JSON.stringify(requests));
+    return json({ ok: true, item });
+  }
+  return json({ error: "Method not allowed" }, 405);
+}
+
 async function handleRequest(request, env) {
   const url = new URL(request.url), path = url.pathname;
   if (path === "/api/ads" && ["GET", "POST", "DELETE"].includes(request.method)) return handleAdsApi(request, env);
   if (path === "/api/admin/ads" && ["GET", "DELETE"].includes(request.method)) return handleAdminApi(request, env);
+  if (path === "/api/requests" && request.method === "POST") return handleCommunityRequest(request, env);
+  if (path === "/api/admin/requests" && ["GET", "PATCH"].includes(request.method)) return handleAdminRequestsApi(request, env);
   if (path === "/api/invites" && ["GET", "POST", "PATCH"].includes(request.method)) return handleInvitesApi(request, env);
   if (path === "/api/auth/steam" && request.method === "GET") return startSteamLogin(request);
   if (path === CALLBACK_PATH && request.method === "GET") return steamCallback(request, env);
