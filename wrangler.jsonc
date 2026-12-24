@@ -12,11 +12,11 @@
   "kv_namespaces": [
     {
       "binding": "KINGTEAM_SESSIONS",
-      "id": "daca5e5970734e3986b6e86f8c82d"
+      "id": "daca5e5970734e3986f6b86e68f6c82d"
     },
     {
       "binding": "SESSIONS",
-      "id": "daca5e5970734e3986b6e86f8c82d"
+      "id": "daca5e5970734e3986f6b86e68f6c82d"
     }
   ]
 }
