@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "works-kgteam",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "KINGTEAM_SESSIONS",
+      "id": "daca5e5970734e3986b6e86f8c82d"
+    }
+  ]
+}
