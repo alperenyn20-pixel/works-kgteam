@@ -642,7 +642,7 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
   <div class="server-combined-grid">
     <div class="server-info-column">
       <h3>Sunucu Bilgileri</h3>
-      <div class="stat"><span>Sunucu IP</span><strong>—</strong></div>
+      <div class="stat"><span>Sunucu IP</span><strong id="serverAddressDisplay">157.85.85.77:25954</strong></div>
       <div class="stat"><span>Harita Boyutu</span><strong>—</strong></div>
       <div class="stat"><span>Son Wipe</span><strong>—</strong></div>
       <div class="stat"><span>Sonraki Wipe</span><strong>—</strong></div>
@@ -650,10 +650,11 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
     <div class="server-live-column">
       <h3><span class="mark">◉</span>Canlı Sunucu Durumu</h3>
       <span class="status-pill"><span class="status-dot"></span> </span>
-      <div class="stat"><span>Sunucu Durumu</span><strong>—</strong></div>
-      <div class="stat"><span>Oyuncu Sayısı</span><strong>—</strong></div>
+      <div class="stat"><span>Sunucu Durumu</span><strong id="serverStatusValue">Kontrol ediliyor…</strong></div>
+      <div class="stat"><span>Oyuncu Sayısı</span><strong id="serverPlayerCount">-- / 30</strong></div>
       <div class="feature-links">
         <button class="feature-btn" type="button" id="copyServerIp">IP'yi Kopyala</button>
+        <a class="feature-btn" id="joinRustServer" href="steam://connect/dual-magenta-centipede.shockbyte.gg:25954">Rust'ta Katıl</a>
         <a class="feature-btn discord-feature-btn" href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener noreferrer" aria-label="Discord sunucusuna katıl" title="Discord">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18 18 0 0 0 5.5 2.8l1.2-2a11.7 11.7 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.7 11.7 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.9-3.2-12.4ZM8.8 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
           
@@ -943,18 +944,33 @@ function closePlayerProfile(){
 
 <script>
 (function(){
+  const address='157.85.85.77:25954';
   const copyButton=document.getElementById('copyServerIp');
   const feedback=document.getElementById('copyFeedback');
   if(copyButton){
     copyButton.addEventListener('click',async()=>{
       try{
-        await navigator.clipboard.writeText('Sunucu bilgisi henüz açıklanmadı');
-        feedback.textContent='Sunucu IP adresi kopyalandı!';
+        await navigator.clipboard.writeText(address);
+        feedback.textContent='Sunucu IP adresi kopyalandı: '+address;
       }catch(e){
-        feedback.textContent='Sunucu IP bilgisi henüz açıklanmadı.';
+        feedback.textContent='Sunucu IP adresi: '+address;
       }
     });
   }
+  async function refreshServerStatus(){
+    const status=document.getElementById('serverStatusValue');
+    const players=document.getElementById('serverPlayerCount');
+    const badge=document.querySelector('#server .server-live-column .status-pill');
+    try{
+      const response=await fetch('/api/server-status',{cache:'no-store'});
+      const data=await response.json();
+      const online=response.ok&&data.online;
+      if(status)status.textContent=online?'Çevrimiçi':response.ok?'Çevrimdışı':'Durum alınamadı';
+      if(players)players.textContent=online?`${data.players} / ${data.maxPlayers}`:`— / ${data.maxPlayers||30}`;
+      if(badge){const dot=document.createElement('span');dot.className='status-dot';dot.style.background=online?'#50df7d':'#d69b32';badge.replaceChildren(dot,document.createTextNode(online?' ÇEVRİMİÇİ':' ÇEVRİMDIŞI'));}
+    }catch(e){if(status)status.textContent='Durum alınamadı';if(players)players.textContent='— / 30';}
+  }
+  refreshServerStatus();window.setInterval(refreshServerStatus,60000);
   // Wipe date is intentionally unset until the server's real schedule is confirmed.
   const wipeAt='';
   const clock=document.getElementById('wipeClock');
