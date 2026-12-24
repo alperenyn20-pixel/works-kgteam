@@ -1,3 +1,4 @@
+```json
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "works-kgteam",
@@ -12,6 +13,11 @@
     {
       "binding": "KINGTEAM_SESSIONS",
       "id": "daca5e5970734e3986b6e86f8c82d"
+    },
+    {
+      "binding": "SESSIONS",
+      "id": "daca5e5970734e3986b6e86f8c82d"
     }
   ]
 }
+```
