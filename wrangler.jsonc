@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "kingteam-workers",
+  "name": "works-kgteam",
   "main": "src/index.js",
   "compatibility_date": "2026-12-24",
   "assets": {
