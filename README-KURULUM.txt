@@ -33,3 +33,30 @@ GELİŞTİRME
 npm install
 npm run dev
 npm run deploy
+
+
+ORTAK OYUNCU/KLAN İLANLARI - ZORUNLU CLOUDFLARE AYARI
+1) Cloudflare > Workers & Pages > works-kgteam > Settings > Bindings.
+2) Add binding > KV namespace seç.
+3) Variable name / Binding name: KINGTEAM_SESSIONS
+4) Daha önce oluşturduğun KINGTEAM_SESSIONS KV namespace'ini seç ve kaydet.
+5) Worker'ı yeniden deploy et.
+İlanlar Steam ile giriş yapan kullanıcılar arasında ortak tutulur. İlanı yalnızca oluşturan Steam hesabı silebilir.
+
+Steam ilan profili: Steam ile giriş zorunludur. Rust saatleri Steam Web API üzerinden okunur; Steam profilindeki oyun ayrıntıları gizliyse 'Gizli veya alınamadı' görünür. STEAM_API_KEY Worker Secret olarak tanımlı olmalıdır.
+
+
+ACİL İLAN 404 DÜZELTMESİ
+Önceki pakette public/index.html güncellenmiş, ancak Cloudflare Worker'daki /api/ads rotası canlıya alınmamış. Bu nedenle tarayıcı /api/ads isteğinde HTTP 404 alıyordu.
+Bu pakette hem public/index.html hem de src/index.js birlikte bulunur.
+GitHub deposunda:
+- public/index.html dosyasını pakettekiyle değiştirin.
+- src/index.js dosyasını pakettekiyle değiştirin.
+Ardından Cloudflare Worker için yeniden deploy edin.
+Cloudflare Settings > Bindings altında:
+- Static Assets binding: ASSETS (mevcut ayarı koruyun)
+- KV namespace binding adı: KINGTEAM_SESSIONS
+Bu KV binding mevcut namespace'inize bağlı olmalı. Eksikse /api/ads bu kez 503 ile açık hata döndürür.
+Deploy sonrası kontrol:
+- https://works-kgteam.alperenyn20-dfd.workers.dev/api/ads adresini giriş yapılmış tarayıcıda açınca JSON yanıtı gelmeli.
+- Giriş yapılmamışsa 401 JSON beklenir; 404 olmamalı.

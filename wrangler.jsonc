@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "works-kgteam",
   "main": "src/index.js",
@@ -13,5 +13,8 @@
       "binding": "KINGTEAM_SESSIONS",
       "id": "daca5e5970734e3986f6b86e68f6c82d"
     }
-  ]
+  ],
+  "secrets": {
+    "required": ["KINGTEAM_SESSION_SECRET", "STEAM_API_KEY"]
+  }
 }
