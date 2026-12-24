@@ -395,8 +395,27 @@ async function handleAdminRequestsApi(request, env) {
   return json({ error: "Method not allowed" }, 405);
 }
 
+const RUST_SERVER = { address: "157.85.85.77:25954", queryAddress: "157.85.85.77:25955", joinAddress: "dual-magenta-centipede.shockbyte.gg:25954" };
+async function handleServerStatus() {
+  const endpoint = new URL("https://api.steampowered.com/ISteamApps/GetServersAtAddress/v1/");
+  endpoint.searchParams.set("addr", RUST_SERVER.queryAddress);
+  try {
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(10000) });
+    if (!response.ok) return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30, error: "Steam sunucu sorgusu başarısız." }, 502, { "Cache-Control": "public, max-age=15" });
+    const result = await response.json();
+    const servers = Array.isArray(result.response?.servers) ? result.response.servers : [];
+    const server = servers.find(item => Number(item.appid) === 252490) || servers[0];
+    if (!server) return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30 }, 200, { "Cache-Control": "public, max-age=20" });
+    return json({ online: true, address: RUST_SERVER.address, name: String(server.name || "KING TEAM").slice(0, 100), players: Number(server.players) || 0, maxPlayers: Number(server.max_players) || 30, map: String(server.map || "") }, 200, { "Cache-Control": "public, max-age=20" });
+  } catch (error) {
+    console.error("Rust sunucu durumu alınamadı:", error);
+    return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30, error: "Sunucu durumu alınamadı." }, 502, { "Cache-Control": "public, max-age=15" });
+  }
+}
+
 async function handleRequest(request, env) {
   const url = new URL(request.url), path = url.pathname;
+  if (path === "/api/server-status" && request.method === "GET") return handleServerStatus();
   if (path === "/api/ads" && ["GET", "POST", "DELETE"].includes(request.method)) return handleAdsApi(request, env);
   if (path === "/api/admin/ads" && ["GET", "DELETE"].includes(request.method)) return handleAdminApi(request, env);
   if (path === "/api/requests" && request.method === "POST") return handleCommunityRequest(request, env);
