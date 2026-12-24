@@ -15,6 +15,6 @@
     }
   ],
   "secrets": {
-    "required": ["KINGTEAM_SESSION_SECRET", "STEAM_API_KEY"]
+    "required": ["KINGTEAM_SESSION_SECRET", "STEAM_API_KEY", "DISCORD_WEBHOOK_URL"]
   }
 }
