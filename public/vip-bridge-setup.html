@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KINGTEAM VIP Otomasyon Kurulumu</title>
+<style>
+body{margin:0;background:#090807;color:#f0e7d5;font:16px/1.6 Arial,sans-serif;display:grid;min-height:100vh;place-items:center}
+main{width:min(680px,calc(100% - 32px));padding:28px;border:1px solid #72532d;border-radius:14px;background:#17130e}
+h1{margin-top:0;color:#f0c45c}button{padding:12px 18px;margin:8px 8px 8px 0;border:0;border-radius:7px;background:#e0ad45;color:#171006;font-weight:800;cursor:pointer}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;border-radius:8px;background:#080706;color:#9df5ae}
+code{color:#9df5ae}
+</style>
+</head>
+<body><main>
+<h1>KINGTEAM VIP otomasyonu</h1>
+<p>Önce siteye Steam hesabınla giriş yap. Shopier bağlantısını yalnızca KINGTEAM yöneticisi kurabilir.</p>
+<button id="setup">Shopier sipariş bildirimini kur</button>
+<button id="token">Sunucu bağlantı anahtarını göster</button>
+<p id="result">Hazır.</p>
+<p>Anahtarı yalnızca Shockbyte sunucusundaki <code>KingTeamVipBridge.json</code> ayarına yapıştır. Anahtarı Discord’da veya sohbette paylaşma.</p>
+<script>
+const result=document.getElementById("result");
+async function call(path,method){
+ result.textContent="İşleniyor...";
+ try{
+  const response=await fetch(path,{method,credentials:"same-origin",headers:{"Accept":"application/json"}});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||"İstek başarısız oldu.");
+  if(data.token){result.textContent="Sunucu anahtarı (yalnızca senin admin oturumunda görünür):\n"+data.token;}
+  else if(data.alreadyConfigured) result.textContent="Shopier bildirimi daha önce kurulmuş.";
+  else if(data.created) result.textContent="Shopier sipariş bildirimi kuruldu.";
+  else result.textContent=JSON.stringify(data,null,2);
+ }catch(error){result.textContent=error.message+" Önce siteye Steam ile giriş yaptığını kontrol et.";}
+}
+document.getElementById("setup").addEventListener("click",()=>call("/api/admin/shopier/setup","POST"));
+document.getElementById("token").addEventListener("click",()=>call("/api/admin/vip-bridge/token","GET"));
+</script>
+</main></body></html>
