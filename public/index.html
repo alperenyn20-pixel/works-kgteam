@@ -1891,6 +1891,12 @@ async function purchaseKingTeamVip(){
         <button type="button" class="task-claim" data-task="youtube">Ödülü Al</button>
       </div>
       <small class="task-disclaimer">Discord ve YouTube görev ödülleri, üyelik doğrulaması bağlanana kadar kapalıdır.</small>
+      <div class="kcoin-task-row" style="margin-top:12px">
+        <div><b>🎟 Promosyon kodu</b><small>Sana özel kodu girerek KingCoin kazan.</small></div>
+        <input id="kingCoinPromoCode" autocomplete="off" placeholder="Promosyon kodu" style="min-width:140px;padding:9px;border:1px solid #594027;border-radius:6px;background:#0b0907;color:#fff">
+        <button type="button" id="kingCoinPromoRedeem" class="task-claim">Kodu Kullan</button>
+      </div>
+      <small id="kingCoinPromoFeedback" aria-live="polite"></small>
     </section>
   </section>
 </div>
@@ -2589,6 +2595,39 @@ function showKingteamRemoveConfirm(){return new Promise(resolve=>{const modal=do
 #kcoinModalBackdrop .daily-wheel-wrap{display:grid!important;visibility:visible!important;opacity:1!important;min-height:174px!important}
 #kcoinModalBackdrop .kt-reel-window,#kcoinModalBackdrop #dailyCoinWheel{display:block!important;visibility:visible!important;opacity:1!important}
 </style>
+<script id="kingteam-promo-and-admin-login">
+(()=>{
+ const code=document.getElementById('kingCoinPromoCode'),redeem=document.getElementById('kingCoinPromoRedeem'),feedback=document.getElementById('kingCoinPromoFeedback');
+ redeem?.addEventListener('click',async()=>{
+   const value=(code?.value||'').trim();if(!value){if(feedback)feedback.textContent='Promosyon kodunu yaz.';return;}
+   redeem.disabled=true;if(feedback)feedback.textContent='Kod doğrulanıyor…';
+   try{
+     const r=await fetch('/api/wallet/promo-redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:value})}),d=await r.json();
+     if(!r.ok)throw Error(d.error||'Kod kullanılamadı.');
+     if(feedback)feedback.textContent='10.000 KingCoin eklendi.';if(code)code.value='';
+     await window.refreshKingTeamWallet?.();
+   }catch(e){if(feedback)feedback.textContent=e.message;}
+   finally{redeem.disabled=false;}
+ });
+ const host=document.getElementById('ktAdminVisitors'),search=document.getElementById('ktAdminVisitorSearch'),range=document.getElementById('ktAdminVisitorRange');
+ let events=[];
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function render(){
+   if(!host)return;
+   const q=(search?.value||'').trim().toLocaleLowerCase('tr-TR'),days=range?.value||'all',cutoff=days==='all'?0:Date.now()-Number(days)*86400000;
+   const rows=events.filter(x=>(!cutoff||Number(x.createdAt)>=cutoff)&&[x.name,x.steamId].join(' ').toLocaleLowerCase('tr-TR').includes(q));
+   host.innerHTML=rows.length?rows.map(x=>'<div class="kt-admin-row"><div class="meta"><b>'+esc(x.name)+'</b><small>Steam ID: '+esc(x.steamId)+' · '+esc(new Date(Number(x.createdAt)).toLocaleString('tr-TR'))+'</small></div></div>').join(''):'<div class="kt-admin-empty">Filtreye uyan Steam girişi yok.</div>';
+ }
+ async function load(){
+   if(!host)return;host.textContent='Yükleniyor…';
+   try{const r=await fetch('/api/admin/visitors',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Kayıtlar alınamadı.');events=Array.isArray(d.events)?d.events:[];render();}
+   catch(e){host.textContent=e.message;}
+ }
+ document.getElementById('ktAdminButton')?.addEventListener('click',load);
+ document.getElementById('ktAdminVisitorRefresh')?.addEventListener('click',load);
+ search?.addEventListener('input',render);range?.addEventListener('change',render);
+})();
+</script>
 </body>
 </html>
 
@@ -2703,7 +2742,15 @@ r) repeat(4,minmax(0,1fr))}
 #ktAdminOverlay{display:none;position:fixed;inset:0;z-index:99999;background:#000d;backdrop-filter:blur(7px);padding:18px;overflow:auto}#ktAdminOverlay.open{display:block}.kt-admin-box{max-width:980px;margin:4vh auto;background:#11151a;border:1px solid #b88c3d;border-radius:16px;padding:20px;color:#f5ead4;box-shadow:0 25px 90px #000}.kt-admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #594522;padding-bottom:14px}.kt-admin-head h2{margin:0;color:#ffcf69}.kt-admin-close,.kt-admin-delete{border:1px solid #785b2c;background:#241b10;color:#ffe0a0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:800}.kt-admin-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #333;flex-wrap:wrap}.kt-admin-row img{width:42px;height:42px;object-fit:cover;border-radius:50%}.kt-admin-row .meta{flex:1;min-width:180px}.kt-admin-row small{display:block;color:#b9ad99;margin-top:4px}.kt-admin-delete{border-color:#9c3d36;color:#ffc0b9;background:#301311}.kt-admin-empty{padding:25px;text-align:center;color:#c4b69e}
 @media(max-width:600px){#ktAdminButton{padding:7px 8px;font-size:11px}#ktToastHost{right:10px;top:72px}}
 </style>
-<div id="ktAdminOverlay" aria-hidden="true"><section class="kt-admin-box"><div class="kt-admin-head"><div><h2>♛ KINGTEAM Yönetim Paneli</h2><small id="ktAdminWho">Yönetici doğrulanıyor…</small></div><button class="kt-admin-close" id="ktAdminClose">Kapat ✕</button></div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0"><b>Aktif ilanlar</b><input id="ktAdminSearch" type="search" placeholder="Oyuncu, Steam ID, klan veya iletişim ara" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7"><button class="kt-admin-close" id="ktAdminRefresh">Yenile</button></div><div id="ktAdminList">Yükleniyor…</div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0 12px"><b>Gelen başvuru ve mesajlar</b><button class="kt-admin-close" id="ktAdminRequestRefresh">Yenile</button></div><div id="ktAdminRequests">Yükleniyor…</div></section></div>
+<div id="ktAdminOverlay" aria-hidden="true"><section class="kt-admin-box"><div class="kt-admin-head"><div><h2>♛ KINGTEAM Yönetim Paneli</h2><small id="ktAdminWho">Yönetici doğrulanıyor…</small></div><button class="kt-admin-close" id="ktAdminClose">Kapat ✕</button></div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0"><b>Aktif ilanlar</b><input id="ktAdminSearch" type="search" placeholder="Oyuncu, Steam ID, klan veya iletişim ara" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7"><button class="kt-admin-close" id="ktAdminRefresh">Yenile</button></div><div id="ktAdminList">Yükleniyor…</div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0 12px"><b>Gelen başvuru ve mesajlar</b><button class="kt-admin-close" id="ktAdminRequestRefresh">Yenile</button></div><div id="ktAdminRequests">Yükleniyor…</div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0 10px">
+  <b>Steam giriş kayıtları</b>
+  <input id="ktAdminVisitorSearch" type="search" placeholder="İsim veya SteamID filtrele" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7">
+  <select id="ktAdminVisitorRange" style="background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7"><option value="all">Tüm kayıtlar</option><option value="1">Son 24 saat</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select>
+  <button class="kt-admin-close" id="ktAdminVisitorRefresh">Yenile</button>
+</div>
+<small>Yalnızca Steam ile başarılı girişler kaydedilir; ziyaretçilerin IP adresleri tutulmaz.</small>
+<div id="ktAdminVisitors">Kayıtları yüklemek için admin panelini aç.</div></section></div>
 <script id="kingteam-admin-panel">
 (()=>{
  const overlay=document.getElementById('ktAdminOverlay'),list=document.getElementById('ktAdminList');
