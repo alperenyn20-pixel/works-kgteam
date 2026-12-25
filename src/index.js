@@ -158,7 +158,11 @@ async function getSessionUser(request, env) {
 }
 const ADMIN_STEAM_IDS = new Set(["76561199192137522", "76561199415153489"]);
 const PERSONAL_PROMO_CODE = "KG-RIHLET-ER-2026";
-const LIMITED_PROMO_CODE = "KG-500K-2X-7Q4M-9X2P";
+const LIMITED_PROMO_CODE_SHA256 = "d58c9e132a81325dd909d2296e9737a77cc1e4d6a082b3f53b610943127aa64a";
+async function sha256Hex(value) {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value))));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+}
 const AD_TTL_MS = 24 * 60 * 60 * 1000;
 function pruneExpiredAds(value) {
   const data = value && typeof value === "object" ? value : { players: [], clans: [] };
@@ -627,7 +631,7 @@ export class KingTeamWalletDO {
     if (url.pathname === "/internal/promo-redeem") {
       const code = String(body.code || "").trim().toUpperCase();
       const personalCode = code === PERSONAL_PROMO_CODE && steamId === "76561199192137522";
-      const limitedCode = code === LIMITED_PROMO_CODE;
+      const limitedCode = await sha256Hex(code) === LIMITED_PROMO_CODE_SHA256;
       if (!personalCode && !limitedCode) return this.response({ error: "Kod geçersiz veya bu Steam hesabında kullanılamaz." }, 403);
       const result = this.ctx.storage.transactionSync(() => {
         const exists = sql.exec("SELECT code FROM promo_redemptions WHERE code = ? AND steam_id = ?", code, steamId).toArray()[0];
