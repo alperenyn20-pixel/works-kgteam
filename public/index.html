@@ -1202,6 +1202,7 @@ document.querySelectorAll('.local-form input[type="file"]').forEach(input=>{
       </div>
       <button id="vipPaymentContinue" class="vip-detail-buy vip-payment-buy" type="button" onclick="continueVipPayment()">Shopier’de öde</button>
       <p id="vipCoinPurchaseFeedback" class="vip-detail-note" aria-live="polite"></p>
+      <p id="vipModalCurrentMembership" class="vip-detail-note" aria-live="polite">Mevcut üyelik kontrol ediliyor...</p>
       <p class="vip-detail-note">Shopier sipariş notuna yazacağın SteamID: <b id="vipPurchaseSteamId">Steam ile giriş yapınca görünür</b>. VIP süresi 30 gündür.</p>
     </div>
   </section>
@@ -1260,6 +1261,13 @@ function updateVipPaymentButton(){
  const method=selectedVipPaymentMethod();
  const rank=window.currentKingTeamVipRank;
  const data=vipPackages[rank];
+ const membership=window.kingTeamWallet?.getMembership?.();
+ const active=membership&&Number(membership.expiresAt)>Date.now();
+ if(active&&membership.rank===rank){
+  button.disabled=true;
+  button.textContent='✓ MEVCUT ÜYELİK';
+  return;
+ }
  if(method==='kingcoin'&&data){
   const cost=data.coinCost||0,balance=window.kingTeamWallet?.getBalance?.()||0;
   button.disabled=balance<cost;
@@ -1275,8 +1283,15 @@ function selectVipPaymentMethod(method){
  document.querySelectorAll('[data-payment-choice]').forEach(card=>card.classList.toggle('is-selected',card.dataset.paymentChoice===selected));
  updateVipPaymentButton();
 }
+function confirmVipRankSwitch(rank){
+ const membership=window.kingTeamWallet?.getMembership?.();
+ if(!membership||Number(membership.expiresAt)<=Date.now()||membership.rank===rank)return true;
+ return window.confirm('Şu an '+membership.rank+' VIP üyeliğin var. '+rank+' VIP alırsan mevcut üyeliğin yerine geçer; süreler birikmez ve yeni üyelik 30 gün olarak başlar. Devam edilsin mi?');
+}
 function continueVipPayment(){
- if(selectedVipPaymentMethod()==='kingcoin')return window.purchaseVipWithCoins?.(window.currentKingTeamVipRank);
+ const rank=window.currentKingTeamVipRank;
+ if(!confirmVipRankSwitch(rank))return;
+ if(selectedVipPaymentMethod()==='kingcoin')return window.purchaseVipWithCoins?.(rank,true);
  return window.purchaseKingTeamVip?.();
 }
 function markVipCoinPurchaseSuccess(){
@@ -2438,6 +2453,8 @@ header .nav>nav>a:hover{
     }
     const membershipBox=document.getElementById('vipCurrentMembership');
     if(membershipBox)membershipBox.textContent=membershipText;
+    const modalMembership=document.getElementById('vipModalCurrentMembership');
+    if(modalMembership)modalMembership.textContent=membershipText;
     const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
     document.querySelectorAll('.coin-vip-buy').forEach(button=>{
       const cost=costs[button.dataset.rank]||Infinity;
@@ -2473,13 +2490,14 @@ header .nav>nav>a:hover{
     state.loading=false;render();
     return state.balance!==null;
   }
-  window.kingTeamWallet={getBalance:()=>Number(state.balance)||0,refresh:loadWallet};
+  window.kingTeamWallet={getBalance:()=>Number(state.balance)||0,getMembership:()=>state.membership,refresh:loadWallet};
   window.refreshKingTeamWallet=loadWallet;
   window.kingTeamCoinFeedback=()=>{
     const modal=document.getElementById('vipDetailBackdrop');
     return document.getElementById(modal?.classList.contains('is-open')?'vipCoinPurchaseFeedback':'coinPurchaseFeedback');
   };
-  window.purchaseVipWithCoins=async function(rank){
+  window.purchaseVipWithCoins=async function(rank,alreadyConfirmed=false){
+    if(!alreadyConfirmed&&!window.confirmVipRankSwitch?.(rank))return;
     const loggedIn=await window.kingTeamRequireSteam?.();
     if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
     if(state.balance===null&&!await loadWallet()){window.kingTeamVipLoginPrompt?.();return;}
