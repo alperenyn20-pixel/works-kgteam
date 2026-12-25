@@ -175,7 +175,7 @@ export async function getVipBridgeJobs(request, env) {
       if (Array.isArray(walletJobs.jobs)) jobs.push(...walletJobs.jobs);
     }
   }
-  return reply({ jobs: jobs.slice(0, 100) });
+  return reply({ jobs });
 }
 export async function acknowledgeVipBridgeJob(request, env) {
   const kv = env.KINGTEAM_SESSIONS;
