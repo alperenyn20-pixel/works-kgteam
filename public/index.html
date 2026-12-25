@@ -2551,7 +2551,7 @@ header .nav>nav>a:hover{
     const button=document.getElementById('vipPaymentContinue');
     if(button){button.disabled=true;button.textContent='İŞLENİYOR...';}
     try{
-      const response=await fetch('/api/wallet/vip-purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank,requestId:crypto.randomUUID()})});
+      const response=await fetch('/api/wallet/vip-purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank,requestId:crypto.randomUUID(),replaceMembership:!!alreadyConfirmed})});
       const data=await response.json().catch(()=>({}));
       if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.membership=data.wallet.membership||null;state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;render();}
       if(!response.ok)throw new Error(data.error||'Satın alma tamamlanamadı.');
@@ -2867,7 +2867,16 @@ r) repeat(4,minmax(0,1fr))}
     <label>Kullanım sayısı<br><input id="ktAdminVipUses" type="number" min="1" max="1000" value="1" style="margin-top:5px;width:110px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
     <button id="ktAdminVipCreate" class="kt-admin-close" type="button">VIP kodu oluştur</button>
   </div>
-  <div id="ktAdminVipPromoResult" style="margin-top:12px;overflow-wrap:anywhere"></div>
+  <div id="ktAdminCoinPromoBox" style="margin-top:14px;padding:16px;border:1px solid #594522;border-radius:12px;background:#0b1014">
+    <h3 style="margin:0 0 8px;color:#ffcf69">KingCoin promosyon kodu oluştur</h3>
+    <p style="margin:0 0 14px;color:#b9ad99">Miktarı ve kullanım sayısını seç. Kod oluşturulunca yalnızca bir kez gösterilir.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+      <label>Verilecek KingCoin<br><input id="ktAdminCoinAmount" type="number" min="1" max="100000000" value="500000" style="margin-top:5px;width:150px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
+      <label>Kullanım sayısı<br><input id="ktAdminCoinUses" type="number" min="1" max="1000" value="1" style="margin-top:5px;width:110px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
+      <button id="ktAdminCoinCreate" class="kt-admin-close" type="button">KingCoin kodu oluştur</button>
+    </div>
+    <div id="ktAdminCoinPromoResult" style="margin-top:12px;overflow-wrap:anywhere"></div>
+  </div>
 </div></section></div>
 <script id="kingteam-admin-panel">
 (()=>{
@@ -2894,6 +2903,7 @@ r) repeat(4,minmax(0,1fr))}
  document.getElementById('ktAdminRequests').addEventListener('click',async e=>{const button=e.target.closest('[data-request-id]');if(!button)return;button.disabled=true;try{const r=await fetch('/api/admin/requests',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:button.dataset.requestId,status:button.dataset.status})}),d=await r.json();if(!r.ok)throw Error(d.error||'Durum güncellenemedi.');await loadRequests();}catch(error){button.disabled=false;alert(error.message);}});
  list.addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(!window.confirm('Bu ilanı kalıcı olarak silmek istiyor musun?'))return;b.disabled=true;try{const r=await fetch('/api/admin/ads',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:b.dataset.type,id:b.dataset.id})}),d=await r.json();if(!r.ok)throw Error(d.error||'Silinemedi');await load();}catch(err){list.insertAdjacentHTML('afterbegin','<div class="kt-admin-empty"></div>');list.querySelector('.kt-admin-empty').textContent=err.message;b.disabled=false;}});
  document.getElementById('ktAdminVipCreate').addEventListener('click',async()=>{const button=document.getElementById('ktAdminVipCreate'),out=document.getElementById('ktAdminVipPromoResult');button.disabled=true;out.textContent='Kod hazırlanıyor…';try{const r=await fetch('/api/admin/vip-promo-codes',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank:document.getElementById('ktAdminVipRank').value,days:Number(document.getElementById('ktAdminVipDays').value),maxUses:Number(document.getElementById('ktAdminVipUses').value)})}),d=await r.json();if(!r.ok)throw Error(d.error||'Kod hazırlanamadı.');out.innerHTML='<b>'+esc(d.rank)+' VIP · '+esc(d.days)+' gün · '+esc(d.maxUses)+' kullanım</b><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><code id="ktAdminVipGeneratedCode" style="flex:1;padding:10px;background:#050708;border:1px solid #594522;border-radius:6px;color:#ffcf69"></code><button id="ktAdminVipCopy" class="kt-admin-close" type="button">Kopyala</button></div><small style="display:block;margin-top:6px;color:#ffb5a8">Bu kod tekrar gösterilmeyecek; güvenli bir yere kaydet.</small>';document.getElementById('ktAdminVipGeneratedCode').textContent=d.code;document.getElementById('ktAdminVipCopy').addEventListener('click',async()=>{await navigator.clipboard.writeText(d.code);document.getElementById('ktAdminVipCopy').textContent='Kopyalandı';});}catch(err){out.textContent=err.message;}finally{button.disabled=false;}});
+ document.getElementById('ktAdminCoinCreate').addEventListener('click',async()=>{const button=document.getElementById('ktAdminCoinCreate'),out=document.getElementById('ktAdminCoinPromoResult');button.disabled=true;out.textContent='Kod hazırlanıyor…';try{const r=await fetch('/api/admin/coin-promo-codes',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:Number(document.getElementById('ktAdminCoinAmount').value),maxUses:Number(document.getElementById('ktAdminCoinUses').value)})}),d=await r.json();if(!r.ok)throw Error(d.error||'Kod hazırlanamadı.');out.innerHTML='<b>'+esc(Number(d.amount).toLocaleString('tr-TR'))+' KingCoin · '+esc(d.maxUses)+' kullanım</b><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><code id="ktAdminCoinGeneratedCode" style="flex:1;padding:10px;background:#050708;border:1px solid #594522;border-radius:6px;color:#ffcf69"></code><button id="ktAdminCoinCopy" class="kt-admin-close" type="button">Kopyala</button></div><small style="display:block;margin-top:6px;color:#ffb5a8">Bu kod tekrar gösterilmeyecek; güvenli bir yere kaydet.</small>';document.getElementById('ktAdminCoinGeneratedCode').textContent=d.code;document.getElementById('ktAdminCoinCopy').addEventListener('click',async()=>{await navigator.clipboard.writeText(d.code);document.getElementById('ktAdminCoinCopy').textContent='Kopyalandı';});}catch(err){out.textContent=err.message;}finally{button.disabled=false;}});
  overlay.addEventListener('click',e=>{if(e.target===overlay)document.getElementById('ktAdminClose').click();});
  fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(u=>{if(u.authenticated&&u.isAdmin){btn.style.display='inline-flex';}}).catch(()=>{});
 })();
@@ -2925,7 +2935,7 @@ r) repeat(4,minmax(0,1fr))}
      const response=await fetch('/api/wallet/promo-redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
      const data=await response.json().catch(()=>({}));
      if(!response.ok)throw Error(data.error||'Kod kullanılamadı.');
-     if(feedback)feedback.textContent='10.000 KingCoin eklendi.';
+     if(feedback)feedback.textContent=(Number(data.amount)||0).toLocaleString('tr-TR')+' KingCoin eklendi.';
      if(input)input.value='';
      await window.refreshKingTeamWallet?.();
    }catch(error){if(feedback)feedback.textContent=error.message;}
