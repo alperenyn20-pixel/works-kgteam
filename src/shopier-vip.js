@@ -31,8 +31,11 @@ async function signatureMatches(rawBody, token, header) {
   const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody)));
   const standard = bytesToBase64(digest);
   const urlSafe = standard.replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+  const hex = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
   const supplied = header.trim().replace(/^sha256=/i, "");
-  return constantTimeEqual(supplied, standard) || constantTimeEqual(supplied, urlSafe);
+  const normalized = supplied.replace(/=+$/, "");
+  return constantTimeEqual(supplied, standard) || constantTimeEqual(normalized, standard.replace(/=+$/, "")) ||
+    constantTimeEqual(normalized, urlSafe) || constantTimeEqual(supplied.toLowerCase(), hex);
 }
 function orderIdFrom(payload) {
   const candidate = payload?.order || payload?.data?.order || payload?.data || payload;
