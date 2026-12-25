@@ -1187,18 +1187,14 @@ document.querySelectorAll('.local-form input[type="file"]').forEach(input=>{
       </div>
       <div class="vip-detail-prices">
         <div><small>Aylık ücret</small><b id="vipDetailPrice">₺100 / Ay</b></div>
-        <div><small>KingCoin bedeli</small><b id="vipDetailCoins">1.000 KCoin</b></div>
+        <div><small>Ödeme yöntemi</small><b id="vipDetailPayment">Shopier</b></div>
       </div>
       <div class="vip-checkout-method">
-        <div><span class="vip-checkout-coin">✦</span><span><b>KingCoin bakiyesi</b><small>Mevcut bakiyen: <strong id="vipPurchaseBalance">1.500 KCoin</strong></small></span></div>
-        <span class="vip-checkout-selected">SEÇİLİ</span>
+        <div><span class="vip-checkout-card">▣</span><span><b>Shopier ile ödeme</b><small>Shopier ödeme notuna aşağıdaki SteamID’ni yaz. Ödeme doğrulanınca VIP sunucuda otomatik tanımlanır.</small></span></div>
+        <span class="vip-checkout-selected">SHOPIER</span>
       </div>
-      <div class="vip-checkout-method vip-checkout-disabled">
-        <div><span class="vip-checkout-card">▣</span><span><b>Banka / kredi kartı</b><small>Online ödeme entegrasyonu bekleniyor.</small></span></div>
-        <span class="vip-checkout-soon">YAKINDA</span>
-      </div>
-      <button class="vip-detail-buy" type="button" onclick="purchaseKingTeamVip()">✦ KINGCOIN İLE SATIN AL</button>
-      <p class="vip-detail-note">KingCoin ve VIP işlemleri için sunucu cüzdanı bağlantısı bekleniyor.</p>
+      <button class="vip-detail-buy" type="button" onclick="purchaseKingTeamVip()">SHOPIER'DE SATIN AL</button>
+      <p class="vip-detail-note">Shopier sipariş notuna yazacağın SteamID: <b id="vipPurchaseSteamId">Steam ile giriş yapınca görünür</b>. VIP süresi 30 gündür.</p>
     </div>
   </section>
 </div>
@@ -1223,10 +1219,15 @@ body.vip-detail-open{overflow:hidden}
 @media(max-width:480px){.vip-detail-modal{padding:48px 14px 18px}.vip-detail-prices{grid-template-columns:1fr}.vip-detail-modal h2{font-size:23px}}
 </style>
 <script>
+const vipShopierLinks={
+ 'ER':'https://www.shopier.com/KINGTEAMRUST/54637544',
+ 'YÜZBAŞI':'https://www.shopier.com/KINGTEAMRUST/54637546',
+ 'ORGENERAL':'https://www.shopier.com/KINGTEAMRUST/54637550'
+};
 const vipPackages={
- 'ER':{price:'₺100 / Ay',coins:'1.000 KCoin',items:['Başlangıç kiti','Özel sohbet etiketi','VIP ayrıcalıkları']},
- 'YÜZBAŞI':{price:'₺150 / Ay',coins:'1.500 KCoin',items:['Gelişmiş başlangıç kiti','Özel kozmetik','Ekstra ayrıcalıklar']},
- 'ORGENERAL':{price:'₺300 / Ay',coins:'3.000 KCoin',items:['Elite başlangıç kiti','Özel kozmetik seti','Öncelikli destek']}
+ 'ER':{price:'₺100 / Ay',items:['Başlangıç kiti','Özel sohbet etiketi','VIP ayrıcalıkları']},
+ 'YÜZBAŞI':{price:'₺150 / Ay',items:['Gelişmiş başlangıç kiti','Özel kozmetik','Ekstra ayrıcalıklar']},
+ 'ORGENERAL':{price:'₺300 / Ay',items:['Elite başlangıç kiti','Özel kozmetik seti','Öncelikli destek']}
 };
 function openVipDetail(rank){
  window.currentKingTeamVipRank=rank;
@@ -1236,14 +1237,16 @@ function openVipDetail(rank){
  document.getElementById('vipDetailItems').innerHTML=data.items.map(item=>'<li>'+item+'</li>').join('');
  document.getElementById('vipCheckoutItems').innerHTML=data.items.map(item=>'<li>'+item+'</li>').join('');
  document.getElementById('vipDetailPrice').textContent=data.price;
- document.getElementById('vipDetailCoins').textContent=data.coins;
+ document.getElementById('vipDetailPayment').textContent='Shopier';
  const buy=document.querySelector('.vip-detail-buy');
- if(buy){buy.textContent='✦ KINGCOIN İLE SATIN AL';buy.disabled=false;}
- const note=document.querySelector('.vip-detail-note');
- if(note)note.textContent='KingCoin ve VIP işlemleri için sunucu cüzdanı bağlantısı bekleniyor.';
- const balance=window.kingTeamDemoWallet?.getBalance?.()||0;
- const balanceLabel=document.getElementById('vipPurchaseBalance');
- if(balanceLabel)balanceLabel.textContent=balance.toLocaleString('tr-TR')+' KCoin';
+ if(buy){buy.textContent='SHOPIER’DE SATIN AL';buy.disabled=false;}
+ const steamIdLabel=document.getElementById('vipPurchaseSteamId');
+ if(steamIdLabel){
+  steamIdLabel.textContent='Steam hesabı kontrol ediliyor...';
+  fetch('/api/me',{credentials:'include',cache:'no-store'}).then(response=>response.json()).then(user=>{
+   steamIdLabel.textContent=user&&user.steamId?user.steamId:'Önce Steam ile giriş yap';
+  }).catch(()=>{steamIdLabel.textContent='SteamID alınamadı';});
+ }
  showVipTab('purchase');
  const backdrop=document.getElementById('vipDetailBackdrop');backdrop.classList.add('is-open');backdrop.setAttribute('aria-hidden','false');document.body.classList.add('vip-detail-open');window.refreshKingTeamWallet?.();
 }
@@ -1297,19 +1300,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVipDetail();});
 
 <script>
 async function purchaseKingTeamVip(){
+ const rank=window.currentKingTeamVipRank;
+ const shopierUrl=vipShopierLinks[rank];
+ const note=document.querySelector('.vip-detail-note');
+ if(!shopierUrl){if(note)note.textContent='Bu VIP için Shopier bağlantısı bulunamadı.';return;}
  const loggedIn=await window.kingTeamRequireSteam?.();
  if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
- const rank=window.currentKingTeamVipRank;
- const ok=window.kingTeamDemoWallet?.buyVip(rank);
- if(ok==='confirm')return;
- if(ok==='already'){const note=document.querySelector('.vip-detail-note');if(note)note.textContent='Zaten '+rank+' üyesisin! Bu üyelik hesabında aktif.';return;}
- const note=document.querySelector('.vip-detail-note');
- if(ok){
-   if(note)note.textContent='Satın alım tamamlandı. '+rank+' üyeliği profilinde gösteriliyor. Bu işlem sunucuya henüz kaydedilmiyor.';
-   const buy=document.querySelector('.vip-detail-buy');
-   if(buy){buy.textContent='✓ ÜYELİK AKTİF';buy.disabled=true;}
-   window.setKingTeamVipRank?.(rank);
- }else if(note){note.textContent='Yeterli KingCoin bakiyen yok.';}
+ try{
+  const response=await fetch('/api/me',{credentials:'include',cache:'no-store'});
+  const user=await response.json();
+  if(!user||!user.steamId){if(note)note.textContent='Steam hesabın doğrulanamadı; lütfen yeniden giriş yap.';return;}
+  const steamIdLabel=document.getElementById('vipPurchaseSteamId');
+  if(steamIdLabel)steamIdLabel.textContent=user.steamId;
+  window.location.assign(shopierUrl);
+ }catch(error){if(note)note.textContent='Steam hesabı alınamadı; lütfen tekrar dene.';}
 }
 </script>
 
