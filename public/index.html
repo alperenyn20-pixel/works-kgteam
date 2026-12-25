@@ -1207,7 +1207,27 @@ document.querySelectorAll('.local-form input[type="file"]').forEach(input=>{
     </div>
   </section>
 </div>
+<div class="vip-switch-confirm-backdrop" id="vipSwitchConfirmBackdrop" aria-hidden="true">
+  <section class="vip-switch-confirm" role="alertdialog" aria-modal="true" aria-labelledby="vipSwitchConfirmTitle" aria-describedby="vipSwitchConfirmMessage">
+    <div class="vip-switch-confirm-mark">♛</div>
+    <h2 id="vipSwitchConfirmTitle">VIP rütbesini değiştir</h2>
+    <p id="vipSwitchConfirmMessage"></p>
+    <div class="vip-switch-confirm-actions">
+      <button type="button" id="vipSwitchConfirmCancel">Vazgeç</button>
+      <button type="button" id="vipSwitchConfirmAccept">Devam et</button>
+    </div>
+  </section>
+</div>
 <style>
+.vip-switch-confirm-backdrop{display:none;position:fixed;inset:0;z-index:2400;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.82)}
+.vip-switch-confirm-backdrop.open{display:flex}
+.vip-switch-confirm{width:min(440px,100%);padding:24px;border:1px solid #9a6a29;border-radius:12px;background:linear-gradient(145deg,#1b1711,#090807);box-shadow:0 18px 60px #000;color:#f5f0e8}
+.vip-switch-confirm-mark{color:#f4c65b;font-size:28px;text-align:center}
+.vip-switch-confirm h2{margin:8px 0 10px;color:#f4c65b;text-align:center;font-size:20px}
+.vip-switch-confirm p{margin:0;color:#d8cbbb;line-height:1.55;font-size:14px}
+.vip-switch-confirm-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+.vip-switch-confirm-actions button{min-width:105px;padding:11px 15px;border:1px solid #795726;border-radius:7px;background:#18130d;color:#f4c65b;font-weight:800;cursor:pointer}
+.vip-switch-confirm-actions button:last-child{border-color:#4b9a69;background:#126b3a;color:#fff}
 .vip-detail-backdrop{position:fixed;inset:0;z-index:2200;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:10px;background:#000d;opacity:0;visibility:hidden;transition:.2s}
 .vip-detail-backdrop.is-open{opacity:1;visibility:visible}
 .vip-detail-modal{position:relative;box-sizing:border-box;width:min(520px,100%);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;padding:48px 22px 22px;border:1px solid #9a6a29;border-radius:12px;background:linear-gradient(145deg,#1a1714,#090807);box-shadow:0 20px 70px #000}
@@ -1285,12 +1305,38 @@ function selectVipPaymentMethod(method){
 }
 function confirmVipRankSwitch(rank){
  const membership=window.kingTeamWallet?.getMembership?.();
- if(!membership||Number(membership.expiresAt)<=Date.now()||membership.rank===rank)return true;
- return window.confirm('Şu an '+membership.rank+' VIP üyeliğin var. '+rank+' VIP alırsan mevcut üyeliğin yerine geçer; süreler birikmez ve yeni üyelik 30 gün olarak başlar. Devam edilsin mi?');
+ if(!membership||Number(membership.expiresAt)<=Date.now()||membership.rank===rank)return Promise.resolve(true);
+ const backdrop=document.getElementById('vipSwitchConfirmBackdrop');
+ const message=document.getElementById('vipSwitchConfirmMessage');
+ const accept=document.getElementById('vipSwitchConfirmAccept');
+ const cancel=document.getElementById('vipSwitchConfirmCancel');
+ if(!backdrop||!message||!accept||!cancel)return Promise.resolve(true);
+ message.textContent='Şu an '+membership.rank+' VIP üyeliğin var. '+rank+' VIP alırsan mevcut üyeliğinin yerine geçer. Süreler birikmez; yeni üyelik 30 gün olarak başlar. Devam etmek istiyor musun?';
+ backdrop.classList.add('open');
+ backdrop.setAttribute('aria-hidden','false');
+ return new Promise(resolve=>{
+  const finish=value=>{
+   backdrop.classList.remove('open');
+   backdrop.setAttribute('aria-hidden','true');
+   accept.removeEventListener('click',onAccept);
+   cancel.removeEventListener('click',onCancel);
+   backdrop.removeEventListener('click',onBackdrop);
+   document.removeEventListener('keydown',onKey);
+   resolve(value);
+  };
+  const onAccept=()=>finish(true),onCancel=()=>finish(false);
+  const onBackdrop=event=>{if(event.target===backdrop)finish(false);};
+  const onKey=event=>{if(event.key==='Escape')finish(false);};
+  accept.addEventListener('click',onAccept);
+  cancel.addEventListener('click',onCancel);
+  backdrop.addEventListener('click',onBackdrop);
+  document.addEventListener('keydown',onKey);
+  cancel.focus();
+ });
 }
-function continueVipPayment(){
+async function continueVipPayment(){
  const rank=window.currentKingTeamVipRank;
- if(!confirmVipRankSwitch(rank))return;
+ if(!await confirmVipRankSwitch(rank))return;
  if(selectedVipPaymentMethod()==='kingcoin')return window.purchaseVipWithCoins?.(rank,true);
  return window.purchaseKingTeamVip?.();
 }
@@ -2497,7 +2543,7 @@ header .nav>nav>a:hover{
     return document.getElementById(modal?.classList.contains('is-open')?'vipCoinPurchaseFeedback':'coinPurchaseFeedback');
   };
   window.purchaseVipWithCoins=async function(rank,alreadyConfirmed=false){
-    if(!alreadyConfirmed&&!window.confirmVipRankSwitch?.(rank))return;
+    if(!alreadyConfirmed&&!(await window.confirmVipRankSwitch?.(rank)))return;
     const loggedIn=await window.kingTeamRequireSteam?.();
     if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
     if(state.balance===null&&!await loadWallet()){window.kingTeamVipLoginPrompt?.();return;}
@@ -2644,7 +2690,7 @@ function showKingteamRemoveConfirm(){return new Promise(resolve=>{const modal=do
    try{
      const r=await fetch('/api/wallet/promo-redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:value})}),d=await r.json();
      if(!r.ok)throw Error(d.error||'Kod kullanılamadı.');
-     if(feedback)feedback.textContent='10.000 KingCoin eklendi.';if(code)code.value='';
+     if(feedback)feedback.textContent=(Number(d.amount)||0).toLocaleString('tr-TR')+' KingCoin eklendi.';if(code)code.value='';
      await window.refreshKingTeamWallet?.();
    }catch(e){if(feedback)feedback.textContent=e.message;}
    finally{redeem.disabled=false;}
