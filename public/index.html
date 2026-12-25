@@ -1266,7 +1266,7 @@ function updateVipPaymentButton(){
  const rank=window.currentKingTeamVipRank;
  const data=vipPackages[rank];
  if(method==='kingcoin'&&data){
-  const cost=data.coinCost||0,balance=window.kingTeamDemoWallet?.getBalance?.()||0;
+  const cost=data.coinCost||0,balance=window.kingTeamWallet?.getBalance?.()||0;
   button.disabled=balance<cost;
   button.textContent=balance>=cost?'✦ '+cost.toLocaleString('tr-TR')+' KINGCOIN İLE AL':'YETERSİZ KINGCOIN · '+cost.toLocaleString('tr-TR')+' GEREKLİ';
  }else{
@@ -1415,7 +1415,7 @@ async function purchaseKingTeamVip(){
 (function(){
  const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
  function refreshCoinBuyButtons(){
-   const balance=window.kingTeamDemoWallet?.getBalance?.()||0;
+   const balance=window.kingTeamWallet?.getBalance?.()||0;
    document.querySelectorAll('.coin-vip-buy').forEach(button=>{
      const rank=button.dataset.rank,cost=costs[rank]||Infinity;
      const enough=balance>=cost;
@@ -1899,7 +1899,7 @@ async function purchaseKingTeamVip(){
     <h2 id="kcoinModalTitle">✦ KINGCOIN</h2>
     <section class="kingcoin-shop daily-bonus-section">
       <h3>🎁 KINGTEAM KASA AÇILIŞI</h3>
-      <p>Her gün İstanbul saatine göre 00.00'da yenilenir. Çarktan 0–100 KingCoin kazanabilir, nadiren 7 günlük VIP bulabilirsin!</p>
+      <p>Steam ile giriş yapıp sunucunun belirlediği günlük KingCoin ödülünü alabilirsin.</p>
       <div class="daily-wheel-wrap">
         <div class="daily-wheel-pointer" aria-hidden="true">▼</div>
         <div class="daily-wheel" id="dailyCoinWheel" role="img" aria-label="KingTeam kasa açılış ödül şeridi">
@@ -1936,7 +1936,7 @@ async function purchaseKingTeamVip(){
         <a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener noreferrer" class="task-visit">YouTube'a Git</a>
         <button type="button" class="task-claim" data-task="youtube">Ödülü Al</button>
       </div>
-      <small class="task-disclaimer">Görev ödülleri demo amaçlıdır. Discord üyeliği ve YouTube aboneliği otomatik doğrulanmaz; gerçek ödül sistemi için sunucu doğrulaması gerekir.</small>
+      <small class="task-disclaimer">Discord ve YouTube görev ödülleri, üyelik doğrulaması bağlanana kadar kapalıdır.</small>
     </section>
   </section>
 </div>
@@ -2463,260 +2463,178 @@ header .nav>nav>a:hover{
 })();
 </script>
 \n<script>
+/* KingCoin artık Steam hesabına bağlı sunucu cüzdanından okunur. */
 (function(){
-  const button=document.getElementById('dailyCoinClaim');
-  const result=document.getElementById('dailyCoinResult');
-  const KEY='kingteam_demo_wallet_v2';
-  const START_BALANCE=0;
-  let showAllTransactions=false;
-  let state={balance:START_BALANCE,history:[{label:'Günlük görev ödülü',delta:25}],vip:'YÜZBAŞI'};
-  try{
-    const saved=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(saved&&Number.isFinite(saved.balance)){state={...state,...saved};}
-    else localStorage.setItem(KEY,JSON.stringify(state));
-  }catch(e){}
-  state.balance=Number.isFinite(state.balance)?Math.max(0,state.balance):0;
-  state.history=Array.isArray(state.history)?state.history:[];
-  if(state.vip&&!state.vipExpiresAt)state.vipExpiresAt=Date.now()+30*24*60*60*1000;
+  const state={balance:null,history:[],canClaimToday:false,loading:true,showAll:false};
   const fmt=n=>Number(n||0).toLocaleString('tr-TR');
-  function syncVipExpiry(){
-    const rank=document.getElementById('playerVip');
-    const daysNode=document.getElementById('vipDaysRemaining');
-    if(state.vipExpiresAt&&Date.now()>=Number(state.vipExpiresAt)){state.vip='';state.vipExpiresAt=0;save();}
-    if(rank)rank.textContent=state.vip||'Yok';
-    if(daysNode){
-      if(state.vip&&state.vipExpiresAt){
-        const days=Math.max(0,Math.ceil((Number(state.vipExpiresAt)-Date.now())/86400000));
-        daysNode.textContent='Üyeliğin bitmesine '+days+' gün kaldı';
-      }else daysNode.textContent='Aktif üyelik yok';
-    }
-  }
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
   function render(){
-    const amount=fmt(state.balance);
-    ['headerCoinBalance','coinBalance'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=amount;});
-    syncVipExpiry();
+    const balance=state.loading?'—':(state.balance===null?'Giriş yap':fmt(state.balance));
+    set('headerCoinBalance',balance);set('coinBalance',balance);
+    set('coinTotalIn',fmt(state.history.reduce((s,x)=>s+Math.max(0,Number(x.delta)||0),0)));
+    set('coinTotalOut',fmt(state.history.reduce((s,x)=>s+Math.max(0,-(Number(x.delta)||0)),0)));
+    set('coinTransactionCount',fmt(state.history.length));
     const history=document.getElementById('coinHistory');
-    const totalIn=state.history.reduce((sum,item)=>sum+Math.max(0,Number(item.delta)||0),0);
-    const totalOut=state.history.reduce((sum,item)=>sum+Math.max(0,-(Number(item.delta)||0)),0);
-    const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
-    setText('coinTotalIn',fmt(totalIn));
-    setText('coinTotalOut',fmt(totalOut));
-    setText('coinTransactionCount',fmt(state.history.length));
     if(history){
       history.innerHTML='';
-      if(!state.history.length){history.textContent='Henüz işlem bulunmuyor.';}
-      else (showAllTransactions?state.history:state.history.slice(0,3)).forEach(item=>{
+      if(state.loading)history.textContent='Cüzdan yükleniyor...';
+      else if(state.balance===null)history.textContent='Gerçek cüzdanı görmek için Steam ile giriş yap.';
+      else if(!state.history.length)history.textContent='Henüz işlem bulunmuyor.';
+      else (state.showAll?state.history:state.history.slice(0,3)).forEach(item=>{
         const row=document.createElement('div');row.className='wallet-history-row';
         const details=document.createElement('span');details.className='wallet-history-details';
         const label=document.createElement('b');label.textContent=item.label||'Cüzdan hareketi';
-        const date=document.createElement('small');
-        date.textContent=item.date?new Date(item.date).toLocaleString('tr-TR'):'İşlem';
+        const date=document.createElement('small');date.textContent=item.date?new Date(item.date).toLocaleString('tr-TR'):'İşlem';
         details.append(label,date);
-        const value=document.createElement('b');value.textContent=(item.delta>0?'+':'')+fmt(item.delta)+' KCoin';
-        value.className=item.delta>=0?'wallet-plus':'wallet-minus';
+        const value=document.createElement('b');value.textContent=(Number(item.delta)>0?'+':'')+fmt(item.delta)+' KCoin';
+        value.className=Number(item.delta)>=0?'wallet-plus':'wallet-minus';
         row.append(details,value);history.appendChild(row);
       });
     }
+    set('playerVip','Rust sunucusunda doğrulanır');
+    set('vipDaysRemaining','VIP durumu oyun sunucusundan alınır');
+    const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
+    document.querySelectorAll('.coin-vip-buy').forEach(button=>{
+      const cost=costs[button.dataset.rank]||Infinity;
+      const enough=state.balance!==null&&!state.loading&&state.balance>=cost;
+      button.classList.toggle('is-affordable',enough);
+      button.setAttribute('aria-disabled',String(!enough));
+      button.title=enough?'Bakiyen yeterli · '+fmt(cost)+' KCoin':'Gerekli bakiye: '+fmt(cost)+' KCoin';
+      button.textContent=enough?'✦ COIN İLE AL':'BAKİYE YETERSİZ';
+    });
     if(window.currentKingTeamVipRank)window.updateVipPaymentButton?.();
-    save();
-  }
-  window.kingTeamDemoWallet={
-    getBalance:()=>state.balance,
-    add:(delta,label)=>{state.balance+=delta;state.history.unshift({delta,label,date:Date.now()});render();},
-    grantVip:(rank,days=30)=>{if(!['ER','YÜZBAŞI','ORGENERAL'].includes(rank))return false;if(state.vip&&state.vip!==rank&&!window.confirm('Mevcut '+state.vip+' üyeliğiniz iptal edilip '+rank+' üyeliğine geçilecek. Emin misiniz?'))return false;state.vip=rank;state.vipExpiresAt=Date.now()+days*24*60*60*1000;state.history.unshift({delta:0,label:'VIP ödülü: '+rank+' · '+days+' gün',date:Date.now()});render();return true;},
-    buyVip:(rank,confirmed=false)=>{
-      if(state.vip===rank)return 'already';
-      const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
-      const cost=costs[rank];if(!cost)return false;
-      if(state.balance<cost)return false;
-      if(state.vip&&state.vip!==rank&&!confirmed){
-        const backdrop=document.getElementById('ktVipConfirmBackdrop');
-        const message=document.getElementById('ktVipConfirmMessage');
-        if(message)message.textContent='Mevcut '+state.vip+' üyeliğiniz iptal edilip '+rank+' üyeliğine geçilecek. Kalan üyelik süreniz silinecek. Emin misiniz?';
-        if(backdrop)backdrop.hidden=false;
-        window.ktPendingVipRank=rank;
-        return 'confirm';
-      }
-      state.balance-=cost;state.vip=rank;state.vipExpiresAt=Date.now()+30*24*60*60*1000;
-      state.history.unshift({delta:-cost,label:rank+' VIP satın alımı · 30 gün',date:Date.now()});
-      render();return true;
+    const daily=document.getElementById('dailyCoinClaim');
+    if(daily){
+      daily.disabled=state.loading||state.balance===null||!state.canClaimToday;
+      daily.textContent=state.balance===null&&!state.loading?'STEAM İLE GİRİŞ':(!state.canClaimToday&&!state.loading?'YARIN TEKRAR DENE':'GÜNLÜK KASAYI AÇ');
+      if(state.balance===null&&!state.loading)set('dailyCoinResult','Gerçek KingCoin ödülü için Steam ile giriş yap.');
+      else if(!state.canClaimToday&&!state.loading)set('dailyCoinResult','Bugünkü sunucu ödülünü aldın. Yarın tekrar gel!');
     }
+  }
+  async function loadWallet(){
+    state.loading=true;render();
+    try{
+      const response=await fetch('/api/wallet',{credentials:'same-origin',cache:'no-store'});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||'Steam ile giriş yap.');
+      state.balance=Number(data.wallet?.balance)||0;
+      state.history=Array.isArray(data.wallet?.history)?data.wallet.history:[];
+      state.canClaimToday=!!data.wallet?.canClaimToday;
+    }catch(error){state.balance=null;state.history=[];state.canClaimToday=false;}
+    state.loading=false;render();
+    return state.balance!==null;
+  }
+  window.kingTeamWallet={getBalance:()=>Number(state.balance)||0,refresh:loadWallet};
+  window.refreshKingTeamWallet=loadWallet;
+  window.kingTeamCoinFeedback=()=>{
+    const modal=document.getElementById('vipDetailBackdrop');
+    return document.getElementById(modal?.classList.contains('is-open')?'vipCoinPurchaseFeedback':'coinPurchaseFeedback');
   };
-  const vipConfirmBackdrop=document.getElementById('ktVipConfirmBackdrop');
-  const closeVipConfirm=()=>{if(vipConfirmBackdrop)vipConfirmBackdrop.hidden=true;window.ktPendingVipRank=null;};
-  document.getElementById('ktVipConfirmCancel')?.addEventListener('click',closeVipConfirm);
-  vipConfirmBackdrop?.addEventListener('click',e=>{if(e.target===vipConfirmBackdrop)closeVipConfirm();});
-  document.getElementById('ktVipConfirmAccept')?.addEventListener('click',async()=>{
+  window.purchaseVipWithCoins=async function(rank){
     const loggedIn=await window.kingTeamRequireSteam?.();
     if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
-    const rank=window.ktPendingVipRank;
-    if(!rank)return;
-    const ok=window.kingTeamDemoWallet.buyVip(rank,true);
-    if(ok){
-      closeVipConfirm();
-      window.setKingTeamVipRank?.(rank);
-      const note=document.querySelector('.vip-detail-note');if(note)note.textContent='Tebrikler! '+rank+' üyeliğin 30 gün boyunca aktif.';
-      const feedback=window.kingTeamCoinFeedback();if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin 30 gün aktif edildi.';
-      window.markVipCoinPurchaseSuccess?.();
-      document.querySelectorAll('.coin-vip-buy').forEach(b=>b.classList.remove('is-affordable'));
+    if(state.balance===null&&!await loadWallet()){window.kingTeamVipLoginPrompt?.();return;}
+    const feedback=window.kingTeamCoinFeedback();
+    const button=document.getElementById('vipPaymentContinue');
+    if(button){button.disabled=true;button.textContent='İŞLENİYOR...';}
+    try{
+      const response=await fetch('/api/wallet/vip-purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank,requestId:crypto.randomUUID()})});
+      const data=await response.json().catch(()=>({}));
+      if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;render();}
+      if(!response.ok)throw new Error(data.error||'Satın alma tamamlanamadı.');
+      if(feedback)feedback.textContent=rank+' VIP için KingCoin harcandı. VIP, Rust sunucusuna aktarım kuyruğuna alındı.';
+      const note=document.querySelector('.vip-detail-note');if(note)note.textContent='Ödeme alındı. VIP Rust sunucusuna aktarılıyor.';
+      if(button){button.textContent='✓ SUNUCUYA AKTARILIYOR';button.disabled=true;}
+      window.setKingTeamVipRank?.(rank);window.markVipCoinPurchaseSuccess?.();
+    }catch(error){
+      if(feedback)feedback.textContent=error.message;
+      await loadWallet();
+      if(button)button.disabled=false;
     }
-  });
-  window.setInterval(syncVipExpiry,60000);
-  const initKingCoinPanel=()=>{
-    const backdrop=document.getElementById('kcoinModalBackdrop');
-    const closeBtn=document.getElementById('closeKcoinModal');
-    const open=()=>{backdrop?.classList.add('is-open');backdrop?.setAttribute('aria-hidden','false');document.body.classList.add('kcoin-modal-open');};
-    const close=()=>{backdrop?.classList.remove('is-open');backdrop?.setAttribute('aria-hidden','true');document.body.classList.remove('kcoin-modal-open');};
-    document.addEventListener('click',e=>{
-      const trigger=e.target.closest('#headerCoinClaim, #profileCoinClaim');
-      if(trigger){e.preventDefault();open();}
-    });
-    closeBtn?.addEventListener('click',close);
-    backdrop?.addEventListener('click',e=>{if(e.target===backdrop)close();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initKingCoinPanel,{once:true});
-  else initKingCoinPanel();
-  const historyToggle=document.getElementById('transactionDetailToggle');
-  historyToggle?.addEventListener('click',()=>{showAllTransactions=!showAllTransactions;historyToggle.textContent=showAllTransactions?'Son 3 İşlemi Göster':'Tüm İşlemleri Gör';render();});
-  if(button&&result){
-    const DAILY_PREFIX='kingteam_demo_daily_istanbul_v2_';
-    const istanbulDate=()=>{
-      const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-      const get=t=>parts.find(p=>p.type===t)?.value||'';
-      return get('year')+'-'+get('month')+'-'+get('day');
-    };
-    const istanbulTime=()=>{
-      const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-      const get=t=>Number(parts.find(p=>p.type===t)?.value||0);
-      return {h:get('hour'),m:get('minute'),s:get('second')};
-    };
-    const dailyKey=()=>DAILY_PREFIX+istanbulDate();
-    let spinning=false;
-    const syncDailyState=()=>{
-      let claimed=null;
-      try{claimed=localStorage.getItem(dailyKey());}catch(e){}
-      if(!spinning){
-        button.disabled=!!claimed;
-        button.textContent=claimed?'YARIN TEKRAR DENE':'GÜNLÜK KASAYI AÇ';
-        if(claimed){
-          const reward=String(claimed);
-          result.textContent=reward.startsWith('VIP:')?'Bugünkü ödülün: '+reward.slice(4)+' VIP. Yarın tekrar çevirebilirsin.': (reward.startsWith('COIN:')?'Bugünkü ödülün: '+reward.slice(5)+' KingCoin. Yarın tekrar çevirebilirsin.':'Bugün çarkı çevirdin. Yarın tekrar dene.');
-        }
-      }
-      const t=istanbulTime();
-      const secondsLeft=(23-t.h)*3600+(59-t.m)*60+(60-t.s);
-      const reset=document.getElementById('dailyCoinReset');
-      if(reset){
-        const hh=String(Math.floor(secondsLeft/3600)).padStart(2,'0');
-        const mm=String(Math.floor((secondsLeft%3600)/60)).padStart(2,'0');
-        const ss=String(secondsLeft%60).padStart(2,'0');
-        reset.textContent='Sonraki hak için: '+hh+':'+mm+':'+ss+' · İstanbul saati';
-      }
-    };
-    const spin=()=>{
-      if(spinning)return;
-      try{if(localStorage.getItem(dailyKey())){syncDailyState();return;}}catch(e){}
-      spinning=true;button.disabled=true;button.textContent='KASA AÇILIYOR...';
-      result.textContent='Bol şans! Kasa açılıyor, ödülün hazırlanıyor...';
-      const vipRoll=Math.random();
-      let prize;
-      if(vipRoll<0.01){
-        const rankRoll=Math.random();
-        const rank=rankRoll<0.70?'ER':(rankRoll<0.95?'YÜZBAŞI':'ORGENERAL');
-        prize={type:'vip',rank,days:7};
-      }else{
-        const band=Math.random();
-        let amount;
-        if(band<0.80)amount=20+Math.floor(Math.random()*41); // 20-60 en sık
-        else if(band<0.90)amount=Math.floor(Math.random()*20); // 0-19
-        else amount=61+Math.floor(Math.random()*40); // 61-100
-        prize={type:'coin',amount};
-      }
-      const reelTrack=document.getElementById('ktReelTrack');
-      if(reelTrack){
-        const baseItems=Array.from(reelTrack.children).slice(0,20);
-        if(baseItems.length){
-          reelTrack.innerHTML='';
-          for(let pass=0;pass<3;pass++) baseItems.forEach(item=>reelTrack.appendChild(item.cloneNode(true)));
-          const chosen=prize.type==='vip'?'🎖 7 Gün VIP':(prize.amount>=80?'💎 100 KCoin':(prize.amount>=50?'🎁 50 KCoin':(prize.amount>=20?'🪙 25 KCoin':'🪙 5 KCoin')));
-          const candidates=Array.from(reelTrack.children).map((el,index)=>({el,index})).filter(x=>x.el.textContent.trim()===chosen);
-          const target=(candidates.find(x=>x.index>=35)||candidates[candidates.length-1]||{index:40}).index;
-          reelTrack.style.transition='none';reelTrack.style.transform='translateX(0px)';void reelTrack.offsetWidth;
-          reelTrack.style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)';
-          const targetCard=reelTrack.children[target];
-          const wheel=document.getElementById('dailyCoinWheel');
-          const stop=targetCard ? targetCard.offsetLeft+targetCard.offsetWidth/2-(wheel.clientWidth/2) : 0;
-          requestAnimationFrame(()=>{reelTrack.style.transform='translateX(-'+Math.max(0,stop)+'px)';});
-        }
-      }
-      const wheel=document.getElementById('dailyCoinWheel');
-      if(wheel){
-        const target=prize.type==='vip'?([ 'ER','YÜZBAŞI','ORGENERAL' ].indexOf(prize.rank)*120+300):(prize.type==='coin'?180:60);
-        const current=Number(wheel.dataset.opened||0);
-        wheel.dataset.opened=String(current+1);
-        wheel.style.transition='none';
-        wheel.style.transform='scale(1)';
-        void wheel.offsetWidth;
-        wheel.style.transition='transform 4.2s cubic-bezier(.10,.72,.12,1)';
-        requestAnimationFrame(()=>{wheel.style.transform='scale(1.035)';});
+  document.getElementById('transactionDetailToggle')?.addEventListener('click',event=>{
+    state.showAll=!state.showAll;
+    event.currentTarget.textContent=state.showAll?'Son 3 İşlemi Göster':'Tüm İşlemleri Gör';
+    render();
+  });
+  const panel=document.getElementById('kcoinModalBackdrop');
+  const showPanel=()=>{panel?.classList.add('is-open');panel?.setAttribute('aria-hidden','false');document.body.classList.add('kcoin-modal-open');};
+  const hidePanel=()=>{panel?.classList.remove('is-open');panel?.setAttribute('aria-hidden','true');document.body.classList.remove('kcoin-modal-open');};
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#headerCoinClaim,#profileCoinClaim')){event.preventDefault();showPanel();}
+    if(event.target.closest('#closeKcoinModal')){event.preventDefault();hidePanel();}
+  });
+  panel?.addEventListener('click',event=>{if(event.target===panel)hidePanel();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')hidePanel();});
+  document.getElementById('ktVipConfirmAccept')?.addEventListener('click',event=>{
+    event.preventDefault();event.stopImmediatePropagation();
+    const rank=window.ktPendingVipRank;
+    const confirm=document.getElementById('ktVipConfirmBackdrop');
+    if(confirm)confirm.hidden=true;
+    window.ktPendingVipRank=null;
+    if(rank)window.purchaseVipWithCoins(rank);
+  },true);
 
-      }
-      window.setTimeout(()=>{
-        const stored=prize.type==='vip'?'VIP:'+prize.rank:(prize.type==='coin'?'COIN:'+prize.amount:'NONE');
-        try{localStorage.setItem(dailyKey(),stored);}catch(e){}
-        if(prize.type==='vip'){
-          window.kingTeamDemoWallet.grantVip(prize.rank,7);
-          result.textContent='👑 İNANILMAZ! Günlük çarktan '+prize.rank+' VIP kazandın! 7 gün boyunca aktif.';
-        }else if(prize.type==='coin'){
-          window.kingTeamDemoWallet.add(prize.amount,'Günlük çark ödülü');
-          result.textContent='🎉 Tebrikler! '+prize.amount+' KingCoin kazandın ve cüzdanına eklendi!';
-        }else{
-          result.textContent='😅 Bu sefer ödül çıkmadı. Yarın İstanbul saatiyle 00.00’da tekrar dene!';
-        }
-        const prizeOverlay=document.getElementById('dailyPrizeOverlay');
-        const prizeValue=document.getElementById('dailyPrizeValue');
-        const prizeMessage=document.getElementById('dailyPrizeMessage');
-        const prizeTitle=document.getElementById('dailyPrizeTitle');
-        if(prizeOverlay&&prizeValue&&prizeMessage&&prizeTitle){
-          if(prize.type==='vip'){prizeTitle.textContent='EFSANE ÖDÜL!';prizeValue.textContent='♛ '+prize.rank+' VIP';prizeMessage.textContent=prize.rank+' VIP rütben 7 günlüğüne hesabına tanımlandı.';}
-          else if(prize.type==='coin'){prizeTitle.textContent='TEBRİKLER!';prizeValue.textContent='+'+prize.amount+' KINGCOIN';prizeMessage.textContent=prize.amount+' KingCoin bakiyene eklendi.';}
-          else{prizeTitle.textContent='BUGÜN OLMADI';prizeValue.textContent='✦';prizeMessage.textContent='Yarın İstanbul saatiyle 00.00’da tekrar deneyebilirsin.';}
-          prizeOverlay.hidden=false;
-        }
-        spinning=false;syncDailyState();
-      },4400);
-    };
-    button.type='button';
-    button.disabled=false;
-    button.onclick= e=>{e.preventDefault();e.stopPropagation();spin();};
-    const prizeOverlay=document.getElementById('dailyPrizeOverlay');
-    const closePrize=()=>{if(prizeOverlay)prizeOverlay.hidden=true;};
-    document.getElementById('dailyPrizeClose')?.addEventListener('click',closePrize);
-    prizeOverlay?.addEventListener('click',e=>{if(e.target===prizeOverlay)closePrize();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')closePrize();});
-    syncDailyState();
-    window.setInterval(syncDailyState,1000);
-    document.querySelectorAll('.task-claim').forEach(taskButton=>{
-      taskButton.addEventListener('click',()=>{
-        const task=taskButton.dataset.task;
-        const taskKey='kingteam_task_'+task+'_claimed';
-        let done=false;try{done=localStorage.getItem(taskKey)==='1';}catch(e){}
-        if(done){taskButton.textContent='Alındı';taskButton.disabled=true;return;}
-        const label=task==='discord'?'Discord katılım görevi':'YouTube abonelik görevi';
-        window.kingTeamDemoWallet.add(50,label);
-        try{localStorage.setItem(taskKey,'1');}catch(e){}
-        taskButton.textContent='Alındı';taskButton.disabled=true;
-        result.textContent='Görev tamamlandı! 50 KingCoin eklendi.';
-      });
-      const taskKey='kingteam_task_'+taskButton.dataset.task+'_claimed';
-      try{if(localStorage.getItem(taskKey)==='1'){taskButton.textContent='Alındı';taskButton.disabled=true;}}catch(e){}
-    });
+  const daily=document.getElementById('dailyCoinClaim');
+  const dailyResult=document.getElementById('dailyCoinResult');
+  const prizeOverlay=document.getElementById('dailyPrizeOverlay');
+  function animateReward(amount){
+    const track=document.getElementById('ktReelTrack'),wheel=document.getElementById('dailyCoinWheel');
+    if(!track||!wheel)return;
+    const items=Array.from(track.children).slice(0,20);
+    track.innerHTML='';
+    for(let pass=0;pass<4;pass++)items.forEach(item=>track.appendChild(item.cloneNode(true)));
+    const chosen=amount>=80?'💎 100 KCoin':(amount>=50?'🎁 50 KCoin':(amount>=20?'🪙 25 KCoin':'🪙 5 KCoin'));
+    const found=Array.from(track.children).map((el,index)=>({el,index})).filter(x=>x.el.textContent.trim()===chosen);
+    const target=found.find(x=>x.index>=45)||found[found.length-1];
+    if(!target)return;
+    track.style.transition='none';track.style.transform='translateX(0px)';void track.offsetWidth;
+    track.style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)';
+    const stop=target.el.offsetLeft+target.el.offsetWidth/2-wheel.clientWidth/2;
+    requestAnimationFrame(()=>{track.style.transform='translateX(-'+Math.max(0,stop)+'px)';});
   }
-  window.refreshKingTeamWallet=render;
+  daily?.addEventListener('click',async event=>{
+    event.preventDefault();event.stopImmediatePropagation();
+    if(daily.disabled)return;
+    if(state.balance===null){
+      const loggedIn=await window.kingTeamRequireSteam?.();
+      if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
+      if(!await loadWallet())return;
+    }
+    daily.disabled=true;daily.textContent='KASA AÇILIYOR...';
+    if(dailyResult)dailyResult.textContent='Sunucu günlük ödülü belirliyor...';
+    try{
+      const response=await fetch('/api/wallet/daily-claim',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}'});
+      const data=await response.json().catch(()=>({}));
+      if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;}
+      if(!response.ok)throw new Error(data.error||'Günlük ödül alınamadı.');
+      const amount=Number(data.reward?.amount)||0;
+      render();animateReward(amount);
+      await new Promise(resolve=>setTimeout(resolve,4300));
+      set('dailyPrizeTitle',amount?'TEBRİKLER!':'BUGÜN OLMADI');
+      set('dailyPrizeValue',amount?'+'+fmt(amount)+' KINGCOIN':'✦');
+      set('dailyPrizeMessage',amount?fmt(amount)+' KingCoin gerçek sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı; yarın tekrar deneyebilirsin.');
+      if(prizeOverlay)prizeOverlay.hidden=false;
+      if(dailyResult)dailyResult.textContent=amount?'+'+fmt(amount)+' KingCoin sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı.';
+    }catch(error){if(dailyResult)dailyResult.textContent=error.message;}
+    finally{await loadWallet();}
+  },true);
+  document.getElementById('dailyPrizeClose')?.addEventListener('click',()=>{if(prizeOverlay)prizeOverlay.hidden=true;});
+  prizeOverlay?.addEventListener('click',event=>{if(event.target===prizeOverlay)prizeOverlay.hidden=true;});
+  document.querySelectorAll('.task-claim').forEach(button=>{button.disabled=true;button.textContent='YAKINDA';button.title='Üyelik doğrulaması yapılmadığı için ödül verilmiyor.';});
+  document.querySelectorAll('.task-disclaimer').forEach(node=>node.textContent='Discord ve YouTube ödülleri, üyelik doğrulaması bağlanana kadar kapalıdır. Bu sayfada sahte coin verilemez.');
+  loadWallet();
+  window.setInterval(()=>{if(!state.loading)render();},2500);
+  window.setInterval(()=>{
+    const reset=document.getElementById('dailyCoinReset');
+    if(!reset)return;
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+    const get=type=>Number(parts.find(part=>part.type===type)?.value||0);
+    const left=(23-get('hour'))*3600+(59-get('minute'))*60+(60-get('second'));
+    reset.textContent='Sonraki hak için: '+String(Math.floor(left/3600)).padStart(2,'0')+':'+String(Math.floor(left%3600/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')+' · İstanbul saati';
+  },1000);
 })();
-</script>
+</script>>
 
 <div class="kt-confirm-overlay" id="ktRemoveConfirm" aria-hidden="true">
   <div class="kt-confirm-card" role="dialog" aria-modal="true" aria-labelledby="ktConfirmTitle">
