@@ -426,7 +426,7 @@ async function handleServerStatus() {
 
 async function handleKingTeamWalletApi(request, env) {
   const user = await getSessionUser(request, env);
-  if (!user || !/^7656119\\d{10}$/.test(String(user.steamId || ""))) return json({ error: "KingCoin için Steam ile giriş yapmalısın." }, 401);
+  if (!user || !/^7656119\d{10}$/.test(String(user.steamId || ""))) return json({ error: "KingCoin için Steam ile giriş yapmalısın." }, 401);
   const namespace = env.KINGTEAM_WALLET_DO;
   if (!namespace) return json({ error: "KingCoin cüzdan servisi henüz etkinleştirilmedi." }, 503);
   const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
@@ -563,7 +563,7 @@ export class KingTeamWalletDO {
       return this.response({ ok: true });
     }
     const steamId = String(body.steamId || "");
-    if (!/^7656119\\d{10}$/.test(steamId)) return this.response({ error: "Steam hesabı doğrulanamadı." }, 401);
+    if (!/^7656119\d{10}$/.test(steamId)) return this.response({ error: "Steam hesabı doğrulanamadı." }, 401);
     sql.exec("INSERT OR IGNORE INTO wallets (steam_id, balance, last_daily) VALUES (?, 0, '')", steamId);
     if (url.pathname === "/internal/wallet") return this.response({ ok: true, wallet: this.wallet(steamId) });
 
