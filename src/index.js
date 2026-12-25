@@ -469,15 +469,9 @@ async function handleKingTeamWalletApi(request, env) {
     body: JSON.stringify(payload)
   });
   const responseText = await response.text();
-  if (url.pathname !== "/api/wallet") {
-    return new Response(responseText, {
-      status: response.status,
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
-    });
-  }
   let result;
   try { result = JSON.parse(responseText); } catch { return new Response(responseText, { status: response.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }); }
-  if (response.ok && result.wallet) {
+  if (result.wallet) {
     const candidates = [];
     for (const item of Array.isArray(result.wallet.history) ? result.wallet.history : []) {
       const match = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · 30 gün$/u);
