@@ -667,9 +667,9 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
 <article class="panel" id="vip"><h2><span class="mark">♛</span>Askerî Rütbe Paketleri</h2><div class="kingcoin-shop">
   <div><h3>✦ KingCoin ile VIP Al</h3><p>Oyun içinde kazandığın KingCoin'leri VIP rütbelerine dönüştür.</p></div>
   <div class="coin-rank-grid">
-    <div class="coin-rank"><b class="coin-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</b><span>1.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ER" onclick="purchaseVipWithCoins('ER')">Coin ile Al</button></div>
-    <div class="coin-rank"><b class="coin-rank-title"><img src="vip-yuzbasi.svg" alt="YÜZBAŞI rütbe işareti">YÜZBAŞI</b><span>1.500 KCoin</span><button type="button" class="coin-vip-buy" data-rank="YÜZBAŞI" onclick="purchaseVipWithCoins('YÜZBAŞI')">Coin ile Al</button></div>
-    <div class="coin-rank"><b class="coin-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</b><span>3.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ORGENERAL" onclick="purchaseVipWithCoins('ORGENERAL')">Coin ile Al</button></div>
+    <div class="coin-rank"><b class="coin-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</b><span>10.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ER" onclick="purchaseVipWithCoins('ER')">Coin ile Al</button></div>
+    <div class="coin-rank"><b class="coin-rank-title"><img src="vip-yuzbasi.svg" alt="YÜZBAŞI rütbe işareti">YÜZBAŞI</b><span>15.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="YÜZBAŞI" onclick="purchaseVipWithCoins('YÜZBAŞI')">Coin ile Al</button></div>
+    <div class="coin-rank"><b class="coin-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</b><span>30.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ORGENERAL" onclick="purchaseVipWithCoins('ORGENERAL')">Coin ile Al</button></div>
   </div>
   <p id="coinPurchaseFeedback" class="feature-note" aria-live="polite"></p>
   <small>VIP rütbelerinin KingCoin bedelleri yukarıda listelenmiştir. Satın alma, güvenli bakiye sistemi bağlandığında etkinleşecek.</small>
@@ -901,6 +901,7 @@ function closePlayerProfile(){
     headerCoin.innerHTML = '<span class="header-coin-symbol">✦</span><span class="header-coin-total"><b id="headerCoinBalance">—</b><small>KINGCOIN</small></span>';
     area.appendChild(profile);
     area.appendChild(headerCoin);
+    setTimeout(()=>window.refreshKingTeamWallet?.(),0);
 
     const accountName=document.getElementById('playerName');
     const accountSteam=document.getElementById('playerSteamId');
@@ -966,11 +967,11 @@ function closePlayerProfile(){
       const data=await response.json();
       const online=response.ok&&data.online;
       if(status)status.textContent=online?'Çevrimiçi':response.ok?'Çevrimdışı':'Durum alınamadı';
-      if(players)players.textContent=online?`${data.players} / ${data.maxPlayers}`:`— / ${data.maxPlayers||30}`;
+      if(players)players.textContent=online&&typeof data.players==='number'&&Number.isFinite(data.players)?`${data.players} / ${data.maxPlayers}`:`— / ${data.maxPlayers||30}`;
       if(badge){const dot=document.createElement('span');dot.className='status-dot';dot.style.background=online?'#50df7d':'#d69b32';badge.replaceChildren(dot,document.createTextNode(online?' ÇEVRİMİÇİ':' ÇEVRİMDIŞI'));}
     }catch(e){if(status)status.textContent='Durum alınamadı';if(players)players.textContent='— / 30';}
   }
-  refreshServerStatus();window.setInterval(refreshServerStatus,60000);
+  refreshServerStatus();window.setInterval(refreshServerStatus,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshServerStatus();});
   // Wipe date is intentionally unset until the server's real schedule is confirmed.
   const wipeAt='';
   const clock=document.getElementById('wipeClock');
@@ -1189,20 +1190,22 @@ document.querySelectorAll('.local-form input[type="file"]').forEach(input=>{
         <div><small>Aylık ücret</small><b id="vipDetailPrice">₺100 / Ay</b></div>
         <div><small>Ödeme yöntemi</small><b id="vipDetailPayment">Shopier</b></div>
       </div>
-      <div class="vip-payment-option">
-        <div class="vip-checkout-method">
-          <div><span class="vip-checkout-card">▣</span><span><b>Shopier ile ödeme</b><small>Ödeme sayfasına geç. Sipariş notuna SteamID’ni yaz; ödeme doğrulanınca VIP sunucuda tanımlanır.</small></span></div>
-          <span class="vip-checkout-selected">SHOPIER</span>
-        </div>
-        <button class="vip-detail-buy vip-payment-buy" type="button" onclick="purchaseKingTeamVip()">Shopier’de öde</button>
+      <div class="vip-payment-options" role="radiogroup" aria-labelledby="vipPaymentOptionsTitle">
+        <h4 id="vipPaymentOptionsTitle">ÖDEME SEÇENEKLERİ</h4>
+        <label class="vip-payment-choice is-selected" data-payment-choice="shopier">
+          <input type="radio" name="vipPaymentMethod" value="shopier" checked onchange="selectVipPaymentMethod('shopier')">
+          <span class="vip-payment-choice-icon">▣</span>
+          <span class="vip-payment-choice-copy"><b>Shopier</b><small>Güvenli ödeme sayfasına geçer. Sipariş notuna SteamID’ni yaz.</small></span>
+          <span class="vip-payment-choice-tag">KART / HAVALE</span>
+        </label>
+        <label class="vip-payment-choice" data-payment-choice="kingcoin">
+          <input type="radio" name="vipPaymentMethod" value="kingcoin" onchange="selectVipPaymentMethod('kingcoin')">
+          <span class="vip-payment-choice-icon">✦</span>
+          <span class="vip-payment-choice-copy"><b>KingCoin</b><small>Bu paketin cüzdan bedeli <strong id="vipCoinCost">10.000</strong> KingCoin.</small></span>
+          <span class="vip-payment-choice-tag">CÜZDAN</span>
+        </label>
       </div>
-      <div class="vip-payment-option vip-payment-option-coin">
-        <div class="vip-checkout-method">
-          <div><span class="vip-checkout-card">✦</span><span><b>KingCoin ile ödeme</b><small>Bu paketin bedeli <b id="vipCoinCost">1.000</b> KingCoin. Bakiyen yeterliyse cüzdanından düşer.</small></span></div>
-          <span class="vip-checkout-selected">KINGCOIN</span>
-        </div>
-        <button id="vipCoinBuyButton" class="coin-vip-buy vip-coin-buy vip-payment-buy" type="button" data-rank="ER" onclick="purchaseVipWithCoins(window.currentKingTeamVipRank)">KingCoin ile al</button>
-      </div>
+      <button id="vipPaymentContinue" class="vip-detail-buy vip-payment-buy" type="button" onclick="continueVipPayment()">Shopier’de öde</button>
       <p id="vipCoinPurchaseFeedback" class="vip-detail-note" aria-live="polite"></p>
       <p class="vip-detail-note">Shopier sipariş notuna yazacağın SteamID: <b id="vipPurchaseSteamId">Steam ile giriş yapınca görünür</b>. VIP süresi 30 gündür.</p>
     </div>
@@ -1224,9 +1227,19 @@ document.querySelectorAll('.local-form input[type="file"]').forEach(input=>{
 .vip-detail-prices>div{padding:14px;border:1px solid #65451f;border-radius:8px;background:#100d09}
 .vip-detail-prices small,.vip-detail-prices b{display:block}.vip-detail-prices small{color:#b9aa93;font-size:11px}.vip-detail-prices b{margin-top:6px;color:#f3c65d;font-size:19px}
 .vip-detail-buy{width:100%;margin-top:16px;padding:12px;border:1px solid #8b6a32;border-radius:6px;background:#5a4729;color:#e8d7b5;font-weight:900;opacity:.8}
-.vip-payment-option{margin-top:10px;padding:10px;border:1px solid #4e3c27;border-radius:9px;background:#100d09}
-.vip-payment-buy{width:100%;min-height:42px;margin-top:9px}
-.vip-payment-option-coin .vip-payment-buy{font-size:12px}
+.vip-payment-options{margin:14px 0 0;padding:12px;border:1px solid #4e3c27;border-radius:9px;background:#100d09}
+.vip-payment-options h4{margin:0 0 9px;color:#f0c45c;font-size:13px;letter-spacing:.7px}
+.vip-payment-choice{display:flex;align-items:center;gap:10px;margin-top:8px;padding:11px;border:1px solid #55452e;border-radius:8px;background:#16120c;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+.vip-payment-choice.is-selected{border-color:#56df85;background:#102117;box-shadow:0 0 10px #2ccf6c22}
+.vip-payment-choice input{width:17px;height:17px;flex:0 0 17px;accent-color:#36dc77}
+.vip-payment-choice-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:7px;background:#30271b;color:#f3c65d;font-size:18px}
+.vip-payment-choice-copy{display:grid;gap:3px;min-width:0}
+.vip-payment-choice-copy b{color:#f1e5d1;font-size:13px}
+.vip-payment-choice-copy small{color:#b9aa93;font-size:11px;line-height:1.35}
+.vip-payment-choice-tag{margin-left:auto;color:#8ef2a8;font-size:9px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.vip-payment-buy{width:100%;min-height:42px;margin-top:10px}
+@media(max-width:480px){.vip-payment-choice{align-items:flex-start;gap:8px}.vip-payment-choice-tag{font-size:8px}.vip-payment-choice-copy small{font-size:10px}}
+
 
 .vip-detail-note{color:#b9aa93;font-size:12px;line-height:1.6}
 body.vip-detail-open{overflow:hidden}
@@ -1239,10 +1252,42 @@ const vipShopierLinks={
  'ORGENERAL':'https://www.shopier.com/KINGTEAMRUST/54637550'
 };
 const vipPackages={
- 'ER':{price:'₺100 / Ay',coinCost:1000,items:['Başlangıç kiti','Özel sohbet etiketi','VIP ayrıcalıkları']},
- 'YÜZBAŞI':{price:'₺150 / Ay',coinCost:1500,items:['Gelişmiş başlangıç kiti','Özel kozmetik','Ekstra ayrıcalıklar']},
- 'ORGENERAL':{price:'₺300 / Ay',coinCost:3000,items:['Elite başlangıç kiti','Özel kozmetik seti','Öncelikli destek']}
+ 'ER':{price:'₺100 / Ay',coinCost:10000,items:['Başlangıç kiti','Özel sohbet etiketi','VIP ayrıcalıkları']},
+ 'YÜZBAŞI':{price:'₺150 / Ay',coinCost:15000,items:['Gelişmiş başlangıç kiti','Özel kozmetik','Ekstra ayrıcalıklar']},
+ 'ORGENERAL':{price:'₺300 / Ay',coinCost:30000,items:['Elite başlangıç kiti','Özel kozmetik seti','Öncelikli destek']}
 };
+function selectedVipPaymentMethod(){
+ return document.querySelector('input[name="vipPaymentMethod"]:checked')?.value||'shopier';
+}
+function updateVipPaymentButton(){
+ const button=document.getElementById('vipPaymentContinue');
+ if(!button)return;
+ const method=selectedVipPaymentMethod();
+ const rank=window.currentKingTeamVipRank;
+ const data=vipPackages[rank];
+ if(method==='kingcoin'&&data){
+  const cost=data.coinCost||0,balance=window.kingTeamDemoWallet?.getBalance?.()||0;
+  button.disabled=balance<cost;
+  button.textContent=balance>=cost?'✦ '+cost.toLocaleString('tr-TR')+' KINGCOIN İLE AL':'YETERSİZ KINGCOIN · '+cost.toLocaleString('tr-TR')+' GEREKLİ';
+ }else{
+  button.disabled=false;
+  button.textContent='SHOPIER’DE ÖDE';
+ }
+}
+function selectVipPaymentMethod(method){
+ const selected=method==='kingcoin'?'kingcoin':'shopier';
+ document.querySelectorAll('input[name="vipPaymentMethod"]').forEach(input=>{input.checked=input.value===selected;});
+ document.querySelectorAll('[data-payment-choice]').forEach(card=>card.classList.toggle('is-selected',card.dataset.paymentChoice===selected));
+ updateVipPaymentButton();
+}
+function continueVipPayment(){
+ if(selectedVipPaymentMethod()==='kingcoin')return window.purchaseVipWithCoins?.(window.currentKingTeamVipRank);
+ return window.purchaseKingTeamVip?.();
+}
+function markVipCoinPurchaseSuccess(){
+ const button=document.getElementById('vipPaymentContinue');
+ if(button&&selectedVipPaymentMethod()==='kingcoin'){button.textContent='✓ VIP AKTİF';button.disabled=true;}
+}
 function openVipDetail(rank){
  window.currentKingTeamVipRank=rank;
  const data=vipPackages[rank];if(!data)return;
@@ -1253,7 +1298,7 @@ function openVipDetail(rank){
  document.getElementById('vipDetailPrice').textContent=data.price;
  document.getElementById('vipDetailPayment').textContent='Shopier / KingCoin';
  const coinCost=document.getElementById('vipCoinCost');if(coinCost)coinCost.textContent=data.coinCost.toLocaleString('tr-TR');
- const coinBuy=document.getElementById('vipCoinBuyButton');if(coinBuy)coinBuy.dataset.rank=rank;
+ selectVipPaymentMethod('shopier');
  const buy=document.querySelector('.vip-detail-buy');
  if(buy){buy.textContent='SHOPIER’DE SATIN AL';buy.disabled=false;}
  const steamIdLabel=document.getElementById('vipPurchaseSteamId');
@@ -1368,7 +1413,7 @@ async function purchaseKingTeamVip(){
 </style>
 <script>
 (function(){
- const costs={ER:1000,'YÜZBAŞI':1500,ORGENERAL:3000};
+ const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
  function refreshCoinBuyButtons(){
    const balance=window.kingTeamDemoWallet?.getBalance?.()||0;
    document.querySelectorAll('.coin-vip-buy').forEach(button=>{
@@ -1401,6 +1446,7 @@ async function purchaseKingTeamVip(){
    const feedback=window.kingTeamCoinFeedback();
    if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin aktif edildi.';
    refreshCoinBuyButtons();
+   window.updateVipPaymentButton?.();
  };
  document.addEventListener('DOMContentLoaded',refreshCoinBuyButtons);
  const oldRefresh=window.refreshKingTeamWallet;
@@ -1623,7 +1669,7 @@ async function purchaseKingTeamVip(){
 <script>
 /* Demo cüzdan: yalnızca arayüz önizlemesidir, gerçek hesaba coin yüklemez. */
 (function(){
-  const demoBalance='—';
+  const demoBalance='0';
   const header=document.getElementById('headerCoinBalance');
   const profile=document.getElementById('coinBalance');
   if(header) header.textContent=demoBalance;
@@ -2410,8 +2456,7 @@ header .nav>nav>a:hover{
       if(note)note.textContent='Tebrikler! '+rank+' üyeliğin 30 gün boyunca aktif.';
       const feedback=window.kingTeamCoinFeedback();
       if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin 30 gün aktif edildi.';
-      const buy=document.querySelector('.vip-coin-buy');
-      if(buy){buy.textContent='✓ ÜYELİK AKTİF';buy.disabled=true;}
+      window.markVipCoinPurchaseSuccess?.();
       document.querySelectorAll('.coin-vip-buy').forEach(b=>b.classList.remove('is-affordable'));
     }
   });
@@ -2430,7 +2475,8 @@ header .nav>nav>a:hover{
     if(saved&&Number.isFinite(saved.balance)){state={...state,...saved};}
     else localStorage.setItem(KEY,JSON.stringify(state));
   }catch(e){}
-  state.balance=Number.isFinite(state.balance)?state.balance:0;
+  state.balance=Number.isFinite(state.balance)?Math.max(0,state.balance):0;
+  state.history=Array.isArray(state.history)?state.history:[];
   if(state.vip&&!state.vipExpiresAt)state.vipExpiresAt=Date.now()+30*24*60*60*1000;
   const fmt=n=>Number(n||0).toLocaleString('tr-TR');
   function syncVipExpiry(){
@@ -2472,12 +2518,7 @@ header .nav>nav>a:hover{
         row.append(details,value);history.appendChild(row);
       });
     }
-    const buy=document.querySelector('.vip-coin-buy');
-    if(buy&&window.currentKingTeamVipRank){
-      const cost=({ER:1000,'YÜZBAŞI':1500,ORGENERAL:3000})[window.currentKingTeamVipRank]||0;
-      buy.disabled=state.balance<cost;
-      buy.textContent=state.balance<cost?'Yetersiz KingCoin':'♛ '+window.currentKingTeamVipRank+' SATIN AL';
-    }
+    if(window.currentKingTeamVipRank)window.updateVipPaymentButton?.();
     save();
   }
   window.kingTeamDemoWallet={
@@ -2486,7 +2527,7 @@ header .nav>nav>a:hover{
     grantVip:(rank,days=30)=>{if(!['ER','YÜZBAŞI','ORGENERAL'].includes(rank))return false;if(state.vip&&state.vip!==rank&&!window.confirm('Mevcut '+state.vip+' üyeliğiniz iptal edilip '+rank+' üyeliğine geçilecek. Emin misiniz?'))return false;state.vip=rank;state.vipExpiresAt=Date.now()+days*24*60*60*1000;state.history.unshift({delta:0,label:'VIP ödülü: '+rank+' · '+days+' gün',date:Date.now()});render();return true;},
     buyVip:(rank,confirmed=false)=>{
       if(state.vip===rank)return 'already';
-      const costs={ER:1000,'YÜZBAŞI':1500,ORGENERAL:3000};
+      const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
       const cost=costs[rank];if(!cost)return false;
       if(state.balance<cost)return false;
       if(state.vip&&state.vip!==rank&&!confirmed){
