@@ -2785,3 +2785,38 @@ r) repeat(4,minmax(0,1fr))}
  fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(u=>{if(u.authenticated&&u.isAdmin){btn.style.display='inline-flex';}}).catch(()=>{});
 })();
 </script>
+
+<script id="kingteam-promo-final-bind">
+(()=>{
+ const modal=document.getElementById('promoEntryBackdrop');
+ const open=()=>{
+   if(!modal)return;
+   modal.style.display='flex';modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+   document.getElementById('drawerClose')?.click();
+   document.getElementById('kingCoinPromoCode')?.focus();
+ };
+ const close=()=>{if(!modal)return;modal.style.display='none';modal.classList.remove('open');modal.setAttribute('aria-hidden','true');};
+ document.addEventListener('click',event=>{
+   if(event.target.closest('#drawerPromoOpen')){event.preventDefault();event.stopPropagation();open();}
+   if(event.target.closest('#promoEntryClose')){event.preventDefault();close();}
+   if(event.target===modal)close();
+ });
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+ const button=document.getElementById('kingCoinPromoRedeem');
+ button?.addEventListener('click',async()=>{
+   const input=document.getElementById('kingCoinPromoCode'),feedback=document.getElementById('kingCoinPromoFeedback');
+   const code=(input?.value||'').trim();
+   if(!code){if(feedback)feedback.textContent='Promosyon kodunu yaz.';return;}
+   button.disabled=true;if(feedback)feedback.textContent='Kod doğrulanıyor…';
+   try{
+     const response=await fetch('/api/wallet/promo-redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
+     const data=await response.json().catch(()=>({}));
+     if(!response.ok)throw Error(data.error||'Kod kullanılamadı.');
+     if(feedback)feedback.textContent='10.000 KingCoin eklendi.';
+     if(input)input.value='';
+     await window.refreshKingTeamWallet?.();
+   }catch(error){if(feedback)feedback.textContent=error.message;}
+   finally{button.disabled=false;}
+ });
+})();
+</script>
