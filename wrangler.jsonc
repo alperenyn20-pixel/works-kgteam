@@ -23,6 +23,6 @@
     { "tag": "v1", "new_sqlite_classes": ["KingTeamWalletDO"] }
   ],
   "secrets": {
-    "required": ["KINGTEAM_SESSION_SECRET", "STEAM_API_KEY", "DISCORD_WEBHOOK_URL", "SHOPIER_API_TOKEN"]
+    "required": ["KINGTEAM_SESSION_SECRET", "STEAM_API_KEY", "DISCORD_WEBHOOK_URL", "SHOPIER_API_TOKEN", "ADMIN_PANEL_PASSWORD"]
   }
 }
