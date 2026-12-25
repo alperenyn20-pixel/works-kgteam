@@ -187,7 +187,7 @@ export async function acknowledgeVipBridgeJob(request, env) {
   try { body = await request.json(); } catch { return reply({ error: "Geçersiz istek." }, 400); }
   const orderId = String(body?.orderId || "").trim();
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(orderId)) return reply({ error: "Sipariş numarası geçersiz." }, 400);
-  if (orderId.startsWith("kcoin_")) {
+  if (orderId.startsWith("kcoin_") || orderId.startsWith("vip_promo_")) {
     const namespace = env.KINGTEAM_WALLET_DO;
     if (!namespace) return reply({ error: "KingCoin cüzdan servisi ayarlı değil." }, 503);
     const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
