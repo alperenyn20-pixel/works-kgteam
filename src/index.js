@@ -1,3 +1,4 @@
+import { setupShopierWebhook, handleShopierWebhook, getVipBridgeToken, getVipBridgeJobs, acknowledgeVipBridgeJob } from "./shopier-vip.js";
 const SESSION_COOKIE = "__Host-kt_session";
 const STATE_COOKIE = "__Host-kt_steam_state";
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
@@ -415,6 +416,19 @@ async function handleServerStatus() {
 
 async function handleRequest(request, env) {
   const url = new URL(request.url), path = url.pathname;
+  if (path === "/api/shopier/webhook" && request.method === "POST") return handleShopierWebhook(request, env);
+  if (path === "/api/vip-bridge/jobs" && request.method === "GET") return getVipBridgeJobs(request, env);
+  if (path === "/api/vip-bridge/ack" && request.method === "POST") return acknowledgeVipBridgeJob(request, env);
+  if (path === "/api/admin/shopier/setup" && request.method === "POST") {
+    const admin = await getSessionUser(request, env);
+    if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici girişi gerekli." }, 403);
+    return setupShopierWebhook(request, env);
+  }
+  if (path === "/api/admin/vip-bridge/token" && request.method === "GET") {
+    const admin = await getSessionUser(request, env);
+    if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici girişi gerekli." }, 403);
+    return getVipBridgeToken(env);
+  }
   if (path === "/api/server-status" && request.method === "GET") return handleServerStatus();
   if (path === "/api/ads" && ["GET", "POST", "DELETE"].includes(request.method)) return handleAdsApi(request, env);
   if (path === "/api/admin/ads" && ["GET", "DELETE"].includes(request.method)) return handleAdminApi(request, env);
