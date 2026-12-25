@@ -158,6 +158,7 @@ async function getSessionUser(request, env) {
 }
 const ADMIN_STEAM_IDS = new Set(["76561199192137522", "76561199415153489"]);
 const PERSONAL_PROMO_CODE = "KG-RIHLET-ER-2026";
+const LIMITED_PROMO_CODE = "KG-500K-2X-7Q4M-9X2P";
 const AD_TTL_MS = 24 * 60 * 60 * 1000;
 function pruneExpiredAds(value) {
   const data = value && typeof value === "object" ? value : { players: [], clans: [] };
@@ -463,10 +464,31 @@ async function handleKingTeamWalletApi(request, env) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
-  return new Response(await response.text(), {
-    status: response.status,
-    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
-  });
+  const responseText = await response.text();
+  if (url.pathname !== "/api/wallet") {
+    return new Response(responseText, {
+      status: response.status,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
+  let result;
+  try { result = JSON.parse(responseText); } catch { return new Response(responseText, { status: response.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }); }
+  if (response.ok && result.wallet) {
+    const candidates = [];
+    for (const item of Array.isArray(result.wallet.history) ? result.wallet.history : []) {
+      const match = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · 30 gün$/u);
+      const purchasedAt = Date.parse(item.date || "");
+      if (!match || !Number.isFinite(purchasedAt)) continue;
+      candidates.push({ rank: match[1], purchasedAt, expiresAt: purchasedAt + 30 * 24 * 60 * 60 * 1000 });
+    }
+    try {
+      const shopier = await env.KINGTEAM_SESSIONS?.get("vip-membership:" + String(user.steamId), "json");
+      if (shopier && Number(shopier.expiresAt) > Date.now()) candidates.push(shopier);
+    } catch (error) { console.error("VIP üyelik kaydı okunamadı:", error); }
+    const active = candidates.filter(item => Number(item.expiresAt) > Date.now()).sort((a, b) => Number(b.purchasedAt) - Number(a.purchasedAt))[0] || null;
+    result.wallet.membership = active ? { rank: active.rank, purchasedAt: Number(active.purchasedAt), expiresAt: Number(active.expiresAt) } : null;
+  }
+  return json(result, response.status);
 }
 
 async function handleRequest(request, env) {
@@ -604,18 +626,24 @@ export class KingTeamWalletDO {
     if (url.pathname === "/internal/wallet") return this.response({ ok: true, wallet: this.wallet(steamId) });
     if (url.pathname === "/internal/promo-redeem") {
       const code = String(body.code || "").trim().toUpperCase();
-      if (steamId !== "76561199192137522" || code !== PERSONAL_PROMO_CODE) return this.response({ error: "Kod geçersiz veya bu Steam hesabında kullanılamaz." }, 403);
+      const personalCode = code === PERSONAL_PROMO_CODE && steamId === "76561199192137522";
+      const limitedCode = code === LIMITED_PROMO_CODE;
+      if (!personalCode && !limitedCode) return this.response({ error: "Kod geçersiz veya bu Steam hesabında kullanılamaz." }, 403);
       const result = this.ctx.storage.transactionSync(() => {
         const exists = sql.exec("SELECT code FROM promo_redemptions WHERE code = ? AND steam_id = ?", code, steamId).toArray()[0];
         if (exists) return { error: "Bu promosyon kodu zaten kullanılmış.", status: 409, wallet: this.wallet(steamId) };
-        const now = Date.now(), amount = 10000;
+        if (limitedCode) {
+          const uses = Number(sql.exec("SELECT COUNT(*) AS total FROM promo_redemptions WHERE code = ?", code).toArray()[0]?.total) || 0;
+          if (uses >= 2) return { error: "Bu kodun iki kullanım hakkı da dolmuş.", status: 409, wallet: this.wallet(steamId) };
+        }
+        const now = Date.now(), amount = limitedCode ? 500000 : 10000;
         sql.exec("UPDATE wallets SET balance = balance + ? WHERE steam_id = ?", amount, steamId);
         sql.exec("INSERT INTO promo_redemptions (code, steam_id, created_at) VALUES (?, ?, ?)", code, steamId, now);
-        this.record(steamId, "Kişiye özel promosyon kodu", amount, now);
-        return { wallet: this.wallet(steamId) };
+        this.record(steamId, limitedCode ? "KINGTEAM 500.000 KCoin promosyonu" : "Kişiye özel promosyon kodu", amount, now);
+        return { amount, wallet: this.wallet(steamId) };
       });
       if (result.error) return this.response({ error: result.error, wallet: result.wallet }, result.status);
-      return this.response({ ok: true, amount: 10000, wallet: result.wallet });
+      return this.response({ ok: true, amount: result.amount, wallet: result.wallet });
     }
 
     if (url.pathname === "/internal/daily-claim") {
