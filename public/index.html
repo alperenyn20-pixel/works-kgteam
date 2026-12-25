@@ -631,7 +631,7 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
       <div class="wipe-unit"><b>--</b><small>Dakika</small></div>
       <div class="wipe-unit"><b>--</b><small>Saniye</small></div>
     </div>
-    <p>Wipe takvimi sunucu ayarlarıyla güncellenecek.</p>
+    <p>Her cuma 18.00 · İstanbul saati</p>
   </aside>
 </section>
 <main class="wrap">
@@ -676,7 +676,7 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
   <small>VIP rütbelerinin KingCoin bedelleri yukarıda listelenmiştir. Satın alma, güvenli bakiye sistemi bağlandığında etkinleşecek.</small>
 </div>
 <div class="vip-grid"><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</h3><ul><li>Başlangıç kiti</li><li>Özel sohbet etiketi</li><li>VIP ayrıcalıkları</li></ul><div class="price">₺100 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ER')">🔎 İncele</button></div><div class="vip featured"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-yuzbasi.svg" alt="YÜZBAŞI rütbe işareti">YÜZBAŞI</h3><ul><li>Gelişmiş başlangıç kiti</li><li>Özel kozmetik</li><li>Ekstra ayrıcalıklar</li></ul><div class="price">₺150 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('YÜZBAŞI')">🔎 İncele</button></div><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</h3><ul><li>Elite başlangıç kiti</li><li>Özel kozmetik seti</li><li>Öncelikli destek</li></ul><div class="price">₺300 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ORGENERAL')">🔎 İncele</button></div></div></article>
-<article class="panel" id="community-news"><h2><span class="mark">⚑</span>Duyurular & Etkinlikler</h2><div class="news"><span class="symbol">⚒</span><span><b>Yeni wipe duyurusu</b><small>Wipe tarihi açıklanınca burada duyurulacak.</small></span></div><div class="news"><span class="symbol">♛</span><span><b>VIP paketleri</b><small>ER, Yüzbaşı ve Orgeneral paketleri mağazada yayında.</small></span></div><div class="news"><span class="symbol">🏆</span><span><b>Hafta sonu etkinliği</b><small>Cumartesi 20:00 · Takım etkinliği ve ödüller.</small></span></div></article>
+<article class="panel" id="community-news"><h2><span class="mark">⚑</span>Duyurular & Etkinlikler</h2><div class="news"><span class="symbol">⚒</span><span><b>Yeni wipe duyurusu</b><small>Her cuma 18.00 · İstanbul saati.</small></span></div><div class="news"><span class="symbol">♛</span><span><b>VIP paketleri</b><small>ER, Yüzbaşı ve Orgeneral paketleri mağazada yayında.</small></span></div><div class="news"><span class="symbol">🏆</span><span><b>Hafta sonu etkinliği</b><small>Cumartesi 20:00 · Takım etkinliği ve ödüller.</small></span></div></article>
 </section>
 
 <section class="feature-panel" id="leaderboard" style="margin-bottom:22px">
@@ -973,17 +973,10 @@ function closePlayerProfile(){
     }catch(e){if(status)status.textContent='Durum alınamadı';if(players)players.textContent='— / 30';}
   }
   refreshServerStatus();window.setInterval(refreshServerStatus,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshServerStatus();});
-  // Wipe date is intentionally unset until the server's real schedule is confirmed.
-  const wipeAt='';
+  // Haftalık wipe: her cuma 18.00 Türkiye saati (UTC+3).
+  const nextFridayIstanbul=()=>{const now=Date.now(),local=new Date(now+3*60*60*1000);let days=(5-local.getUTCDay()+7)%7;let target=Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate()+days,15,0,0);if(target<=now)target+=7*24*60*60*1000;return target;};
   const clock=document.getElementById('wipeClock');
-  if(wipeAt && clock){
-    const tick=()=>{
-      let seconds=Math.max(0,Math.floor((new Date(wipeAt).getTime()-Date.now())/1000));
-      const vals=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];
-      clock.querySelectorAll('b').forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,'0'));
-    };
-    tick();setInterval(tick,1000);
-  }
+  if(clock){const tick=()=>{const seconds=Math.max(0,Math.floor((nextFridayIstanbul()-Date.now())/1000));const vals=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];clock.querySelectorAll('b').forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,'0'));};tick();setInterval(tick,1000);}
 })();
 </script>
 
@@ -2595,9 +2588,9 @@ function showKingteamRemoveConfirm(){return new Promise(resolve=>{const modal=do
 (()=>{
  const backdrop=document.getElementById('promoEntryBackdrop');
  const code=document.getElementById('kingCoinPromoCode'),redeem=document.getElementById('kingCoinPromoRedeem'),feedback=document.getElementById('kingCoinPromoFeedback');
- const openPromo=()=>{backdrop?.classList.add('open');backdrop?.setAttribute('aria-hidden','false');document.body.classList.add('promo-entry-open');document.getElementById('drawerClose')?.click();code?.focus();};
- document.getElementById('drawerPromoOpen')?.addEventListener('click',openPromo);
- const closePromo=()=>{backdrop?.classList.remove('open');backdrop?.setAttribute('aria-hidden','true');document.body.classList.remove('promo-entry-open');};
+ const openPromo=()=>{if(!backdrop)return;backdrop.classList.add('open');backdrop.style.display='flex';backdrop.setAttribute('aria-hidden','false');document.body.classList.add('promo-entry-open');document.getElementById('drawerClose')?.click();setTimeout(()=>code?.focus(),0);};
+ document.addEventListener('click',event=>{if(event.target.closest('#drawerPromoOpen')){event.preventDefault();event.stopPropagation();openPromo();}});
+ const closePromo=()=>{if(!backdrop)return;backdrop.classList.remove('open');backdrop.style.display='none';backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('promo-entry-open');};
  document.getElementById('promoEntryClose')?.addEventListener('click',closePromo);
  backdrop?.addEventListener('click',e=>{if(e.target===backdrop)closePromo();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePromo();});
