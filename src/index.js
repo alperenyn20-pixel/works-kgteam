@@ -159,6 +159,7 @@ async function getSessionUser(request, env) {
 const ADMIN_STEAM_IDS = new Set(["76561199192137522", "76561199415153489"]);
 const PERSONAL_PROMO_CODE = "KG-RIHLET-ER-2026";
 const LIMITED_PROMO_CODE_SHA256 = "d58c9e132a81325dd909d2296e9737a77cc1e4d6a082b3f53b610943127aa64a";
+const PERSONAL_500K_PROMO_SHA256 = "0db5568641ae9e5f5b11815e88894672a4921843057100c9a6a7b39346771591";
 async function sha256Hex(value) {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value))));
   return Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
@@ -626,7 +627,8 @@ export class KingTeamWalletDO {
       const code = String(body.code || "").trim().toUpperCase();
       const personalCode = code === PERSONAL_PROMO_CODE && steamId === "76561199192137522";
       const limitedCode = await sha256Hex(code) === LIMITED_PROMO_CODE_SHA256;
-      if (!personalCode && !limitedCode) return this.response({ error: "Kod geçersiz veya bu Steam hesabında kullanılamaz." }, 403);
+      const personal500kCode = steamId === "76561199192137522" && await sha256Hex(code) === PERSONAL_500K_PROMO_SHA256;
+      if (!personalCode && !limitedCode && !personal500kCode) return this.response({ error: "Kod geçersiz veya bu Steam hesabında kullanılamaz." }, 403);
       const result = this.ctx.storage.transactionSync(() => {
         const exists = sql.exec("SELECT code FROM promo_redemptions WHERE code = ? AND steam_id = ?", code, steamId).toArray()[0];
         if (exists) return { error: "Bu promosyon kodu zaten kullanılmış.", status: 409, wallet: this.wallet(steamId) };
@@ -634,10 +636,11 @@ export class KingTeamWalletDO {
           const uses = Number(sql.exec("SELECT COUNT(*) AS total FROM promo_redemptions WHERE code = ?", code).toArray()[0]?.total) || 0;
           if (uses >= 2) return { error: "Bu kodun iki kullanım hakkı da dolmuş.", status: 409, wallet: this.wallet(steamId) };
         }
-        const now = Date.now(), amount = limitedCode ? 500000 : 10000;
+        const now = Date.now(), amount = limitedCode || personal500kCode ? 500000 : 10000;
         sql.exec("UPDATE wallets SET balance = balance + ? WHERE steam_id = ?", amount, steamId);
         sql.exec("INSERT INTO promo_redemptions (code, steam_id, created_at) VALUES (?, ?, ?)", code, steamId, now);
-        this.record(steamId, limitedCode ? "KINGTEAM 500.000 KCoin promosyonu" : "Kişiye özel promosyon kodu", amount, now);
+        const label = limitedCode || personal500kCode ? "KINGTEAM 500.000 KCoin promosyonu" : "Kişiye özel promosyon kodu";
+        this.record(steamId, label, amount, now);
         return { amount, wallet: this.wallet(steamId) };
       });
       if (result.error) return this.response({ error: result.error, wallet: result.wallet }, result.status);
