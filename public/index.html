@@ -667,13 +667,14 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
 </article>
 <article class="panel" id="vip"><h2><span class="mark">♛</span>Askerî Rütbe Paketleri</h2><div class="kingcoin-shop">
   <div><h3>✦ KingCoin ile VIP Al</h3><p>Oyun içinde kazandığın KingCoin'leri VIP rütbelerine dönüştür.</p></div>
+  <div class="vip-current-membership" id="vipCurrentMembership" aria-live="polite">Steam ile giriş yapınca mevcut üyeliğin burada görünür.</div>
   <div class="coin-rank-grid">
     <div class="coin-rank"><b class="coin-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</b><span>10.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ER" onclick="purchaseVipWithCoins('ER')">Coin ile Al</button></div>
     <div class="coin-rank"><b class="coin-rank-title"><img src="vip-yuzbasi.svg" alt="YÜZBAŞI rütbe işareti">YÜZBAŞI</b><span>15.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="YÜZBAŞI" onclick="purchaseVipWithCoins('YÜZBAŞI')">Coin ile Al</button></div>
     <div class="coin-rank"><b class="coin-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</b><span>30.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ORGENERAL" onclick="purchaseVipWithCoins('ORGENERAL')">Coin ile Al</button></div>
   </div>
   <p id="coinPurchaseFeedback" class="feature-note" aria-live="polite"></p>
-  <small>VIP rütbelerinin KingCoin bedelleri yukarıda listelenmiştir. Satın alma, güvenli bakiye sistemi bağlandığında etkinleşecek.</small>
+  <small>Satın alma doğrulandığında VIP üyeliğin 30 gün boyunca hesabına tanımlanır.</small>
 </div>
 <div class="vip-grid"><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</h3><ul><li>Başlangıç kiti</li><li>Özel sohbet etiketi</li><li>VIP ayrıcalıkları</li></ul><div class="price">₺100 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ER')">🔎 İncele</button></div><div class="vip featured"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-yuzbasi.svg" alt="YÜZBAŞI rütbe işareti">YÜZBAŞI</h3><ul><li>Gelişmiş başlangıç kiti</li><li>Özel kozmetik</li><li>Ekstra ayrıcalıklar</li></ul><div class="price">₺150 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('YÜZBAŞI')">🔎 İncele</button></div><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</h3><ul><li>Elite başlangıç kiti</li><li>Özel kozmetik seti</li><li>Öncelikli destek</li></ul><div class="price">₺300 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ORGENERAL')">🔎 İncele</button></div></div></article>
 <article class="panel" id="community-news"><h2><span class="mark">⚑</span>Duyurular & Etkinlikler</h2><div class="news"><span class="symbol">⚒</span><span><b>Yeni wipe duyurusu</b><small>Her cuma 18.00 · İstanbul saati.</small></span></div><div class="news"><span class="symbol">♛</span><span><b>VIP paketleri</b><small>ER, Yüzbaşı ve Orgeneral paketleri mağazada yayında.</small></span></div><div class="news"><span class="symbol">🏆</span><span><b>Hafta sonu etkinliği</b><small>Cumartesi 20:00 · Takım etkinliği ve ödüller.</small></span></div></article>
@@ -1318,6 +1319,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeVipDetail();});
 
 
 <style>
+.vip-current-membership{margin:12px 0 4px;padding:12px 14px;border:1px solid #bd8d2f;border-radius:8px;background:linear-gradient(110deg,#221707,#10100d);color:#ffd36a;font-weight:800;font-size:13px;line-height:1.5}
+.coin-vip-buy:disabled{cursor:not-allowed;opacity:.72;filter:saturate(.6)}
 .wallet-history-row{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-bottom:1px solid #49301f;font-size:12px}
 .wallet-history-row span{color:#ded1bd}
 .wallet-history-row b{white-space:nowrap}
@@ -2414,26 +2417,38 @@ header .nav>nav>a:hover{
         row.append(details,value);history.appendChild(row);
       });
     }
+    let membershipText='Steam ile giriş yapınca üyelik durumun burada görünür.';
     if(state.loading){
       set('playerVip','Yükleniyor...');
       set('vipDaysRemaining','Üyelik bilgisi kontrol ediliyor');
+      membershipText='Mevcut üyeliğin kontrol ediliyor...';
+    }else if(state.balance===null){
+      set('playerVip','Giriş gerekli');
+      set('vipDaysRemaining','VIP durumunu görmek için Steam ile giriş yap');
     }else if(state.membership && Number(state.membership.expiresAt)>Date.now()){
       const expiresAt=new Date(Number(state.membership.expiresAt));
       const days=Math.max(0,Math.ceil((expiresAt.getTime()-Date.now())/86400000));
       set('playerVip',state.membership.rank+' VIP');
       set('vipDaysRemaining','Bitiş: '+expiresAt.toLocaleString('tr-TR')+' · '+days+' gün kaldı');
+      membershipText='Mevcut üyeliğin: '+state.membership.rank+' VIP · '+days+' gün kaldı (bitiş '+expiresAt.toLocaleString('tr-TR')+')';
     }else{
       set('playerVip','Aktif üyelik yok');
       set('vipDaysRemaining','VIP paketlerini bu sayfadan alabilirsin');
+      membershipText='Mevcut üyeliğin: Yok';
     }
+    const membershipBox=document.getElementById('vipCurrentMembership');
+    if(membershipBox)membershipBox.textContent=membershipText;
     const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
     document.querySelectorAll('.coin-vip-buy').forEach(button=>{
       const cost=costs[button.dataset.rank]||Infinity;
       const enough=state.balance!==null&&!state.loading&&state.balance>=cost;
-      button.classList.toggle('is-affordable',enough);
-      button.setAttribute('aria-disabled',String(!enough));
-      button.title=enough?'Bakiyen yeterli · '+fmt(cost)+' KCoin':'Gerekli bakiye: '+fmt(cost)+' KCoin';
-      button.textContent=enough?'✦ COIN İLE AL':'BAKİYE YETERSİZ';
+      const alreadyActive=!!state.membership&&state.membership.rank===button.dataset.rank&&Number(state.membership.expiresAt)>Date.now();
+      const canPurchase=enough&&!alreadyActive;
+      button.classList.toggle('is-affordable',canPurchase);
+      button.disabled=state.loading||state.balance===null||!canPurchase;
+      button.setAttribute('aria-disabled',String(!canPurchase));
+      button.title=alreadyActive?'Bu üyelik zaten aktif':(enough?'Bakiyen yeterli · '+fmt(cost)+' KCoin':'Gerekli bakiye: '+fmt(cost)+' KCoin');
+      button.textContent=alreadyActive?'MEVCUT ÜYELİK':(state.balance===null&&!state.loading?'STEAM İLE GİRİŞ':(enough?'✦ COIN İLE AL':'BAKİYE YETERSİZ'));
     });
     if(window.currentKingTeamVipRank)window.updateVipPaymentButton?.();
     const daily=document.getElementById('dailyCoinClaim');
