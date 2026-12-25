@@ -1446,7 +1446,7 @@ async function purchaseKingTeamVip(){
    const feedback=window.kingTeamCoinFeedback();
    if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin aktif edildi.';
    refreshCoinBuyButtons();
-   window.updateVipPaymentButton?.();
+   window.markVipCoinPurchaseSuccess?.();
  };
  document.addEventListener('DOMContentLoaded',refreshCoinBuyButtons);
  const oldRefresh=window.refreshKingTeamWallet;
@@ -2558,7 +2558,7 @@ header .nav>nav>a:hover{
       window.setKingTeamVipRank?.(rank);
       const note=document.querySelector('.vip-detail-note');if(note)note.textContent='Tebrikler! '+rank+' üyeliğin 30 gün boyunca aktif.';
       const feedback=window.kingTeamCoinFeedback();if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin 30 gün aktif edildi.';
-      const buy=document.querySelector('.vip-coin-buy');if(buy){buy.textContent='✓ ÜYELİK AKTİF';buy.disabled=true;}
+      window.markVipCoinPurchaseSuccess?.();
       document.querySelectorAll('.coin-vip-buy').forEach(b=>b.classList.remove('is-affordable'));
     }
   });
