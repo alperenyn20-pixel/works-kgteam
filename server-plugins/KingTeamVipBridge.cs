@@ -89,7 +89,7 @@ namespace Oxide.Plugins
             CheckExpirations();
         }
 
-        private void OnUserConnected(BasePlayer player)
+        private void OnPlayerConnected(BasePlayer player)
         {
             if (player == null) return;
             timer.Once(2f, () => DeliverPendingKits(player));
