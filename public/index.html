@@ -1203,7 +1203,7 @@ document.querySelectorAll('.local-form input[type="file"]').forEach(input=>{
         </div>
         <button id="vipCoinBuyButton" class="coin-vip-buy vip-coin-buy vip-payment-buy" type="button" data-rank="ER" onclick="purchaseVipWithCoins(window.currentKingTeamVipRank)">KingCoin ile al</button>
       </div>
-      <p id="coinPurchaseFeedback" class="vip-detail-note" aria-live="polite"></p>
+      <p id="vipCoinPurchaseFeedback" class="vip-detail-note" aria-live="polite"></p>
       <p class="vip-detail-note">Shopier sipariş notuna yazacağın SteamID: <b id="vipPurchaseSteamId">Steam ile giriş yapınca görünür</b>. VIP süresi 30 gündür.</p>
     </div>
   </section>
@@ -1381,20 +1381,24 @@ async function purchaseKingTeamVip(){
      button.textContent=enough?'✦ COIN İLE AL':'BAKİYE YETERSİZ';
    });
  }
+ window.kingTeamCoinFeedback=()=>{
+   const modal=document.getElementById('vipDetailBackdrop');
+   return document.getElementById(modal?.classList.contains('is-open')?'vipCoinPurchaseFeedback':'coinPurchaseFeedback');
+ };
  window.purchaseVipWithCoins=async function(rank){
    const loggedIn=await window.kingTeamRequireSteam?.();
    if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
    const ok=window.kingTeamDemoWallet?.buyVip(rank);
    if(ok==='confirm')return;
-   if(ok==='already'){const feedback=document.getElementById('coinPurchaseFeedback');if(feedback)feedback.textContent='Zaten '+rank+' üyesisin! Bu üyelik hesabında aktif.';return;}
+   if(ok==='already'){const feedback=window.kingTeamCoinFeedback();if(feedback)feedback.textContent='Zaten '+rank+' üyesisin! Bu üyelik hesabında aktif.';return;}
    if(!ok){
      refreshCoinBuyButtons();
-     const feedback=document.getElementById('coinPurchaseFeedback');
+     const feedback=window.kingTeamCoinFeedback();
      if(feedback)feedback.textContent='Bu VIP için yeterli KingCoin bakiyen bulunmuyor.';
      return;
    }
    window.setKingTeamVipRank?.(rank);
-   const feedback=document.getElementById('coinPurchaseFeedback');
+   const feedback=window.kingTeamCoinFeedback();
    if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin aktif edildi.';
    refreshCoinBuyButtons();
  };
@@ -2404,7 +2408,7 @@ header .nav>nav>a:hover{
       window.setKingTeamVipRank?.(rank);
       const note=document.querySelector('.vip-detail-note');
       if(note)note.textContent='Tebrikler! '+rank+' üyeliğin 30 gün boyunca aktif.';
-      const feedback=document.getElementById('coinPurchaseFeedback');
+      const feedback=window.kingTeamCoinFeedback();
       if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin 30 gün aktif edildi.';
       const buy=document.querySelector('.vip-coin-buy');
       if(buy){buy.textContent='✓ ÜYELİK AKTİF';buy.disabled=true;}
@@ -2512,7 +2516,7 @@ header .nav>nav>a:hover{
       closeVipConfirm();
       window.setKingTeamVipRank?.(rank);
       const note=document.querySelector('.vip-detail-note');if(note)note.textContent='Tebrikler! '+rank+' üyeliğin 30 gün boyunca aktif.';
-      const feedback=document.getElementById('coinPurchaseFeedback');if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin 30 gün aktif edildi.';
+      const feedback=window.kingTeamCoinFeedback();if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin 30 gün aktif edildi.';
       const buy=document.querySelector('.vip-coin-buy');if(buy){buy.textContent='✓ ÜYELİK AKTİF';buy.disabled=true;}
       document.querySelectorAll('.coin-vip-buy').forEach(b=>b.classList.remove('is-affordable'));
     }
