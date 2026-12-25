@@ -423,8 +423,41 @@ async function handleServerStatus() {
   }
 }
 
+
+async function handleKingTeamWalletApi(request, env) {
+  const user = await getSessionUser(request, env);
+  if (!user || !/^7656119\d{10}$/.test(String(user.steamId || ""))) return json({ error: "KingCoin için Steam ile giriş yapmalısın." }, 401);
+  const namespace = env.KINGTEAM_WALLET_DO;
+  if (!namespace) return json({ error: "KingCoin cüzdan servisi henüz etkinleştirilmedi." }, 503);
+  const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
+  const url = new URL(request.url);
+  let internalPath = "/internal/wallet";
+  const payload = { steamId: String(user.steamId) };
+  if (url.pathname === "/api/wallet/daily-claim" && request.method === "POST") {
+    internalPath = "/internal/daily-claim";
+  } else if (url.pathname === "/api/wallet/vip-purchase" && request.method === "POST") {
+    internalPath = "/internal/vip-purchase";
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Satın alma isteği okunamadı." }, 400); }
+    payload.rank = String(body.rank || "");
+    payload.requestId = String(body.requestId || "");
+  } else if (url.pathname !== "/api/wallet" || request.method !== "GET") {
+    return json({ error: "Method not allowed" }, 405);
+  }
+  const response = await stub.fetch("https://wallet.internal" + internalPath, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  return new Response(await response.text(), {
+    status: response.status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+  });
+}
+
 async function handleRequest(request, env) {
   const url = new URL(request.url), path = url.pathname;
+  if (path === "/api/wallet" || path === "/api/wallet/daily-claim" || path === "/api/wallet/vip-purchase") return handleKingTeamWalletApi(request, env);
   if (path === "/api/shopier/webhook" && request.method === "POST") return handleShopierWebhook(request, env);
   if (path === "/api/vip-bridge/jobs" && request.method === "GET") return getVipBridgeJobs(request, env);
   if (path === "/api/vip-bridge/ack" && request.method === "POST") return acknowledgeVipBridgeJob(request, env);
@@ -462,3 +495,125 @@ export default {
     catch (error) { console.error("KINGTEAM Worker error:", error); return json({ error: "Sunucu hatası oluştu." }, 500); }
   },
 };
+
+
+export class KingTeamWalletDO {
+  constructor(ctx, env) {
+    this.ctx = ctx;
+    this.env = env;
+    const sql = ctx.storage.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS wallets (steam_id TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, last_daily TEXT NOT NULL DEFAULT '')");
+    sql.exec("CREATE TABLE IF NOT EXISTS wallet_history (id INTEGER PRIMARY KEY AUTOINCREMENT, steam_id TEXT NOT NULL, label TEXT NOT NULL, delta INTEGER NOT NULL, created_at INTEGER NOT NULL)");
+    sql.exec("CREATE INDEX IF NOT EXISTS wallet_history_by_player ON wallet_history (steam_id, id DESC)");
+    sql.exec("CREATE TABLE IF NOT EXISTS vip_jobs (order_id TEXT PRIMARY KEY, steam_id TEXT NOT NULL, rank TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS vip_requests (steam_id TEXT NOT NULL, request_id TEXT NOT NULL, order_id TEXT NOT NULL, rank TEXT NOT NULL, PRIMARY KEY (steam_id, request_id))");
+  }
+
+  todayKey() {
+    return new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  }
+
+  randomInt(max) {
+    const value = crypto.getRandomValues(new Uint32Array(1))[0];
+    return Math.floor((value / 0x100000000) * max);
+  }
+
+  wallet(steamId) {
+    const sql = this.ctx.storage.sql;
+    const row = sql.exec("SELECT balance, last_daily FROM wallets WHERE steam_id = ?", steamId).toArray()[0] || { balance: 0, last_daily: "" };
+    const history = sql.exec(
+      "SELECT label, delta, created_at FROM wallet_history WHERE steam_id = ? ORDER BY id DESC LIMIT 100",
+      steamId
+    ).toArray().map(item => ({ label: item.label, delta: Number(item.delta), date: new Date(Number(item.created_at)).toISOString() }));
+    return {
+      balance: Number(row.balance) || 0,
+      history,
+      canClaimToday: String(row.last_daily || "") !== this.todayKey(),
+      lastDaily: row.last_daily || ""
+    };
+  }
+
+  record(steamId, label, delta, now) {
+    const sql = this.ctx.storage.sql;
+    sql.exec("INSERT INTO wallet_history (steam_id, label, delta, created_at) VALUES (?, ?, ?, ?)", steamId, label, delta, now);
+    sql.exec("DELETE FROM wallet_history WHERE steam_id = ? AND id NOT IN (SELECT id FROM wallet_history WHERE steam_id = ? ORDER BY id DESC LIMIT 100)", steamId, steamId);
+  }
+
+  response(data, status = 200) {
+    return new Response(JSON.stringify(data), {
+      status,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    let body = {};
+    try { body = await request.json(); } catch { return this.response({ error: "Geçersiz istek." }, 400); }
+    const sql = this.ctx.storage.sql;
+    if (url.pathname === "/internal/jobs") {
+      const jobs = sql.exec("SELECT order_id, steam_id, rank, expires_at FROM vip_jobs ORDER BY created_at ASC LIMIT 100")
+        .toArray().map(row => ({ orderId: row.order_id, steamId: row.steam_id, rank: row.rank, expiresAt: Number(row.expires_at) }));
+      return this.response({ jobs });
+    }
+    if (url.pathname === "/internal/ack") {
+      const orderId = String(body.orderId || "");
+      if (!/^kcoin_[A-Za-z0-9-]{20,60}$/.test(orderId)) return this.response({ error: "Sipariş numarası geçersiz." }, 400);
+      sql.exec("DELETE FROM vip_jobs WHERE order_id = ?", orderId);
+      return this.response({ ok: true });
+    }
+    const steamId = String(body.steamId || "");
+    if (!/^7656119\d{10}$/.test(steamId)) return this.response({ error: "Steam hesabı doğrulanamadı." }, 401);
+    sql.exec("INSERT OR IGNORE INTO wallets (steam_id, balance, last_daily) VALUES (?, 0, '')", steamId);
+    if (url.pathname === "/internal/wallet") return this.response({ ok: true, wallet: this.wallet(steamId) });
+
+    if (url.pathname === "/internal/daily-claim") {
+      const today = this.todayKey();
+      const band = this.randomInt(100);
+      const amount = band < 80 ? 20 + this.randomInt(41) : (band < 90 ? this.randomInt(20) : 61 + this.randomInt(40));
+      const result = this.ctx.storage.transactionSync(() => {
+        const current = sql.exec("SELECT last_daily FROM wallets WHERE steam_id = ?", steamId).toArray()[0];
+        if (current?.last_daily === today) return { error: "Bugünkü KingCoin ödülünü zaten aldın.", status: 409, wallet: this.wallet(steamId) };
+        const now = Date.now();
+        sql.exec("UPDATE wallets SET balance = balance + ?, last_daily = ? WHERE steam_id = ?", amount, today, steamId);
+        this.record(steamId, "Günlük kasa ödülü", amount, now);
+        return { reward: { type: "coin", amount }, wallet: this.wallet(steamId) };
+      });
+      if (result.error) return this.response({ error: result.error, wallet: result.wallet }, result.status);
+      return this.response({ ok: true, reward: result.reward, wallet: result.wallet });
+    }
+
+    if (url.pathname === "/internal/vip-purchase") {
+      const ranks = {
+        "ER": { cost: 10000 },
+        "YÜZBAŞI": { cost: 15000 },
+        "ORGENERAL": { cost: 30000 }
+      };
+      const rank = String(body.rank || "");
+      const packageInfo = ranks[rank];
+      const requestId = String(body.requestId || "");
+      if (!packageInfo || !/^[A-Za-z0-9_-]{8,80}$/.test(requestId)) return this.response({ error: "VIP paketi veya satın alma isteği geçersiz." }, 400);
+      const result = this.ctx.storage.transactionSync(() => {
+        const previous = sql.exec("SELECT order_id, rank FROM vip_requests WHERE steam_id = ? AND request_id = ?", steamId, requestId).toArray()[0];
+        if (previous) return { duplicate: true, orderId: previous.order_id, rank: previous.rank, wallet: this.wallet(steamId) };
+        const row = sql.exec("SELECT balance FROM wallets WHERE steam_id = ?", steamId).toArray()[0];
+        const balance = Number(row?.balance) || 0;
+        if (balance < packageInfo.cost) return { error: "Bu VIP için yeterli KingCoin bakiyen yok.", status: 409, wallet: this.wallet(steamId) };
+        const now = Date.now();
+        const orderId = "kcoin_" + crypto.randomUUID();
+        const expiresAt = now + 30 * 24 * 60 * 60 * 1000;
+        sql.exec("UPDATE wallets SET balance = balance - ? WHERE steam_id = ?", packageInfo.cost, steamId);
+        this.record(steamId, rank + " VIP satın alımı · 30 gün", -packageInfo.cost, now);
+        sql.exec("INSERT INTO vip_jobs (order_id, steam_id, rank, expires_at, created_at) VALUES (?, ?, ?, ?, ?)", orderId, steamId, rank, expiresAt, now);
+        sql.exec("INSERT INTO vip_requests (steam_id, request_id, order_id, rank) VALUES (?, ?, ?, ?)", steamId, requestId, orderId, rank);
+        return { orderId, rank, wallet: this.wallet(steamId) };
+      });
+      if (result.error) return this.response({ error: result.error, wallet: result.wallet }, result.status);
+      return this.response({
+        ok: true, queued: true, duplicate: Boolean(result.duplicate),
+        orderId: result.orderId || "", rank: result.rank || rank, wallet: result.wallet
+      });
+    }
+    return this.response({ error: "Method not allowed" }, 405);
+  }
+}

@@ -14,6 +14,14 @@
       "id": "daca5e5970734e3986f6b86e68f6c82d"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "KINGTEAM_WALLET_DO", "class_name": "KingTeamWalletDO" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["KingTeamWalletDO"] }
+  ],
   "secrets": {
     "required": ["KINGTEAM_SESSION_SECRET", "STEAM_API_KEY", "DISCORD_WEBHOOK_URL", "SHOPIER_API_TOKEN"]
   }

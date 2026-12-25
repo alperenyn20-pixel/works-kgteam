@@ -162,6 +162,19 @@ export async function getVipBridgeJobs(request, env) {
     const job = await kv.get(entry.name, "json");
     if (job) jobs.push(job);
   }
+  const namespace = env.KINGTEAM_WALLET_DO;
+  if (namespace) {
+    const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
+    const response = await stub.fetch("https://wallet.internal/internal/jobs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{}"
+    });
+    if (response.ok) {
+      const walletJobs = await response.json();
+      if (Array.isArray(walletJobs.jobs)) jobs.push(...walletJobs.jobs);
+    }
+  }
   return reply({ jobs });
 }
 export async function acknowledgeVipBridgeJob(request, env) {
@@ -172,6 +185,20 @@ export async function acknowledgeVipBridgeJob(request, env) {
   try { body = await request.json(); } catch { return reply({ error: "Geçersiz istek." }, 400); }
   const orderId = String(body?.orderId || "").trim();
   if (!/^[A-Za-z0-9_-]{1,100}$/.test(orderId)) return reply({ error: "Sipariş numarası geçersiz." }, 400);
+  if (orderId.startsWith("kcoin_")) {
+    const namespace = env.KINGTEAM_WALLET_DO;
+    if (!namespace) return reply({ error: "KingCoin cüzdan servisi ayarlı değil." }, 503);
+    const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
+    const response = await stub.fetch("https://wallet.internal/internal/ack", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ orderId })
+    });
+    return new Response(await response.text(), {
+      status: response.status,
+      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+    });
+  }
   await kv.delete(JOB_PREFIX + orderId);
   return reply({ ok: true });
 }
