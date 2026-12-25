@@ -464,6 +464,8 @@ async function handleKingTeamWalletApi(request, env) {
     try { body = await request.json(); } catch { return json({ error: "Satın alma isteği okunamadı." }, 400); }
     payload.rank = String(body.rank || "");
     payload.requestId = String(body.requestId || "");
+    payload.replaceMembership = body.replaceMembership === true;
+    try { payload.shopierMembership = await env.KINGTEAM_SESSIONS?.get("vip-membership:" + String(user.steamId), "json") || null; } catch { payload.shopierMembership = null; }
   } else if (url.pathname === "/api/wallet/promo-redeem" && request.method === "POST") {
     internalPath = "/internal/promo-redeem";
     let body;
@@ -484,7 +486,7 @@ async function handleKingTeamWalletApi(request, env) {
   if (result.wallet) {
     const candidates = [];
     for (const item of Array.isArray(result.wallet.history) ? result.wallet.history : []) {
-      const match = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · (\\d+) gün$/u);
+      const match = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · (\d+) gün$/u);
       const purchasedAt = Date.parse(item.date || "");
       if (!match || !Number.isFinite(purchasedAt)) continue;
       candidates.push({ rank: match[1], purchasedAt, expiresAt: purchasedAt + Number(match[2]) * 24 * 60 * 60 * 1000 });
@@ -548,6 +550,21 @@ async function handleRequest(request, env) {
     if (!response.ok || !result.ok) return json({ error: result.error || "Kod oluşturulamadı." }, response.status || 500);
     return json({ ok: true, code, rank, days, maxUses });
   }
+  if (path === "/api/admin/coin-promo-codes" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Geçersiz istek." }, 400); }
+    const amount = Number(body.amount), maxUses = Number(body.maxUses);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000000 || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1000) return json({ error: "KingCoin miktarı veya kullanım sayısı geçersiz." }, 400);
+    const namespace = env.KINGTEAM_WALLET_DO;
+    if (!namespace) return json({ error: "Promosyon kayıt servisi ayarlı değil." }, 503);
+    const code = "KG-KCOIN-" + randomToken().slice(0, 24).toUpperCase();
+    const codeHash = await sha256Hex(code);
+    const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
+    const response = await stub.fetch("https://wallet.internal/internal/create-coin-promo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ codeHash, amount, maxUses }) });
+    const result = await response.json();
+    if (!response.ok || !result.ok) return json({ error: result.error || "Kod oluşturulamadı." }, response.status || 500);
+    return json({ ok: true, code, amount, maxUses });
+  }
   if (path === "/api/admin/visitors" && request.method === "GET") {
     const admin = await getSessionUser(request, env);
     if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici girişi gerekli." }, 403);
@@ -608,6 +625,8 @@ export class KingTeamWalletDO {
     sql.exec("CREATE TABLE IF NOT EXISTS vip_requests (steam_id TEXT NOT NULL, request_id TEXT NOT NULL, order_id TEXT NOT NULL, rank TEXT NOT NULL, PRIMARY KEY (steam_id, request_id))");
     sql.exec("CREATE TABLE IF NOT EXISTS promo_redemptions (code TEXT NOT NULL, steam_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (code, steam_id))");
     sql.exec("CREATE TABLE IF NOT EXISTS vip_promo_codes (code_hash TEXT PRIMARY KEY, rank TEXT NOT NULL, days INTEGER NOT NULL, max_uses INTEGER NOT NULL, created_at INTEGER NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS coin_promo_codes (code_hash TEXT PRIMARY KEY, amount INTEGER NOT NULL, max_uses INTEGER NOT NULL, created_at INTEGER NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS vip_purchase_locks (steam_id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS steam_login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, steam_id TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL)");
   }
 
@@ -653,6 +672,13 @@ export class KingTeamWalletDO {
     let body = {};
     try { body = await request.json(); } catch { return this.response({ error: "Geçersiz istek." }, 400); }
     const sql = this.ctx.storage.sql;
+    if (url.pathname === "/internal/create-coin-promo") {
+      const codeHash = String(body.codeHash || "");
+      const amount = Number(body.amount), maxUses = Number(body.maxUses);
+      if (!/^[a-f0-9]{64}$/.test(codeHash) || !Number.isSafeInteger(amount) || amount < 1 || amount > 100000000 || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1000) return this.response({ error: "KingCoin promosyon bilgileri geçersiz." }, 400);
+      sql.exec("INSERT INTO coin_promo_codes (code_hash, amount, max_uses, created_at) VALUES (?, ?, ?, ?)", codeHash, amount, maxUses, Date.now());
+      return this.response({ ok: true });
+    }
     if (url.pathname === "/internal/create-vip-promo") {
       const codeHash = String(body.codeHash || "");
       const rank = String(body.rank || "");
@@ -690,6 +716,23 @@ export class KingTeamWalletDO {
     if (url.pathname === "/internal/promo-redeem") {
       const code = String(body.code || "").trim().toUpperCase();
       const codeHash = await sha256Hex(code);
+      const coinPromo = sql.exec("SELECT amount, max_uses FROM coin_promo_codes WHERE code_hash = ?", codeHash).toArray()[0];
+      if (coinPromo) {
+        const result = this.ctx.storage.transactionSync(() => {
+          const exists = sql.exec("SELECT code FROM promo_redemptions WHERE code = ? AND steam_id = ?", codeHash, steamId).toArray()[0];
+          if (exists) return { error: "Bu promosyon kodunu daha önce kullandın.", status: 409, wallet: this.wallet(steamId) };
+          const uses = Number(sql.exec("SELECT COUNT(*) AS total FROM promo_redemptions WHERE code = ?", codeHash).toArray()[0]?.total) || 0;
+          if (uses >= Number(coinPromo.max_uses)) return { error: "Bu KingCoin promosyon kodunun kullanım hakkı dolmuş.", status: 409, wallet: this.wallet(steamId) };
+          const amount = Number(coinPromo.amount), now = Date.now();
+          sql.exec("INSERT INTO wallets (steam_id, balance, last_daily) VALUES (?, 0, '') ON CONFLICT(steam_id) DO NOTHING", steamId);
+          sql.exec("UPDATE wallets SET balance = balance + ? WHERE steam_id = ?", amount, steamId);
+          sql.exec("INSERT INTO promo_redemptions (code, steam_id, created_at) VALUES (?, ?, ?)", codeHash, steamId, now);
+          this.record(steamId, "KINGTEAM " + amount.toLocaleString("tr-TR") + " KingCoin promosyonu", amount, now);
+          return { amount, wallet: this.wallet(steamId) };
+        });
+        if (result.error) return this.response({ error: result.error, wallet: result.wallet }, result.status);
+        return this.response({ ok: true, amount: result.amount, wallet: result.wallet });
+      }
       const vipPromo = sql.exec("SELECT rank, days, max_uses FROM vip_promo_codes WHERE code_hash = ?", codeHash).toArray()[0];
       if (vipPromo) {
         const result = this.ctx.storage.transactionSync(() => {
@@ -759,12 +802,26 @@ export class KingTeamWalletDO {
       const result = this.ctx.storage.transactionSync(() => {
         const previous = sql.exec("SELECT order_id, rank FROM vip_requests WHERE steam_id = ? AND request_id = ?", steamId, requestId).toArray()[0];
         if (previous) return { duplicate: true, orderId: previous.order_id, rank: previous.rank, wallet: this.wallet(steamId) };
+        const now = Date.now();
+        const historyRows = sql.exec("SELECT label, created_at FROM wallet_history WHERE steam_id = ? AND label LIKE '% VIP satın alımı · % gün' ORDER BY id DESC LIMIT 20", steamId).toArray();
+        const ownMembership = historyRows.map(item => {
+          const m = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · (\\d+) gün$/u);
+          return m ? { rank: m[1], expiresAt: Number(item.created_at) + Number(m[2]) * 86400000 } : null;
+        }).find(item => item && item.expiresAt > now) || null;
+        const shopierMembership = body.shopierMembership && Number(body.shopierMembership.expiresAt) > now ? body.shopierMembership : null;
+        const activeMembership = [ownMembership, shopierMembership].filter(Boolean).sort((a,b)=>Number(b.expiresAt)-Number(a.expiresAt))[0] || null;
+        if (activeMembership) {
+          if (activeMembership.rank === rank) return { error: "Bu VIP rütben zaten aktif. Aynı rütbeyi süresi dolmadan tekrar alamazsın.", status: 409, wallet: this.wallet(steamId) };
+          if (!body.replaceMembership) return { error: "Aktif VIP üyeliğin var. Farklı rütbeye geçişi onaylamalısın.", status: 409, wallet: this.wallet(steamId) };
+          const lock = sql.exec("SELECT expires_at FROM vip_purchase_locks WHERE steam_id = ?", steamId).toArray()[0];
+          if (Number(lock?.expires_at) > now) return { error: "Bu üyelik döneminde rütbe değişikliği zaten kullanıldı. Mevcut VIP süresi bitince yeniden satın alabilirsin.", status: 409, wallet: this.wallet(steamId) };
+        }
         const row = sql.exec("SELECT balance FROM wallets WHERE steam_id = ?", steamId).toArray()[0];
         const balance = Number(row?.balance) || 0;
         if (balance < packageInfo.cost) return { error: "Bu VIP için yeterli KingCoin bakiyen yok.", status: 409, wallet: this.wallet(steamId) };
-        const now = Date.now();
         const orderId = "kcoin_" + crypto.randomUUID();
         const expiresAt = now + 30 * 24 * 60 * 60 * 1000;
+        if (activeMembership) sql.exec("INSERT INTO vip_purchase_locks (steam_id, expires_at) VALUES (?, ?) ON CONFLICT(steam_id) DO UPDATE SET expires_at = excluded.expires_at", steamId, expiresAt);
         sql.exec("UPDATE wallets SET balance = balance - ? WHERE steam_id = ?", packageInfo.cost, steamId);
         this.record(steamId, rank + " VIP satın alımı · 30 gün", -packageInfo.cost, now);
         sql.exec("INSERT INTO vip_jobs (order_id, steam_id, rank, expires_at, created_at) VALUES (?, ?, ?, ?, ?)", orderId, steamId, rank, expiresAt, now);
