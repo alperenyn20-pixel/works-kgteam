@@ -1,5 +1,7 @@
 import { setupShopierWebhook, handleShopierWebhook, getVipBridgeToken, getVipBridgeJobs, acknowledgeVipBridgeJob } from "./shopier-vip.js";
 const SESSION_COOKIE = "__Host-kt_session";
+const ADMIN_GATE_COOKIE = "__Host-kt_admin_gate";
+const ADMIN_GATE_SECONDS = 6 * 60 * 60;
 const STATE_COOKIE = "__Host-kt_steam_state";
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const STATE_SECONDS = 10 * 60;
@@ -23,6 +25,12 @@ function readCookie(request, name) {
     if (i >= 0 && part.slice(0, i).trim() === name) return part.slice(i + 1).trim();
   }
   return "";
+}
+async function adminGateValid(request, env, steamId) {
+  const secret = String(env.ADMIN_PANEL_PASSWORD || "");
+  if (!secret) return false;
+  const payload = await verifySignedValue(readCookie(request, ADMIN_GATE_COOKIE), secret);
+  return !!payload && String(payload.steamId) === String(steamId) && Number(payload.expiresAt) > Date.now();
 }
 function randomToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("");
@@ -476,10 +484,10 @@ async function handleKingTeamWalletApi(request, env) {
   if (result.wallet) {
     const candidates = [];
     for (const item of Array.isArray(result.wallet.history) ? result.wallet.history : []) {
-      const match = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · 30 gün$/u);
+      const match = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · (\\d+) gün$/u);
       const purchasedAt = Date.parse(item.date || "");
       if (!match || !Number.isFinite(purchasedAt)) continue;
-      candidates.push({ rank: match[1], purchasedAt, expiresAt: purchasedAt + 30 * 24 * 60 * 60 * 1000 });
+      candidates.push({ rank: match[1], purchasedAt, expiresAt: purchasedAt + Number(match[2]) * 24 * 60 * 60 * 1000 });
     }
     try {
       const shopier = await env.KINGTEAM_SESSIONS?.get("vip-membership:" + String(user.steamId), "json");
@@ -493,7 +501,50 @@ async function handleKingTeamWalletApi(request, env) {
 
 async function handleRequest(request, env) {
   const url = new URL(request.url), path = url.pathname;
+  if (path === "/api/admin/password/login" && request.method === "POST") {
+    const admin = await getSessionUser(request, env);
+    if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Önce yetkili Steam hesabınla giriş yapmalısın." }, 403);
+    const secret = String(env.ADMIN_PANEL_PASSWORD || "");
+    if (!secret) return json({ error: "Admin parolası Cloudflare Worker gizli ayarına eklenmemiş." }, 503);
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Geçersiz istek." }, 400); }
+    const supplied = String(body.password || "");
+    if (!supplied || supplied.length > 256 || !(await sha256Hex(supplied) === await sha256Hex(secret))) return json({ error: "Parola yanlış." }, 403);
+    const expiresAt = Date.now() + ADMIN_GATE_SECONDS * 1000;
+    const value = await signedValue({ steamId: String(admin.steamId), expiresAt }, secret);
+    return json({ ok: true }, 200, { "Set-Cookie": cookie(ADMIN_GATE_COOKIE, value, ADMIN_GATE_SECONDS) });
+  }
+  if (path === "/api/admin/password/logout" && request.method === "POST") {
+    return json({ ok: true }, 200, { "Set-Cookie": cookie(ADMIN_GATE_COOKIE, "", 0) });
+  }
+  if (path.startsWith("/api/admin/")) {
+    const admin = await getSessionUser(request, env);
+    if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici Steam girişi gerekli." }, 403);
+    if (!(await adminGateValid(request, env, admin.steamId))) return json({ error: "Admin paneli parolası gerekli." }, 401);
+  }
   if (path === "/api/wallet" || path === "/api/wallet/daily-claim" || path === "/api/wallet/vip-purchase" || path === "/api/wallet/promo-redeem") return handleKingTeamWalletApi(request, env);
+  if (path === "/api/admin/vip-promo-codes" && request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "Geçersiz istek." }, 400); }
+    const rank = String(body.rank || "").trim().toLocaleUpperCase("tr-TR");
+    const days = Number(body.days), maxUses = Number(body.maxUses);
+    if (!["ER", "YÜZBAŞI", "ORGENERAL"].includes(rank) || !Number.isInteger(days) || days < 1 || days > 365 || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1000) {
+      return json({ error: "Rütbe, gün veya kullanım sayısı geçersiz." }, 400);
+    }
+    const namespace = env.KINGTEAM_WALLET_DO;
+    if (!namespace) return json({ error: "Promosyon kayıt servisi ayarlı değil." }, 503);
+    const code = "KG-" + rank.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^A-Z]/g, "") + "-" + randomToken().slice(0, 20).toUpperCase();
+    const codeHash = await sha256Hex(code);
+    const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
+    const response = await stub.fetch("https://wallet.internal/internal/create-vip-promo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codeHash, rank, days, maxUses })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) return json({ error: result.error || "Kod oluşturulamadı." }, response.status || 500);
+    return json({ ok: true, code, rank, days, maxUses });
+  }
   if (path === "/api/admin/visitors" && request.method === "GET") {
     const admin = await getSessionUser(request, env);
     if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici girişi gerekli." }, 403);
@@ -553,6 +604,7 @@ export class KingTeamWalletDO {
     sql.exec("CREATE TABLE IF NOT EXISTS vip_jobs (order_id TEXT PRIMARY KEY, steam_id TEXT NOT NULL, rank TEXT NOT NULL, expires_at INTEGER NOT NULL, created_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS vip_requests (steam_id TEXT NOT NULL, request_id TEXT NOT NULL, order_id TEXT NOT NULL, rank TEXT NOT NULL, PRIMARY KEY (steam_id, request_id))");
     sql.exec("CREATE TABLE IF NOT EXISTS promo_redemptions (code TEXT NOT NULL, steam_id TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (code, steam_id))");
+    sql.exec("CREATE TABLE IF NOT EXISTS vip_promo_codes (code_hash TEXT PRIMARY KEY, rank TEXT NOT NULL, days INTEGER NOT NULL, max_uses INTEGER NOT NULL, created_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS steam_login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, steam_id TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL)");
   }
 
@@ -598,6 +650,14 @@ export class KingTeamWalletDO {
     let body = {};
     try { body = await request.json(); } catch { return this.response({ error: "Geçersiz istek." }, 400); }
     const sql = this.ctx.storage.sql;
+    if (url.pathname === "/internal/create-vip-promo") {
+      const codeHash = String(body.codeHash || "");
+      const rank = String(body.rank || "");
+      const days = Number(body.days), maxUses = Number(body.maxUses);
+      if (!/^[a-f0-9]{64}$/.test(codeHash) || !["ER", "YÜZBAŞI", "ORGENERAL"].includes(rank) || !Number.isInteger(days) || days < 1 || days > 365 || !Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1000) return this.response({ error: "VIP promosyon bilgileri geçersiz." }, 400);
+      sql.exec("INSERT INTO vip_promo_codes (code_hash, rank, days, max_uses, created_at) VALUES (?, ?, ?, ?, ?)", codeHash, rank, days, maxUses, Date.now());
+      return this.response({ ok: true });
+    }
     if (url.pathname === "/internal/login-event") {
       const steamId = String(body.steamId || ""), name = String(body.name || "Steam oyuncusu").slice(0, 48);
       if (!/^7656119\\d{10}$/.test(steamId)) return this.response({ error: "SteamID geçersiz." }, 400);
@@ -616,7 +676,7 @@ export class KingTeamWalletDO {
     }
     if (url.pathname === "/internal/ack") {
       const orderId = String(body.orderId || "");
-      if (!/^kcoin_[A-Za-z0-9-]{20,60}$/.test(orderId)) return this.response({ error: "Sipariş numarası geçersiz." }, 400);
+      if (!/^(?:kcoin|vip_promo)_[A-Za-z0-9-]{20,60}$/.test(orderId)) return this.response({ error: "Sipariş numarası geçersiz." }, 400);
       sql.exec("DELETE FROM vip_jobs WHERE order_id = ?", orderId);
       return this.response({ ok: true });
     }
@@ -626,8 +686,26 @@ export class KingTeamWalletDO {
     if (url.pathname === "/internal/wallet") return this.response({ ok: true, wallet: this.wallet(steamId) });
     if (url.pathname === "/internal/promo-redeem") {
       const code = String(body.code || "").trim().toUpperCase();
-      const personalCode = code === PERSONAL_PROMO_CODE && steamId === "76561199192137522";
       const codeHash = await sha256Hex(code);
+      const vipPromo = sql.exec("SELECT rank, days, max_uses FROM vip_promo_codes WHERE code_hash = ?", codeHash).toArray()[0];
+      if (vipPromo) {
+        const result = this.ctx.storage.transactionSync(() => {
+          const exists = sql.exec("SELECT code FROM promo_redemptions WHERE code = ? AND steam_id = ?", codeHash, steamId).toArray()[0];
+          if (exists) return { error: "Bu promosyon kodunu daha önce kullandın.", status: 409, wallet: this.wallet(steamId) };
+          const uses = Number(sql.exec("SELECT COUNT(*) AS total FROM promo_redemptions WHERE code = ?", codeHash).toArray()[0]?.total) || 0;
+          if (uses >= Number(vipPromo.max_uses)) return { error: "Bu VIP promosyon kodunun kullanım hakkı dolmuş.", status: 409, wallet: this.wallet(steamId) };
+          const now = Date.now(), days = Number(vipPromo.days), rank = String(vipPromo.rank);
+          const orderId = "vip_promo_" + crypto.randomUUID();
+          const expiresAt = now + days * 24 * 60 * 60 * 1000;
+          sql.exec("INSERT INTO vip_jobs (order_id, steam_id, rank, expires_at, created_at) VALUES (?, ?, ?, ?, ?)", orderId, steamId, rank, expiresAt, now);
+          sql.exec("INSERT INTO promo_redemptions (code, steam_id, created_at) VALUES (?, ?, ?)", codeHash, steamId, now);
+          this.record(steamId, rank + " VIP satın alımı · " + days + " gün", 0, now);
+          return { reward: { type: "vip", rank, days }, wallet: this.wallet(steamId) };
+        });
+        if (result.error) return this.response({ error: result.error, wallet: result.wallet }, result.status);
+        return this.response({ ok: true, amount: 0, reward: result.reward, wallet: result.wallet });
+      }
+      const personalCode = code === PERSONAL_PROMO_CODE && steamId === "76561199192137522";
       const limitedCode = codeHash === LIMITED_PROMO_CODE_SHA256;
       const personal500kCode = steamId === "76561199192137522" && (codeHash === PERSONAL_500K_PROMO_SHA256 || codeHash === PERSONAL_500K_PROMO_2_SHA256);
       if (!personalCode && !limitedCode && !personal500kCode) return this.response({ error: "Kod geçersiz veya bu Steam hesabında kullanılamaz." }, 403);
