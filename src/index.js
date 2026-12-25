@@ -402,15 +402,24 @@ async function handleServerStatus() {
   endpoint.searchParams.set("addr", RUST_SERVER.queryAddress);
   try {
     const response = await fetch(endpoint, { signal: AbortSignal.timeout(10000) });
-    if (!response.ok) return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30, error: "Steam sunucu sorgusu başarısız." }, 502, { "Cache-Control": "public, max-age=15" });
+    if (!response.ok) return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30, error: "Steam sunucu sorgusu başarısız." }, 502, { "Cache-Control": "public, max-age=5" });
     const result = await response.json();
     const servers = Array.isArray(result.response?.servers) ? result.response.servers : [];
     const server = servers.find(item => Number(item.appid) === 252490) || servers[0];
-    if (!server) return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30 }, 200, { "Cache-Control": "public, max-age=20" });
-    return json({ online: true, address: RUST_SERVER.address, name: String(server.name || "KING TEAM").slice(0, 100), players: Number(server.players) || 0, maxPlayers: Number(server.max_players) || 30, map: String(server.map || "") }, 200, { "Cache-Control": "public, max-age=20" });
+    if (!server) return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30 }, 200, { "Cache-Control": "public, max-age=5" });
+    const playerCount = server.players == null ? null : Number(server.players);
+    const maxPlayers = Number(server.max_players);
+    return json({
+      online: true,
+      address: RUST_SERVER.address,
+      name: String(server.name || "KING TEAM").slice(0, 100),
+      players: Number.isFinite(playerCount) ? Math.max(0, Math.floor(playerCount)) : null,
+      maxPlayers: Number.isFinite(maxPlayers) && maxPlayers > 0 ? Math.floor(maxPlayers) : 30,
+      map: String(server.map || "")
+    }, 200, { "Cache-Control": "public, max-age=5" });
   } catch (error) {
     console.error("Rust sunucu durumu alınamadı:", error);
-    return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30, error: "Sunucu durumu alınamadı." }, 502, { "Cache-Control": "public, max-age=15" });
+    return json({ online: false, address: RUST_SERVER.address, maxPlayers: 30, error: "Sunucu durumu alınamadı." }, 502, { "Cache-Control": "public, max-age=5" });
   }
 }
 
