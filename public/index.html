@@ -2388,7 +2388,7 @@ header .nav>nav>a:hover{
 \n<script>
 /* KingCoin artık Steam hesabına bağlı sunucu cüzdanından okunur. */
 (function(){
-  const state={balance:null,history:[],canClaimToday:false,loading:true,showAll:false};
+  const state={balance:null,history:[],membership:null,canClaimToday:false,loading:true,showAll:false};
   const fmt=n=>Number(n||0).toLocaleString('tr-TR');
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
   function render(){
@@ -2414,8 +2414,18 @@ header .nav>nav>a:hover{
         row.append(details,value);history.appendChild(row);
       });
     }
-    set('playerVip','Rust sunucusunda doğrulanır');
-    set('vipDaysRemaining','VIP durumu oyun sunucusundan alınır');
+    if(state.loading){
+      set('playerVip','Yükleniyor...');
+      set('vipDaysRemaining','Üyelik bilgisi kontrol ediliyor');
+    }else if(state.membership && Number(state.membership.expiresAt)>Date.now()){
+      const expiresAt=new Date(Number(state.membership.expiresAt));
+      const days=Math.max(0,Math.ceil((expiresAt.getTime()-Date.now())/86400000));
+      set('playerVip',state.membership.rank+' VIP');
+      set('vipDaysRemaining','Bitiş: '+expiresAt.toLocaleString('tr-TR')+' · '+days+' gün kaldı');
+    }else{
+      set('playerVip','Aktif üyelik yok');
+      set('vipDaysRemaining','VIP paketlerini bu sayfadan alabilirsin');
+    }
     const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
     document.querySelectorAll('.coin-vip-buy').forEach(button=>{
       const cost=costs[button.dataset.rank]||Infinity;
@@ -2442,8 +2452,9 @@ header .nav>nav>a:hover{
       if(!response.ok)throw new Error(data.error||'Steam ile giriş yap.');
       state.balance=Number(data.wallet?.balance)||0;
       state.history=Array.isArray(data.wallet?.history)?data.wallet.history:[];
+      state.membership=data.wallet?.membership||null;
       state.canClaimToday=!!data.wallet?.canClaimToday;
-    }catch(error){state.balance=null;state.history=[];state.canClaimToday=false;}
+    }catch(error){state.balance=null;state.history=[];state.membership=null;state.canClaimToday=false;}
     state.loading=false;render();
     return state.balance!==null;
   }
@@ -2463,7 +2474,7 @@ header .nav>nav>a:hover{
     try{
       const response=await fetch('/api/wallet/vip-purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank,requestId:crypto.randomUUID()})});
       const data=await response.json().catch(()=>({}));
-      if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;render();}
+      if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.membership=data.wallet.membership||null;state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;render();}
       if(!response.ok)throw new Error(data.error||'Satın alma tamamlanamadı.');
       if(feedback)feedback.textContent=rank+' VIP için KingCoin harcandı. VIP, Rust sunucusuna aktarım kuyruğuna alındı.';
       const note=document.querySelector('.vip-detail-note');if(note)note.textContent='Ödeme alındı. VIP Rust sunucusuna aktarılıyor.';

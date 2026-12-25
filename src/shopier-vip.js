@@ -7,6 +7,7 @@ const WEBHOOK_TOKEN_KEY = "shopier:webhook-token";
 const BRIDGE_TOKEN_KEY = "vip-bridge:token";
 const JOB_PREFIX = "vip-job:";
 const RECEIPT_PREFIX = "shopier:paid:";
+const MEMBERSHIP_PREFIX = "vip-membership:";
 
 function reply(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -132,6 +133,7 @@ export async function handleShopierWebhook(request, env) {
     purchasedAt: createdAt, expiresAt: createdAt + 30 * 24 * 60 * 60 * 1000
   };
   await kv.put(JOB_PREFIX + orderId, JSON.stringify(job), { expirationTtl: 60 * 60 * 24 * 365 });
+  await kv.put(MEMBERSHIP_PREFIX + steamId, JSON.stringify({ rank: product.rank, purchasedAt: createdAt, expiresAt: createdAt + 30 * 24 * 60 * 60 * 1000 }), { expirationTtl: 60 * 60 * 24 * 365 });
   await kv.put(RECEIPT_PREFIX + orderId, JSON.stringify({ rank: product.rank, steamId, createdAt }), { expirationTtl: 60 * 60 * 24 * 365 });
   return reply({ ok: true, queued: true, rank: product.rank });
 }
