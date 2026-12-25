@@ -509,7 +509,10 @@ async function handleRequest(request, env) {
     let body;
     try { body = await request.json(); } catch { return json({ error: "Geçersiz istek." }, 400); }
     const supplied = String(body.password || "");
-    if (!supplied || supplied.length > 256 || !(await sha256Hex(supplied) === await sha256Hex(secret))) return json({ error: "Parola yanlış." }, 403);
+    const suppliedHash = await sha256Hex(supplied), secretHash = await sha256Hex(secret);
+    let mismatch = suppliedHash.length ^ secretHash.length;
+    for (let i = 0; i < Math.max(suppliedHash.length, secretHash.length); i++) mismatch |= (suppliedHash.charCodeAt(i) || 0) ^ (secretHash.charCodeAt(i) || 0);
+    if (!supplied || supplied.length > 256 || mismatch) return json({ error: "Parola yanlış." }, 403);
     const expiresAt = Date.now() + ADMIN_GATE_SECONDS * 1000;
     const value = await signedValue({ steamId: String(admin.steamId), expiresAt }, secret);
     return json({ ok: true }, 200, { "Set-Cookie": cookie(ADMIN_GATE_COOKIE, value, ADMIN_GATE_SECONDS) });
