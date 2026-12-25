@@ -1411,52 +1411,6 @@ async function purchaseKingTeamVip(){
 }
 @media(prefers-reduced-motion:reduce){.coin-vip-buy.is-affordable{animation:none}}
 </style>
-<script>
-(function(){
- const costs={ER:10000,'YÜZBAŞI':15000,ORGENERAL:30000};
- function refreshCoinBuyButtons(){
-   const balance=window.kingTeamWallet?.getBalance?.()||0;
-   document.querySelectorAll('.coin-vip-buy').forEach(button=>{
-     const rank=button.dataset.rank,cost=costs[rank]||Infinity;
-     const enough=balance>=cost;
-     button.classList.toggle('is-affordable',enough);
-     button.classList.toggle('is-unaffordable',!enough);
-     button.setAttribute('aria-disabled',String(!enough));
-     button.title=enough?'Bakiyen yeterli · '+cost.toLocaleString('tr-TR')+' KCoin':'Yetersiz bakiye: '+cost.toLocaleString('tr-TR')+' KCoin gerekli';
-     button.textContent=enough?'✦ COIN İLE AL':'BAKİYE YETERSİZ';
-   });
- }
- window.kingTeamCoinFeedback=()=>{
-   const modal=document.getElementById('vipDetailBackdrop');
-   return document.getElementById(modal?.classList.contains('is-open')?'vipCoinPurchaseFeedback':'coinPurchaseFeedback');
- };
- window.purchaseVipWithCoins=async function(rank){
-   const loggedIn=await window.kingTeamRequireSteam?.();
-   if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
-   const ok=window.kingTeamDemoWallet?.buyVip(rank);
-   if(ok==='confirm')return;
-   if(ok==='already'){const feedback=window.kingTeamCoinFeedback();if(feedback)feedback.textContent='Zaten '+rank+' üyesisin! Bu üyelik hesabında aktif.';return;}
-   if(!ok){
-     refreshCoinBuyButtons();
-     const feedback=window.kingTeamCoinFeedback();
-     if(feedback)feedback.textContent='Bu VIP için yeterli KingCoin bakiyen bulunmuyor.';
-     return;
-   }
-   window.setKingTeamVipRank?.(rank);
-   const feedback=window.kingTeamCoinFeedback();
-   if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin aktif edildi.';
-   refreshCoinBuyButtons();
-   window.markVipCoinPurchaseSuccess?.();
- };
- document.addEventListener('DOMContentLoaded',refreshCoinBuyButtons);
- const oldRefresh=window.refreshKingTeamWallet;
- window.refreshKingTeamWallet=function(){
-   oldRefresh?.();
-   refreshCoinBuyButtons();
- };
- refreshCoinBuyButtons();
-})();
-</script>
 
 <style>
 /* Sunucu paneli aksiyon butonlari ayni olcu */
@@ -1667,7 +1621,7 @@ async function purchaseKingTeamVip(){
 .vip-detail-buy:disabled::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5b3a0b;box-shadow:0 0 0 3px #5b3a0b22}
 </style>
 <script>
-/* Demo cüzdan: yalnızca arayüz önizlemesidir, gerçek hesaba coin yüklemez. */
+/* Cüzdan yüklenene kadar bakiye alanları başlangıç değeri gösterir. */
 (function(){
   const demoBalance='0';
   const header=document.getElementById('headerCoinBalance');
@@ -1927,12 +1881,12 @@ async function purchaseKingTeamVip(){
       <p>Topluluğumuza katıl, görev ödüllerini kazan.</p>
 
       <div class="kcoin-task-row">
-        <div><b>💬 KINGTEAM Discord'a katıl</b><small>Discord topluluğumuza katıl · 50 KCoin</small></div>
+        <div><b>💬 KINGTEAM Discord'a katıl</b><small>Discord üyelik doğrulaması yakında</small></div>
       <a href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener noreferrer" class="task-visit">Discord'a Git</a>
         <button type="button" class="task-claim" data-task="discord">Ödülü Al</button>
       </div>
       <div class="kcoin-task-row">
-        <div><b>▶ YouTube kanalına abone ol</b><small>Kanalımıza abone ol · 50 KCoin</small></div>
+        <div><b>▶ YouTube kanalına abone ol</b><small>YouTube abonelik doğrulaması yakında</small></div>
         <a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener noreferrer" class="task-visit">YouTube'a Git</a>
         <button type="button" class="task-claim" data-task="youtube">Ödülü Al</button>
       </div>
@@ -2436,32 +2390,6 @@ header .nav>nav>a:hover{
 .leaderboard-name-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .leaderboard-weekly-vip{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid #a77a32;border-radius:4px;background:#24190b;color:#f2c66b;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 0 8px #d59b3433}
 </style>
-<script>
-/* VIP onay penceresi HTML'den sonra bağlanır; önceki script modal elemanlarını erken arıyordu. */
-(function(){
-  const backdrop=document.getElementById('ktVipConfirmBackdrop');
-  const cancel=document.getElementById('ktVipConfirmCancel');
-  const accept=document.getElementById('ktVipConfirmAccept');
-  const close=()=>{if(backdrop)backdrop.hidden=true;window.ktPendingVipRank=null;};
-  cancel?.addEventListener('click',close);
-  backdrop?.addEventListener('click',e=>{if(e.target===backdrop)close();});
-  accept?.addEventListener('click',()=>{
-    const rank=window.ktPendingVipRank;
-    if(!rank||!window.kingTeamDemoWallet?.buyVip)return;
-    const result=window.kingTeamDemoWallet.buyVip(rank,true);
-    if(result){
-      close();
-      window.setKingTeamVipRank?.(rank);
-      const note=document.querySelector('.vip-detail-note');
-      if(note)note.textContent='Tebrikler! '+rank+' üyeliğin 30 gün boyunca aktif.';
-      const feedback=window.kingTeamCoinFeedback();
-      if(feedback)feedback.textContent='Tebrikler! '+rank+' VIP üyeliğin 30 gün aktif edildi.';
-      window.markVipCoinPurchaseSuccess?.();
-      document.querySelectorAll('.coin-vip-buy').forEach(b=>b.classList.remove('is-affordable'));
-    }
-  });
-})();
-</script>
 \n<script>
 /* KingCoin artık Steam hesabına bağlı sunucu cüzdanından okunur. */
 (function(){
@@ -2623,6 +2551,7 @@ header .nav>nav>a:hover{
   prizeOverlay?.addEventListener('click',event=>{if(event.target===prizeOverlay)prizeOverlay.hidden=true;});
   document.querySelectorAll('.task-claim').forEach(button=>{button.disabled=true;button.textContent='YAKINDA';button.title='Üyelik doğrulaması yapılmadığı için ödül verilmiyor.';});
   document.querySelectorAll('.task-disclaimer').forEach(node=>node.textContent='Discord ve YouTube ödülleri, üyelik doğrulaması bağlanana kadar kapalıdır. Bu sayfada sahte coin verilemez.');
+  try{localStorage.removeItem('kingteam_demo_wallet_v2');}catch(error){}
   loadWallet();
   window.setInterval(()=>{if(!state.loading)render();},2500);
   window.setInterval(()=>{
