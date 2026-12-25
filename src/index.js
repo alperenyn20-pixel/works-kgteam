@@ -705,7 +705,7 @@ export class KingTeamWalletDO {
     }
     if (url.pathname === "/internal/ack") {
       const orderId = String(body.orderId || "");
-      if (!/^(?:kcoin|vip_promo)_[A-Za-z0-9-]{20,60}$/.test(orderId)) return this.response({ error: "Sipariş numarası geçersiz." }, 400);
+      if (!/^(?:kcoin|vip_promo|wheel_vip)_[A-Za-z0-9-]{20,60}$/.test(orderId)) return this.response({ error: "Sipariş numarası geçersiz." }, 400);
       sql.exec("DELETE FROM vip_jobs WHERE order_id = ?", orderId);
       return this.response({ ok: true });
     }
@@ -775,13 +775,22 @@ export class KingTeamWalletDO {
 
     if (url.pathname === "/internal/daily-claim") {
       const today = this.todayKey();
+      const vipWon = this.randomInt(100) === 0;
       const band = this.randomInt(100);
       const amount = band < 80 ? 20 + this.randomInt(41) : (band < 90 ? this.randomInt(20) : 61 + this.randomInt(40));
       const result = this.ctx.storage.transactionSync(() => {
         const current = sql.exec("SELECT last_daily FROM wallets WHERE steam_id = ?", steamId).toArray()[0];
         if (current?.last_daily === today) return { error: "Bugünkü KingCoin ödülünü zaten aldın.", status: 409, wallet: this.wallet(steamId) };
         const now = Date.now();
-        sql.exec("UPDATE wallets SET balance = balance + ?, last_daily = ? WHERE steam_id = ?", amount, today, steamId);
+        sql.exec("UPDATE wallets SET last_daily = ? WHERE steam_id = ?", today, steamId);
+        if (vipWon) {
+          const rank = "ER", days = 7, expiresAt = now + days * 24 * 60 * 60 * 1000;
+          const orderId = "wheel_vip_" + crypto.randomUUID();
+          sql.exec("INSERT INTO vip_jobs (order_id, steam_id, rank, expires_at, created_at) VALUES (?, ?, ?, ?, ?)", orderId, steamId, rank, expiresAt, now);
+          this.record(steamId, rank + " VIP satın alımı · " + days + " gün", 0, now);
+          return { reward: { type: "vip", rank, days }, wallet: this.wallet(steamId) };
+        }
+        sql.exec("UPDATE wallets SET balance = balance + ? WHERE steam_id = ?", amount, steamId);
         this.record(steamId, "Günlük kasa ödülü", amount, now);
         return { reward: { type: "coin", amount }, wallet: this.wallet(steamId) };
       });
