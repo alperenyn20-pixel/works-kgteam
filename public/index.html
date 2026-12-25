@@ -2619,16 +2619,18 @@ header .nav>nav>a:hover{
     try{
       const response=await fetch('/api/wallet/daily-claim',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}'});
       const data=await response.json().catch(()=>({}));
-      if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;}
+      if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.membership=data.wallet.membership||state.membership;state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;}
       if(!response.ok)throw new Error(data.error||'Günlük ödül alınamadı.');
+      const vipReward=data.reward?.type==='vip'?data.reward:null;
       const amount=Number(data.reward?.amount)||0;
-      render();animateReward(amount);
-      await new Promise(resolve=>setTimeout(resolve,4300));
-      set('dailyPrizeTitle',amount?'TEBRİKLER!':'BUGÜN OLMADI');
-      set('dailyPrizeValue',amount?'+'+fmt(amount)+' KINGCOIN':'✦');
-      set('dailyPrizeMessage',amount?fmt(amount)+' KingCoin gerçek sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı; yarın tekrar deneyebilirsin.');
+      render();
+      if(vipReward){await new Promise(resolve=>setTimeout(resolve,700));}
+      else{animateReward(amount);await new Promise(resolve=>setTimeout(resolve,4300));}
+      set('dailyPrizeTitle',vipReward?'VIP KAZANDIN':(amount?'TEBRİKLER!':'BUGÜN OLMADI'));
+      set('dailyPrizeValue',vipReward?vipReward.days+' GÜNLÜK '+vipReward.rank+' VIP':(amount?'+'+fmt(amount)+' KINGCOIN':'✦'));
+      set('dailyPrizeMessage',vipReward?'VIP ödülün Rust sunucusuna otomatik gönderildi.':(amount?fmt(amount)+' KingCoin gerçek sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı; yarın tekrar deneyebilirsin.'));
       if(prizeOverlay)prizeOverlay.hidden=false;
-      if(dailyResult)dailyResult.textContent=amount?'+'+fmt(amount)+' KingCoin sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı.';
+      if(dailyResult)dailyResult.textContent=vipReward?vipReward.days+' günlük '+vipReward.rank+' VIP Rust sunucusuna aktarılıyor.':(amount?'+'+fmt(amount)+' KingCoin sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı.');
     }catch(error){if(dailyResult)dailyResult.textContent=error.message;}
     finally{await loadWallet();}
   },true);
