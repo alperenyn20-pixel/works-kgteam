@@ -8,7 +8,7 @@ using Oxide.Core.Plugins;
 
 namespace Oxide.Plugins
 {
-    [Info("KingTeamVipBridge", "KINGTEAM", "1.0.0")]
+    [Info("KingTeamVipBridge", "KINGTEAM", "1.0.1")]
     [Description("Shopier ile doğrulanan VIP siparişlerini güvenli biçimde Rust VIP gruplarına ve Kits'e uygular.")]
     public class KingTeamVipBridge : RustPlugin
     {
@@ -17,6 +17,8 @@ namespace Oxide.Plugins
         private PluginConfig _config;
         private StoredData _data;
         private bool _polling;
+        private bool _connectionReported;
+        private DateTime _lastPollErrorAt = DateTime.MinValue;
         private readonly HashSet<string> _inFlight = new HashSet<string>();
 
         private class PluginConfig
@@ -87,6 +89,8 @@ namespace Oxide.Plugins
             timer.Every(Math.Max(10, _config.PollSeconds), PollShopierQueue);
             timer.Every(60f, CheckExpirations);
             CheckExpirations();
+            if (string.IsNullOrWhiteSpace(_config.BridgeToken))
+                PrintError("Sunucu bağlantı anahtarı boş. vip-bridge-setup.html sayfasındaki güncel anahtarı config dosyasına koy.");
         }
 
         private void OnPlayerConnected(BasePlayer player)
@@ -119,11 +123,26 @@ namespace Oxide.Plugins
             webrequest.Enqueue(_config.WorkerBaseUrl + "/api/vip-bridge/jobs", null, (code, response) =>
             {
                 _polling = false;
-                if (code != 200 || string.IsNullOrWhiteSpace(response)) return;
+                if (code != 200 || string.IsNullOrWhiteSpace(response))
+                {
+                    if ((DateTime.UtcNow - _lastPollErrorAt).TotalSeconds >= 60)
+                    {
+                        _lastPollErrorAt = DateTime.UtcNow;
+                        string detail = (response ?? string.Empty).Trim();
+                        if (detail.Length > 180) detail = detail.Substring(0, 180);
+                        PrintWarning("VIP kuyruğuna bağlanılamadı (HTTP " + code + "). " + detail);
+                    }
+                    return;
+                }
                 JobsResponse parsed;
                 try { parsed = JsonConvert.DeserializeObject<JobsResponse>(response); }
                 catch (Exception ex) { PrintWarning("VIP sipariş kuyruğu okunamadı: " + ex.Message); return; }
                 if (parsed == null || parsed.jobs == null) return;
+                if (!_connectionReported)
+                {
+                    _connectionReported = true;
+                    Puts("VIP sipariş kuyruğu bağlantısı başarılı.");
+                }
                 foreach (VipJob job in parsed.jobs)
                 {
                     if (job == null || string.IsNullOrWhiteSpace(job.orderId) || _inFlight.Contains(job.orderId)) continue;
