@@ -1,0 +1,91 @@
+name: Generate KINGTEAM native Rust map
+on:
+  push:
+    branches: [kingteam-native-map-build]
+    paths: [".github/workflows/kingteam-native-map.yml"]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install native generator dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y lib32gcc-s1 lib32stdc++6 python3-venv
+          mkdir -p "$RUNNER_TEMP/rustmapgen"
+          cd "$RUNNER_TEMP/rustmapgen"
+          git init
+          git remote add origin https://github.com/S1gil0/rustmapgen.git
+          git fetch --depth 1 origin e0065b0dde0c08a0a970f64b2ab5ffb8dabe3610
+          git checkout --detach FETCH_HEAD
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+          .venv/bin/python -c "from rustmapgen import game; game.install()"
+      - name: Generate and validate 1500m map candidates with the game
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/native-result"
+          cd "$RUNNER_TEMP/rustmapgen"
+          cp "$GITHUB_WORKSPACE/maps/kingteam-native-recipe.json" kingteam-recipe.json
+          cat > make_kingteam.py <<'PY'
+          import hashlib,json,pathlib,shutil,traceback
+          from rustmapgen import generate,paths
+          wanted = {k for k,v in json.load(open("kingteam-recipe.json"))["monuments"].items() if v=="want"}
+          out = pathlib.Path(__import__("os").environ["GITHUB_WORKSPACE"])/"native-result"
+          candidates = []
+          for index,seed in enumerate([342558168,1296666763,711029,174390267,223041071]):
+              try:
+                  recipe=json.load(open("kingteam-recipe.json"))
+                  if index >= 2:
+                      recipe["relax_distances"]=0.45
+                      recipe["world"]["PercentageTier0"]=0.30
+                      recipe["world"]["PercentageTier1"]=0.55
+                      recipe["world"]["PercentageTier2"]=0.15
+                  if index >= 3:
+                      recipe["road_ring"]="always"
+                  test_recipe=pathlib.Path("candidate.json")
+                  test_recipe.write_text(json.dumps(recipe))
+                  summary=generate.generate(str(test_recipe),seed=seed,size=1500)
+                  folder=pathlib.Path(paths.data("maps",summary["name"]))
+                  entry=json.loads((folder/"map.json").read_text())
+                  checks=entry["checks"]
+                  counts=entry["facts"]["monument_counts"]
+                  missing=sorted(k for k in wanted if not counts.get(k))
+                  record={"name":summary["name"],"seed":seed,"missing":missing,"checks":checks,"counts":counts}
+                  candidates.append(record)
+                  print("Candidate:", json.dumps(record), flush=True)
+                  (out/"candidates.json").write_text(json.dumps(candidates,indent=2))
+                  if missing or not all(c["ok"] for c in checks):
+                      continue
+                  test=generate.load_test(summary["name"])
+                  record["load_test"]=test
+                  (out/"candidates.json").write_text(json.dumps(candidates,indent=2))
+                  if test["state"]!="done" or not test.get("loaded") or test.get("log_trouble"):
+                      continue
+                  output=folder/"final.map"
+                  assert hashlib.sha256(output.read_bytes()).hexdigest()==test["map_sha256"]
+                  shutil.copyfile(output,out/"KINGTEAM_NATIVE_1500.map")
+                  for file in ["map_labels.webp","terrain.webp","map.json","load.json"]:
+                      if (folder/file).exists():shutil.copyfile(folder/file,out/file)
+                  (out/"PASSED.txt").write_text("All 11 requested monuments, all structure and recipe checks, and the game's map load test passed.")
+                  break
+              except Exception as e:
+                  traceback.print_exc()
+                  candidates.append({"seed":seed,"error":str(e)})
+                  (out/"candidates.json").write_text(json.dumps(candidates,indent=2))
+          if not (out/"PASSED.txt").exists():
+              raise SystemExit("No candidate has passed every requested check. No unverified map published.")
+          PY
+          .venv/bin/python -u make_kingteam.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kingteam-native-map-results
+          path: native-result/
+          if-no-files-found: warn
+          retention-days: 7
