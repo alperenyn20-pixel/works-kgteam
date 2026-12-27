@@ -1514,7 +1514,7 @@ async function purchaseKingTeamVip(){
   const clans=[];
   const datasets={players,kills,clans};
   const note=document.querySelector('#leaderboard .feature-note');
-  const hints={players:'Loot ve kill liderlerine göre 50’şer puan. Ayrıntılar için oyuncuya dokun.',kills:'Geçerli PvP öldürmeleri. Eşitlikte loot puanı belirleyici.',clans:'Üye başına loot ve kill ortalamaları 50’şer puan.'};
+  const hints={players:'Her ayın 1’inde saat 00.00’da (TSİ) ilk 3 oyuncuya 7 günlük VIP verilir. 1. Orgeneral · 2. Yüzbaşı · 3. Er. Loot ve kill en fazla 50’şer puan getirir.',kills:'Geçerli PvP öldürmeleri. Eşitlikte loot puanı belirleyici.',clans:'Üye başına loot ve kill ortalamaları 50’şer puan.'};
   const empty={players:'Bu wipe henüz puan alan oyuncu yok.',kills:'Bu wipe henüz geçerli bir PvP öldürmesi yok.',clans:'Henüz kayıtlı klan yok.'};
   let personalReady=false, lastSync='';
   let clanStatus='Sunucudan klan verisi bekleniyor.', refreshing=false, season=null;
@@ -1572,7 +1572,7 @@ async function purchaseKingTeamVip(){
       const rank=(page-1)*5+i+1;
       if(category==='clans')return '<details class="kt-clan-stat"><summary class="leaderboard-row"><span class="leaderboard-place">'+rank+'</span><span><b>'+esc(p.name)+'</b><small>'+esc(p.detail)+'</small></span><span class="leaderboard-score">'+esc(p.scoreLabel)+' ▾</span></summary><p>'+esc(p.totals)+'</p></details>';
       const award=category==='players'&&rank<=3?({1:{medal:'🥇',vip:'ORGENERAL'},2:{medal:'🥈',vip:'YÜZBAŞI'},3:{medal:'🥉',vip:'ER'}})[rank]:null;
-      const awardHtml=award?'<span class="leaderboard-weekly-vip" title="1 haftalık VIP ödülü">'+award.medal+' '+award.vip+' · 7 GÜN</span>':'';
+      const awardHtml=award?'<span class="leaderboard-weekly-vip" title="Ay başında bu sırayı korursan 7 günlük VIP kazanırsın">'+award.medal+' '+award.vip+' · 7 GÜN</span>':'';
       if(!p.detail)return '<div class="leaderboard-row"><span>'+rank+'</span><b>'+esc(p.name)+'</b><span>'+esc(p.scoreLabel)+'</span></div>';
       return '<details class="kt-clan-stat"><summary class="leaderboard-row"><span class="leaderboard-place">'+rank+'</span><span style="min-width:0;overflow-wrap:anywhere"><span class="leaderboard-name-wrap"><b>'+esc(p.name)+'</b>'+awardHtml+'</span><small>'+esc(p.detail)+'</small></span><span class="leaderboard-score">'+esc(p.scoreLabel)+' ▾</span></summary><p>'+esc(p.totals)+'</p></details>';
     }).join(''):'<p class="empty-state">'+esc(blank)+'</p>';
