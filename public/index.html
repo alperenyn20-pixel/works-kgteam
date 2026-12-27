@@ -644,9 +644,9 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
     <div class="server-info-column">
       <h3>Sunucu Bilgileri</h3>
       <div class="stat"><span>Sunucu IP</span><strong id="serverAddressDisplay">157.85.85.77:25954</strong></div>
-      <div class="stat"><span>Harita Boyutu</span><strong>—</strong></div>
-      <div class="stat"><span>Son Wipe</span><strong>—</strong></div>
-      <div class="stat"><span>Sonraki Wipe</span><strong>—</strong></div>
+      <div class="stat"><span>Harita Boyutu</span><strong id="ktMapSize">—</strong></div>
+      <div class="stat"><span>Son Wipe</span><strong id="ktLastWipe">—</strong></div>
+      <div class="stat"><span>Sonraki Wipe</span><strong id="ktNextWipe">—</strong></div>
     </div>
     <div class="server-live-column">
       <h3><span class="mark">◉</span>Canlı Sunucu Durumu</h3>
@@ -968,16 +968,21 @@ function closePlayerProfile(){
       const response=await fetch('/api/server-status',{cache:'no-store'});
       const data=await response.json();
       const online=response.ok&&data.online;
+      document.getElementById('ktMapSize').textContent=data.mapSize?data.mapSize+' m':'—';
+      document.getElementById('ktLastWipe').textContent=data.lastWipe&&Date.parse(data.lastWipe)>0?
+        new Date(data.lastWipe).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'}):'—';
       if(status)status.textContent=online?'Çevrimiçi':response.ok?'Çevrimdışı':'Durum alınamadı';
       if(players)players.textContent=online&&typeof data.players==='number'&&Number.isFinite(data.players)?`${data.players} / ${data.maxPlayers}`:`— / ${data.maxPlayers||30}`;
-      if(badge){const dot=document.createElement('span');dot.className='status-dot';dot.style.background=online?'#50df7d':'#d69b32';badge.replaceChildren(dot,document.createTextNode(online?' ÇEVRİMİÇİ':' ÇEVRİMDIŞI'));}
+      if(badge){const dot=document.createElement('span');dot.className='status-dot';dot.style.background=online?'#50df7d':'#d69b32';badge.replaceChildren(dot,document.createTextNode(online?' ÇEVRİMİÇİ':response.ok?' ÇEVRİMDIŞI':' BİLİNMİYOR'));}
     }catch(e){if(status)status.textContent='Durum alınamadı';if(players)players.textContent='— / 30';}
   }
   refreshServerStatus();window.setInterval(refreshServerStatus,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshServerStatus();});
   // Haftalık wipe: her cuma 18.00 Türkiye saati (UTC+3).
   const nextFridayIstanbul=()=>{const now=Date.now(),local=new Date(now+3*60*60*1000);let days=(5-local.getUTCDay()+7)%7;let target=Date.UTC(local.getUTCFullYear(),local.getUTCMonth(),local.getUTCDate()+days,15,0,0);if(target<=now)target+=7*24*60*60*1000;return target;};
   const clock=document.getElementById('wipeClock');
-  if(clock){const tick=()=>{const seconds=Math.max(0,Math.floor((nextFridayIstanbul()-Date.now())/1000));const vals=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];clock.querySelectorAll('b').forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,'0'));};tick();setInterval(tick,1000);}
+  if(clock){const tick=()=>{const next=document.getElementById('ktNextWipe');
+    if(next){const ts=String(nextFridayIstanbul());if(next.dataset.ts!==ts){next.dataset.ts=ts;next.textContent=new Date(Number(ts)).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});}}
+    const seconds=Math.max(0,Math.floor((nextFridayIstanbul()-Date.now())/1000));const vals=[Math.floor(seconds/86400),Math.floor(seconds%86400/3600),Math.floor(seconds%3600/60),seconds%60];clock.querySelectorAll('b').forEach((el,i)=>el.textContent=String(vals[i]).padStart(2,'0'));};tick();setInterval(tick,1000);}
 })();
 </script>
 
@@ -1509,11 +1514,13 @@ async function purchaseKingTeamVip(){
   const clans=[];
   const datasets={players,kills,clans};
   const note=document.querySelector('#leaderboard .feature-note');
-  const originalNote=note?.textContent;
+  const hints={players:'Loot ve kill liderlerine göre 50’şer puan. Ayrıntılar için oyuncuya dokun.',kills:'Geçerli PvP öldürmeleri. Eşitlikte loot puanı belirleyici.',clans:'Üye başına loot ve kill ortalamaları 50’şer puan.'};
+  const empty={players:'Bu wipe henüz puan alan oyuncu yok.',kills:'Bu wipe henüz geçerli bir PvP öldürmesi yok.',clans:'Bu wipe henüz puan alan klan yok.'};
+  let personalReady=false, lastSync='';
   let clanStatus='Sunucudan klan verisi bekleniyor.', refreshing=false, season=null;
   const num=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
-  async function refreshClans(){
-    if(refreshing||document.hidden||category!=='clans')return;
+  async function refreshRanks(){
+    if(refreshing||document.hidden)return;
     refreshing=true;
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),12000);
@@ -1529,25 +1536,35 @@ async function purchaseKingTeamVip(){
         detail:r.members+' üye  ·  '+num.format(r.loot)+' loot/üye  ·  '+num.format(r.kills)+' kill/üye',
         totals:'Varil '+r.barrels+' · Sandık '+r.crates+' · Odun '+r.wood+' · Maden '+r.ore+' · Kill '+r.totalKills
       }));
-      clanStatus=!data.updated?'Oyun sunucusundan ilk veri bekleniyor.':!data.rows.length?
-        'Bu wipe henüz puan alan klan yok.':'Son güncelleme '+new Date(data.updated).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' · Üye başına loot ve kill ortalamaları 50’şer puan.';
+      personalReady=Array.isArray(data.players)&&Array.isArray(data.kills);
+      for(const key of ['players','kills']){
+        datasets[key]=(personalReady?data[key]:[]).map(r=>({
+          name:(r.tag?'['+r.tag+'] ':'')+r.name,
+          scoreLabel:key==='kills'?num.format(r.kills)+' kill':num.format(r.score)+' puan',
+          detail:num.format(r.loot)+' loot · '+num.format(r.kills)+' kill',
+          totals:'Varil '+num.format(r.barrels)+' · Sandık '+num.format(r.crates)+' · Odun '+num.format(r.wood)+' · Maden '+num.format(r.ore)
+        }));
+      }
+      lastSync=data.updated?'Son güncelleme '+new Date(data.updated).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' · ':'';
+      clanStatus=data.updated?'':'Oyun sunucusundan ilk veri bekleniyor.';
     }catch{
-      datasets.clans=[];
-      clanStatus='Klan sıralaması alınamadı. 30 saniye içinde tekrar denenecek.';
+      datasets.clans=[];datasets.players=[];datasets.kills=[];
+      clanStatus='Sıralama alınamadı. 30 saniye içinde tekrar denenecek.';
     }finally{
       clearTimeout(timer);refreshing=false;
-      if(category==='clans')render();
+      render();
     }
   }
-  setInterval(refreshClans,30000);
-  document.addEventListener('visibilitychange',refreshClans);
+  setInterval(refreshRanks,30000);
+  document.addEventListener('visibilitychange',refreshRanks);
 
   let category='players',page=1;
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   function render(){
     const expanded=new Set([...list.querySelectorAll('details.kt-clan-stat[open] b')].map(n=>n.textContent));
     const data=datasets[category]||[];
-    if(note)note.textContent=category==='clans'?(data.length?clanStatus:''):originalNote;
+    if(note)note.textContent=data.length?lastSync+hints[category]:'';
+    const blank=clanStatus||(category!=='clans'&&!personalReady?'Oyuncu verileri için oyun sunucusu güncellemesi bekleniyor.':empty[category]);
     const pages=Math.max(1,Math.ceil(data.length/5));
     page=Math.min(page,pages);
     const shown=data.slice((page-1)*5,page*5);
@@ -1556,22 +1573,23 @@ async function purchaseKingTeamVip(){
       if(category==='clans')return '<details class="kt-clan-stat"><summary class="leaderboard-row"><span class="leaderboard-place">'+rank+'</span><span><b>'+esc(p.name)+'</b><small>'+esc(p.detail)+'</small></span><span class="leaderboard-score">'+esc(p.scoreLabel)+' ▾</span></summary><p>'+esc(p.totals)+'</p></details>';
       const award=category==='players'&&rank<=3?({1:{medal:'🥇',vip:'ORGENERAL'},2:{medal:'🥈',vip:'YÜZBAŞI'},3:{medal:'🥉',vip:'ER'}})[rank]:null;
       const awardHtml=award?'<span class="leaderboard-weekly-vip" title="1 haftalık VIP ödülü">'+award.medal+' '+award.vip+' · 7 GÜN</span>':'';
-      return '<div class="leaderboard-row"><span class="leaderboard-place">'+rank+'</span><span class="leaderboard-player"><i>'+(category==='clans'?'🛡':'♟')+'</i><span class="leaderboard-name-wrap"><b>'+esc(p.name)+'</b>'+awardHtml+'</span></span><span class="leaderboard-score">'+esc(p.scoreLabel)+'</span></div>';
-    }).join(''):'<p class="empty-state">'+(category==='clans'?esc(clanStatus):'Gerçek sunucu sıralaması bağlandığında burada oyuncular görünecek.')+'</p>';
-    if(category==='clans')list.querySelectorAll('details.kt-clan-stat').forEach(d=>{d.open=expanded.has(d.querySelector('b').textContent)});
+      if(!p.detail)return '<div class="leaderboard-row"><span>'+rank+'</span><b>'+esc(p.name)+'</b><span>'+esc(p.scoreLabel)+'</span></div>';
+      return '<details class="kt-clan-stat"><summary class="leaderboard-row"><span class="leaderboard-place">'+rank+'</span><span style="min-width:0;overflow-wrap:anywhere"><span class="leaderboard-name-wrap"><b>'+esc(p.name)+'</b>'+awardHtml+'</span><small>'+esc(p.detail)+'</small></span><span class="leaderboard-score">'+esc(p.scoreLabel)+' ▾</span></summary><p>'+esc(p.totals)+'</p></details>';
+    }).join(''):'<p class="empty-state">'+esc(blank)+'</p>';
+    list.querySelectorAll('details.kt-clan-stat').forEach(d=>{d.open=expanded.has(d.querySelector('b').textContent)});
     pagination.innerHTML=pages>1?Array.from({length:pages},(_,i)=>'<button type="button" class="ranking-page'+(page===i+1?' active':'')+'" data-page="'+(i+1)+'" aria-current="'+(page===i+1?'page':'false')+'">'+(i+1)+'</button>').join(''):'';
     pagination.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{page=Number(button.dataset.page);render();}));
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>{
     category=tab.dataset.ranking;page=1;
-    if(category==='clans')refreshClans();
+    refreshRanks();
     tabs.forEach(item=>{const active=item===tab;item.classList.toggle('active',active);item.setAttribute('aria-selected',String(active));});
     render();
   }));
   window.renderKingTeamLeaderboard=function(data){
     if(Array.isArray(data)){datasets.players=data.map(p=>({...p,scoreLabel:p.scoreLabel??((p.kills??p.score??'—')+' kill')}));category='players';page=1;tabs.forEach(t=>{const a=t.dataset.ranking==='players';t.classList.toggle('active',a);t.setAttribute('aria-selected',String(a));});render();}
   };
-  render();
+  render();refreshRanks();
 })();</script>\n<style>
 /* Oyuncu sıralaması: ilk 5, isteğe bağlı ilk 20 */
 .kt-clan-stat summary{cursor:pointer;list-style:none}.kt-clan-stat small{display:block;color:#d6c7ae;font-size:12px;margin-top:4px}.kt-clan-stat p{background:#1b140c;padding:10px 14px;margin:0;color:#ead5ab;font-size:13px}
