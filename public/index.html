@@ -2181,77 +2181,116 @@ async function purchaseKingTeamVip(){
 @media(max-width:520px){.daily-wheel-wrap{transform:scale(.92);margin:14px auto}}
 </style>
 <div class="kcoin-modal-backdrop" id="kcoinModalBackdrop" aria-hidden="true">
-  <section class="kcoin-modal" role="dialog" aria-modal="true" aria-labelledby="kcoinModalTitle">
-    <button type="button" class="kcoin-modal-close" id="closeKcoinModal" aria-label="Kapat" onclick="(function(){var m=document.getElementById('kcoinModalBackdrop');if(m){m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.classList.remove('kcoin-modal-open');}})()">×</button>
-    <h2 id="kcoinModalTitle">✦ KINGCOIN</h2>
-    <section class="kingcoin-shop daily-bonus-section">
-      <h3>🎁 KINGTEAM KASA AÇILIŞI</h3>
-      <p>Steam ile giriş yapıp sunucunun belirlediği günlük KingCoin ödülünü alabilirsin.</p>
-      <div class="daily-wheel-wrap">
-        <div class="daily-wheel-pointer" aria-hidden="true">▼</div>
-        <div class="daily-wheel" id="dailyCoinWheel" role="img" aria-label="KingTeam kasa açılış ödül şeridi">
-          <div class="kt-reel-window"><div class="kt-reel-track" id="ktReelTrack">
-            <span>🪙 10 KCoin</span><span>🎖 7 Gün VIP</span><span>🪙 25 KCoin</span><span>💎 100 KCoin</span><span>🪙 5 KCoin</span><span>🎁 50 KCoin</span><span>🪙 15 KCoin</span><span>👑 7 Gün VIP</span><span>🪙 35 KCoin</span><span>💎 100 KCoin</span><span>🪙 10 KCoin</span><span>🎖 7 Gün VIP</span><span>🪙 25 KCoin</span><span>💎 100 KCoin</span><span>🪙 5 KCoin</span><span>🎁 50 KCoin</span><span>🪙 15 KCoin</span><span>👑 7 Gün VIP</span><span>🪙 35 KCoin</span><span>💎 100 KCoin</span>
-          </div></div><div class="kt-reel-marker">▼</div>
-        </div>
-        <div class="daily-wheel-center">KING<br>COIN</div>
-      </div>
-      <button type="button" id="dailyCoinClaim" class="daily-wheel-spin">KASAYI AÇ</button>
-      <strong id="dailyCoinResult" aria-live="polite">Kasayı aç ve günlük ödülünü keşfet!</strong>
-      <small class="daily-wheel-reset" id="dailyCoinReset">Sonraki hak İstanbul saatiyle 00.00'da yenilenir.</small>
-      <div class="daily-prize-overlay" id="dailyPrizeOverlay" hidden>
-        <div class="daily-prize-dialog" role="dialog" aria-modal="true" aria-labelledby="dailyPrizeTitle">
-          <div class="daily-prize-burst">✦</div>
-          <h3 id="dailyPrizeTitle">KASA AÇILIŞ SONUCU</h3>
-          <div class="daily-prize-value" id="dailyPrizeValue"></div>
-          <p id="dailyPrizeMessage"></p>
-          <button type="button" id="dailyPrizeClose">TAMAM</button>
-        </div>
-      </div>
-    </section>
-    <section class="kingcoin-shop task-section">
-      <h3>🎯 KingCoin Görevleri</h3>
-      <p>Topluluğumuza katıl, görev ödüllerini kazan.</p>
-
-      <div class="kcoin-task-row">
-        <div><b>💬 KINGTEAM Discord'a katıl</b><small>Discord üyelik doğrulaması yakında</small></div>
-      <a href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener noreferrer" class="task-visit">Discord'a Git</a>
-        <button type="button" class="task-claim" data-task="discord">Ödülü Al</button>
-      </div>
-      <div class="kcoin-task-row">
-        <div><b>▶ YouTube kanalına abone ol</b><small>YouTube abonelik doğrulaması yakında</small></div>
-        <a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener noreferrer" class="task-visit">YouTube'a Git</a>
-        <button type="button" class="task-claim" data-task="youtube">Ödülü Al</button>
-      </div>
-      <small class="task-disclaimer">Discord ve YouTube görev ödülleri, üyelik doğrulaması bağlanana kadar kapalıdır.</small>
-
-    </section>
-  </section>
+<section class="kc-panel" role="dialog" aria-modal="true" aria-labelledby="kcoinModalTitle">
+ <div class="kc-top"><div class="kc-logo"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="27" r="23" fill="#945013"/><circle cx="26" cy="24" r="22" fill="url(#kcMetal)" stroke="#ffe6a0" stroke-width="1.4"/><circle cx="26" cy="24" r="17" fill="#ae631a" stroke="#7b400d"/><circle cx="26" cy="25" r="16" fill="url(#kcCore)"/><path d="M17 14h5v8l8-8h7L27 24l10 11h-7l-8-9v9h-5Z" fill="#6c360c"/></svg>KING<span>COIN</span></div><div class="kc-money">Bakiye <strong id="kcBalance">—</strong></div><button id="closeKcoinModal" aria-label="Kapat" type="button">×</button></div>
+ <div class="kc-body">
+  <div class="kc-banner"><div><div class="kc-label">KINGTEAM &nbsp; / &nbsp; GÜNLÜK ÖDÜL</div><h2 id="kcoinModalTitle">Günlük kasa</h2><p>Her gün bir ücretsiz açılış.<br>0–100 KingCoin veya 7 günlük Er VIP.</p></div><svg class="kc-box" viewBox="0 0 240 180" aria-hidden="true">
+<defs>
+<linearGradient id="kcMetal" x2=".8" y2="1"><stop stop-color="#fff4bd"/><stop offset=".35" stop-color="#ffd16b"/><stop offset=".6" stop-color="#ec941d"/><stop offset="1" stop-color="#ffc455"/></linearGradient>
+<linearGradient id="kcCore" x2=".6" y2="1"><stop stop-color="#cb7616"/><stop offset="1" stop-color="#ffd968"/></linearGradient>
+<linearGradient id="kcSteel" x2=".1" y2="1"><stop stop-color="#68707a"/><stop offset=".18" stop-color="#343942"/><stop offset="1" stop-color="#0b0f15"/></linearGradient>
+<radialGradient id="kcHalo"><stop stop-color="#f7a333" stop-opacity=".52"/><stop offset="1" stop-color="#da7404" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="121" cy="89" rx="119" ry="90" fill="url(#kcHalo)"/>
+<g fill="#ffd375"><path d="M25 49l2 7 7 2-7 2-2 7-2-7-7-2 7-2zm164-36 2 10 9 2-9 2-2 10-2-10-9-2 9-2zm29 91 2 6 5 2-5 2-2 6-2-6-6-2 6-2z"/><circle cx="61" cy="30" r="2"/><circle cx="156" cy="11" r="1.5"/><circle cx="222" cy="72" r="2"/></g>
+<g stroke-linejoin="round" stroke-width="2" stroke="#0c1014">
+<path fill="#171c25" d="M38 68l39-35 107 6 21 31-3 66-42 24-122-17z"/>
+<path fill="url(#kcSteel)" stroke="#888682" d="M38 67l38-34 106 6-28 37z"/>
+<path fill="#3d444e" d="M63 61l18-18 76 5-15 19z"/>
+<path fill="url(#kcSteel)" d="M155 76l28-37 22 31-3 66-44 23z"/>
+<path fill="url(#kcSteel)" d="M38 67l117 9 3 83-120-16z"/>
+<path fill="#101419" d="M43 98l109 11v42L43 139z"/>
+<path stroke="#45464a" d="M48 108l100 11m-100 1 100 11m-100 1 100 11"/>
+<path stroke="#f7a728" stroke-width="4" d="M38 93l119 11 48-30"/>
+<path stroke="#fff6bc" stroke-width="1.5" d="M38 92l119 11 48-30"/>
+<path fill="url(#kcMetal)" d="M48 67l37-34 14 1-36 34 1 79-16-2zm77 6 30-36 15 1-29 36 2 83-16-2z"/>
+<path fill="#a36416" d="M176 91l11-7-1 61-10 6z"/>
+<path fill="#242a31" stroke="#ffcc68" d="M78 84l32 3v30l-15 9-17-12z"/>
+<path fill="url(#kcMetal)" stroke="none" d="M85 91l5 .5v8l9-7 7 .6-11 9 11 13-7-1-9-11v10l-5-.6z"/>
+<path stroke="#94622f" d="M54 74h4m74 7h4m-82 56h4m74 9h4"/>
+</g></svg></div>
+  <div class="kc-strip" aria-hidden="true"><div id="kcTrack"></div><i></i></div>
+  <div class="kc-controls"><button type="button" id="dailyCoinClaim" disabled>Kontrol ediliyor…</button><div class="kc-time"><span>Yenilenme · 00.00 TSİ</span><strong id="dailyCoinReset">--:--:--</strong></div></div>
+  <div id="kcNotice" role="status" aria-live="polite"></div>
+  <div class="kc-social"><div class="kc-heading"><h3>Topluluk görevleri</h3><span>Yakında</span></div>
+  <p>Üyelik doğrulaması açıldığında bu görevlerden KingCoin kazanabileceksin.</p>
+  <div class="kc-links"><a href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18 18 0 0 0 5.5 2.8l1.2-2a11.7 11.7 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.7 11.7 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.9-3.2-12.4ZM8.8 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>Discord’a katıl<span>↗</span></a><a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>YouTube’a git<span>↗</span></a></div></div>
+ </div>
+</section>
 </div>
-<script>
-(function(){
-  const modal=document.getElementById('kcoinModalBackdrop');
-  const show=()=>{
-    if(!modal)return;
-    modal.classList.add('is-open');
-    modal.setAttribute('aria-hidden','false');
-    document.body.classList.add('kcoin-modal-open');
-  };
-  const hide=()=>{
-    if(!modal)return;
-    modal.classList.remove('is-open');
-    modal.setAttribute('aria-hidden','true');
-    document.body.classList.remove('kcoin-modal-open');
-  };
-  document.addEventListener('click',function(event){
-    const coin=event.target.closest('#headerCoinClaim, #profileCoinClaim');
-    if(coin){event.preventDefault();event.stopPropagation();show();return;}
-    if(event.target.closest('#closeKcoinModal')){event.preventDefault();hide();return;}
-    if(event.target===modal)hide();
-  },true);
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')hide();});
-})();
-</script>
+<style id="kt-daily-v2">
+#kcoinModalBackdrop{padding:12px!important;background:#030509cb!important;backdrop-filter:blur(8px)}
+.kc-panel{--amber:#ffc65c;--cw:106px;--gap:10px;width:min(670px,100%);max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#444851 transparent;color:#f8f8fa;background:#12151b;border:1px solid #393d45;border-radius:20px;box-shadow:0 28px 100px #000a;font-family:"Segoe UI",Arial,sans-serif;text-align:left}
+.kc-panel button,.kc-panel a{font-family:inherit;cursor:pointer}
+.kc-top,.kc-logo,.kc-money,.kc-heading,.kc-links a,.kc-controls,.kc-banner{display:flex;align-items:center}
+.kc-top{padding:16px 24px;border-bottom:1px solid #ffffff12;gap:18px;background:#181b22}
+.kc-logo{font-size:18px;font-weight:900;letter-spacing:-.6px}
+.kc-logo svg{width:30px;margin-right:8px}
+.kc-logo span,.kc-money strong{color:var(--amber)}
+.kc-money{margin-left:auto;color:#b5bac4;gap:9px;font-size:13px}
+.kc-money strong{font-size:15px;font-variant-numeric:tabular-nums}
+#closeKcoinModal{width:36px;height:36px;flex:none;color:#e1e4ea;background:#262b34;border:1px solid #ffffff13;border-radius:10px;font:24px/1 Arial}
+#closeKcoinModal:hover,.kc-links a:hover{border-color:var(--amber);color:var(--amber)}
+.kc-body{padding:0 28px 26px}
+.kc-banner{position:relative;min-height:177px;justify-content:space-between;background:radial-gradient(ellipse at 80% 60%,#ffad2212,transparent 51%)}
+.kc-label{font-size:11px;letter-spacing:1.7px;font-weight:800;color:var(--amber)}
+#kcoinModalTitle{margin:8px 0;color:#fff;font-size:clamp(28px,5vw,40px);font-weight:800;line-height:1.08;letter-spacing:-1.6px;text-transform:none}
+.kc-panel p{margin:0;font-size:14px;line-height:1.5;color:#bbc1cd}
+.kc-box{width:36%;flex:none;filter:drop-shadow(0 10px 13px #0006)}
+.kc-strip{overflow:hidden;position:relative;height:164px;background:#090b10;border-block:1px solid #303540;margin:0 -28px;isolation:isolate}
+.kc-strip:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090b10d9,transparent 14%,transparent 86%,#090b10d9);pointer-events:none}
+#kcTrack{display:flex;gap:var(--gap);position:absolute;width:max-content;left:calc(50% - var(--cw) / 2);top:50%;transform:translate(calc(var(--step,-5) * (var(--cw) + var(--gap))),-50%)}
+.kc-tile,.kc-strip i{width:var(--cw);height:122px;border-radius:12px}
+.kc-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:linear-gradient(160deg,#272f3e,#171c26);border:1px solid #384254;box-shadow:inset 0 -3px #475a79;color:#fff}
+.kc-tile svg{width:45px;height:45px;margin-bottom:3px;filter:drop-shadow(0 3px 6px #0007)}
+.kc-tile b{font-size:19px;line-height:1.1}
+.kc-tile small{font-size:11px;color:#ced3df;letter-spacing:.5px;font-weight:600}
+.kc-tile[data-level="high"]{background:linear-gradient(160deg,#19393c,#122124);border-color:#28645e;box-shadow:inset 0 -3px #44b9a2}
+.kc-tile[data-level="vip"]{background:linear-gradient(150deg,#543388,#241738);border-color:#9569d2;box-shadow:inset 0 -3px #bd91ff}
+.kc-strip i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid var(--amber);box-shadow:0 0 22px #ffb32544;pointer-events:none}
+.kc-strip i:before,.kc-strip i:after{content:"";position:absolute;left:50%;top:-23px;transform:translateX(-50%);border:9px solid transparent;border-top:13px solid var(--amber)}
+.kc-strip i:after{top:auto;bottom:-23px;transform:translateX(-50%) rotate(180deg)}
+.kc-controls{gap:22px;margin:22px 0 12px}
+#kcoinModalBackdrop #dailyCoinClaim{flex:1;min-height:54px;padding:9px;border:0;border-radius:10px;background:linear-gradient(110deg,#ffd980,#ffb335);color:#241705;font-size:17px;font-weight:800;opacity:1}
+#kcoinModalBackdrop #dailyCoinClaim:hover:not(:disabled){filter:brightness(1.09)}
+#kcoinModalBackdrop #dailyCoinClaim:disabled{color:#ced5e3;background:#292f3b;cursor:default}
+#kcoinModalBackdrop #dailyCoinClaim[data-mode="used"]{color:#96e8c0;background:#162f2a}
+.kc-time{padding:0 12px;text-align:center;color:#b4bccb;font-size:12px}
+.kc-time strong{display:block;font-size:24px;color:#ffcf73;letter-spacing:1px;font-variant-numeric:tabular-nums}
+#kcNotice{font-size:14px;line-height:1.5;text-align:center;color:#c7ced9;min-height:21px}
+#kcNotice[data-kind="won"]{color:#ffcf73;font-weight:700;font-size:16px}
+#kcNotice[data-kind="error"]{color:#ffab90}
+.kc-social{border-top:1px solid #303540;margin-top:22px;padding-top:18px}
+.kc-heading{gap:12px;margin-bottom:6px}
+.kc-heading h3{margin:0;font-size:17px;color:#f5f6fb}
+.kc-heading span{color:#bbc2d2;font-size:12px;padding:3px 8px;border-radius:6px;background:#292e39}
+.kc-social p{font-size:13px}
+.kc-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.kc-links a{background:#1b202a;border:1px solid #333945;color:#f6f7fc;font-size:14px;font-weight:600;border-radius:10px;padding:14px;gap:10px}
+.kc-links svg{width:22px;height:22px;color:#919cff}
+.kc-links a:last-child svg{color:#ff5963}
+.kc-links span{margin-left:auto;color:#9ea7b8}
+@media(max-width:540px){
+ #kcoinModalBackdrop{padding:7px!important}
+ .kc-panel{--cw:84px;--gap:7px;border-radius:14px}
+ .kc-top{padding:12px;gap:8px}
+ .kc-logo{font-size:15px}.kc-logo svg{width:22px;margin-right:4px}
+ .kc-money{font-size:0;gap:0}.kc-money strong{font-size:12px}
+ .kc-body{padding:0 16px 17px}
+ .kc-banner{min-height:145px;padding:18px 0}
+ .kc-label{font-size:9px;letter-spacing:1px}
+ .kc-banner p{font-size:12px}
+ .kc-strip{margin:0 -16px;height:144px}
+ .kc-tile,.kc-strip i{height:102px}
+ .kc-tile svg{width:36px;height:36px}
+ .kc-tile b{font-size:16px}
+ .kc-controls{gap:9px;margin-top:16px}
+ .kc-time{padding:0;font-size:10px}.kc-time strong{font-size:19px}
+ #kcoinModalBackdrop #dailyCoinClaim{font-size:14px;min-height:48px}
+ .kc-links{gap:8px}.kc-links a{justify-content:center;padding:11px 4px;font-size:12px;gap:6px}
+ .kc-links span{display:none}.kc-links svg{width:17px}
+}
+</style>
 <style>
 /* KingCoin dialog and consistent feedback for interactive controls */
 #headerCoinClaim,.header-coin,#profileCoinClaim{cursor:pointer!important;pointer-events:auto!important}
@@ -2801,25 +2840,20 @@ header .nav>nav>a:hover{
       button.textContent=alreadyActive?'MEVCUT ÜYELİK':(state.balance===null&&!state.loading?'STEAM İLE GİRİŞ':(enough?'✦ COIN İLE AL':'BAKİYE YETERSİZ'));
     });
     if(window.currentKingTeamVipRank)window.updateVipPaymentButton?.();
-    const daily=document.getElementById('dailyCoinClaim');
-    if(daily){
-      daily.disabled=state.loading||state.balance===null||!state.canClaimToday;
-      daily.textContent=state.balance===null&&!state.loading?'STEAM İLE GİRİŞ':(!state.canClaimToday&&!state.loading?'YARIN TEKRAR DENE':'GÜNLÜK KASAYI AÇ');
-      if(state.balance===null&&!state.loading)set('dailyCoinResult','Gerçek KingCoin ödülü için Steam ile giriş yap.');
-      else if(!state.canClaimToday&&!state.loading)set('dailyCoinResult','Bugünkü sunucu ödülünü aldın. Yarın tekrar gel!');
-    }
+    renderCase();
   }
   async function loadWallet(){
-    state.loading=true;render();
+    state.loading=true;walletError=false;render();
     try{
       const response=await fetch('/api/wallet',{credentials:'same-origin',cache:'no-store'});
       const data=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(data.error||'Steam ile giriş yap.');
-      state.balance=Number(data.wallet?.balance)||0;
+      if(response.status===401){state.balance=null;state.history=[];state.membership=null;state.canClaimToday=false;state.loading=false;render();return false;}
+      if(!response.ok||!data.wallet)throw new Error('Cüzdan yüklenemedi.');
+      state.balance=Number(data.wallet.balance)||0;
       state.history=Array.isArray(data.wallet?.history)?data.wallet.history:[];
       state.membership=data.wallet?.membership||null;
       state.canClaimToday=!!data.wallet?.canClaimToday;
-    }catch(error){state.balance=null;state.history=[];state.membership=null;state.canClaimToday=false;}
+    }catch(error){walletError=true;state.balance=null;state.history=[];state.membership=null;state.canClaimToday=false;}
     state.loading=false;render();
     return state.balance!==null;
   }
@@ -2857,15 +2891,7 @@ header .nav>nav>a:hover{
     event.currentTarget.textContent=state.showAll?'Son 3 İşlemi Göster':'Tüm İşlemleri Gör';
     render();
   });
-  const panel=document.getElementById('kcoinModalBackdrop');
-  const showPanel=()=>{panel?.classList.add('is-open');panel?.setAttribute('aria-hidden','false');document.body.classList.add('kcoin-modal-open');};
-  const hidePanel=()=>{panel?.classList.remove('is-open');panel?.setAttribute('aria-hidden','true');document.body.classList.remove('kcoin-modal-open');};
-  document.addEventListener('click',event=>{
-    if(event.target.closest('#headerCoinClaim,#profileCoinClaim')){event.preventDefault();showPanel();}
-    if(event.target.closest('#closeKcoinModal')){event.preventDefault();hidePanel();}
-  });
-  panel?.addEventListener('click',event=>{if(event.target===panel)hidePanel();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')hidePanel();});
+
   document.getElementById('ktVipConfirmAccept')?.addEventListener('click',event=>{
     event.preventDefault();event.stopImmediatePropagation();
     const rank=window.ktPendingVipRank;
@@ -2875,69 +2901,141 @@ header .nav>nav>a:hover{
     if(rank)window.purchaseVipWithCoins(rank);
   },true);
 
+  const panel=document.getElementById('kcoinModalBackdrop');
   const daily=document.getElementById('dailyCoinClaim');
-  const dailyResult=document.getElementById('dailyCoinResult');
-  const prizeOverlay=document.getElementById('dailyPrizeOverlay');
-  function animateReward(amount){
-    const track=document.getElementById('ktReelTrack'),wheel=document.getElementById('dailyCoinWheel');
-    if(!track||!wheel)return;
-    const items=Array.from(track.children).slice(0,20);
-    track.innerHTML='';
-    for(let pass=0;pass<4;pass++)items.forEach(item=>track.appendChild(item.cloneNode(true)));
-    const chosen=amount>=80?'💎 100 KCoin':(amount>=50?'🎁 50 KCoin':(amount>=20?'🪙 25 KCoin':'🪙 5 KCoin'));
-    const found=Array.from(track.children).map((el,index)=>({el,index})).filter(x=>x.el.textContent.trim()===chosen);
-    const target=found.find(x=>x.index>=45)||found[found.length-1];
-    if(!target)return;
-    track.style.transition='none';track.style.transform='translateX(0px)';void track.offsetWidth;
-    track.style.transition='transform 4.2s cubic-bezier(.08,.72,.08,1)';
-    const stop=target.el.offsetLeft+target.el.offsetWidth/2-wheel.clientWidth/2;
-    requestAnimationFrame(()=>{track.style.transform='translateX(-'+Math.max(0,stop)+'px)';});
+  const notice=document.getElementById('kcNotice');
+  const track=document.getElementById('kcTrack');
+  const close=document.getElementById('closeKcoinModal');
+  const samples=[10,60,15,100,25,50,35,'vip',20,75,45,30,5,85,40,55];
+  const coinArt='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="27" r="23" fill="#945013"/><circle cx="26" cy="24" r="22" fill="url(#kcMetal)" stroke="#ffe6a0" stroke-width="1.4"/><circle cx="26" cy="24" r="17" fill="#ae631a" stroke="#7b400d"/><circle cx="26" cy="25" r="16" fill="url(#kcCore)"/><path d="M17 14h5v8l8-8h7L27 24l10 11h-7l-8-9v9h-5Z" fill="#6c360c"/></svg>';
+  const vipArt='<svg viewBox="0 0 52 52" aria-hidden="true"><path fill="url(#kcMetal)" stroke="#ffe196" d="M4 12l12 10L26 6l10 16 12-10-6 25H10zm7 28h30v5H11z"/><path fill="#693599" d="M26 20l5 7-5 6-5-6z"/></svg>';
+  const day=t=>new Date(t+10800000).toISOString().slice(0,10);
+  let currentDay=day(Date.now()),opening=false,lastButton=null,claimError='',lastReward=null,walletError=false;
+  function paint(tile,value){
+    const vip=value==='vip';
+    tile.className='kc-tile';
+    tile.dataset.level=vip?'vip':value>60?'high':'base';
+    tile.innerHTML=(vip?vipArt:coinArt)+'<b>'+(vip?'Er VIP':fmt(value))+'</b><small>'+(vip?'7 gün':'KingCoin')+'</small>';
   }
-  daily?.addEventListener('click',async event=>{
-    event.preventDefault();event.stopImmediatePropagation();
-    if(daily.disabled)return;
-    if(state.balance===null){
-      const loggedIn=await window.kingTeamRequireSteam?.();
-      if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
-      if(!await loadWallet())return;
+  function fillTrack(){
+    track.style.transition='none';
+    track.style.setProperty('--step','-5');
+    track.replaceChildren();
+    for(let i=0;i<54;i++){
+      const tile=document.createElement('div');
+      paint(tile,samples[i%samples.length]);
+      track.appendChild(tile);
     }
-    daily.disabled=true;daily.textContent='KASA AÇILIYOR...';
-    if(dailyResult)dailyResult.textContent='Sunucu günlük ödülü belirliyor...';
+  }
+  fillTrack();
+  function rewardToday(){
+    if(state.canClaimToday||state.balance===null)return null;
+    if(lastReward!==null)return lastReward;
+    const row=state.history.find(x=>x.date&&Number.isFinite(Date.parse(x.date))&&day(Date.parse(x.date))===currentDay&&
+      (x.label==='Günlük kasa ödülü'||x.label==='ER VIP satın alımı · 7 gün'&&Number(x.delta)===0));
+    return row?(row.label==='Günlük kasa ödülü'?Number(row.delta):'vip'):null;
+  }
+  function renderCase(){
+    const guest=state.balance===null;
+    const mode=opening?'spin':state.loading?'wait':walletError?'retry':guest?'login':state.canClaimToday?'ready':'used';
+    const labels={spin:'Kasa açılıyor…',wait:'Kontrol ediliyor…',retry:'Tekrar dene',login:'Steam ile giriş yap',ready:'Kasayı aç',used:'✓ Bugün açıldı'};
+    daily.dataset.mode=mode;
+    daily.disabled=['spin','wait','used'].includes(mode);
+    daily.textContent=labels[mode];
+    set('kcBalance',guest?'—':fmt(state.balance)+' KC');
+    const value=mode==='used'?rewardToday():null;
+    if(mode==='used'&&value===null&&track.dataset.reward!=='unknown'){
+      track.children[5].innerHTML='<b>✓</b><small>Açıldı</small>';
+      track.dataset.reward='unknown';
+    }
+    let text={spin:'Ödülün belirleniyor…',wait:'Günlük hakkın kontrol ediliyor.',retry:'Cüzdan yüklenemedi. Bağlantını kontrol et.',login:'Kasayı açmak için Steam hesabınla giriş yap.',ready:'Bugün bir açılış hakkın var.',used:'Yeni kasan gece yarısında açılacak.'}[mode];
+    if(value!==null){
+      text=value==='vip'?'Bugünkü ödülün • 7 günlük Er VIP':value>0?'Bugünkü ödülün • +'+fmt(value)+' KingCoin':'Bugün 0 KingCoin çıktı. Yarın tekrar deneyebilirsin.';
+      if(track.dataset.reward!==String(value)){
+        paint(track.children[5],value);
+        track.dataset.reward=String(value);
+      }
+    }
+    if(!opening && (mode==='ready'||mode==='login') && track.dataset.reward){fillTrack();delete track.dataset.reward;}
+    if(claimError&&!opening&&mode!=='used')text=claimError;
+    notice.dataset.kind=mode==='retry'||claimError&&mode!=='used'?'error':value!==null?'won':'';
+    if(notice.textContent!==text)notice.textContent=text;
+  }
+  function clock(){
+    const now=Date.now(),key=day(now);
+    const left=86400-Math.floor((now+10800000)%86400000/1000);
+    set('dailyCoinReset',[Math.floor(left/3600),Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':'));
+    if(key!==currentDay&&!opening&&!state.loading){
+      currentDay=key;lastReward=null;claimError='';fillTrack();delete track.dataset.reward;loadWallet();
+    }
+  }
+  function dismiss(){
+    if(!panel.classList.contains('is-open'))return;
+    panel.classList.remove('is-open');panel.setAttribute('aria-hidden','true');
+    document.body.classList.remove('kcoin-modal-open');lastButton?.focus();
+  }
+  document.addEventListener('click',event=>{
+    const trigger=event.target.closest('#headerCoinClaim,#profileCoinClaim');
+    if(!trigger)return;
+    event.preventDefault();lastButton=trigger;
+    panel.hidden=false;panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');
+    document.body.classList.add('kcoin-modal-open');panel.querySelector('.kc-panel').scrollTop=0;
+    clock();renderCase();close.focus({preventScroll:true});
+    if(!state.loading&&!opening)loadWallet();
+  },true);
+  close.addEventListener('click',dismiss);
+  panel.addEventListener('click',e=>{if(e.target===panel)dismiss();});
+  window.addEventListener('keydown',event=>{
+    if(!panel.classList.contains('is-open'))return;
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();dismiss();}
+    if(event.key==='Tab'){
+      const nodes=panel.querySelectorAll('button:not(:disabled),a[href]');
+      const first=nodes[0],last=nodes[nodes.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    }
+  },true);
+  async function spin(value){
+    fillTrack();
+    paint(track.children[46],value);
+    track.dataset.reward=String(value);
+    void track.offsetWidth;
+    const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:3600;
+    track.style.transition='transform '+delay+'ms cubic-bezier(.12,.68,.1,1)';
+    track.style.setProperty('--step','-46');
+    if(delay)await new Promise(done=>setTimeout(done,delay+60));
+  }
+  daily.addEventListener('click',async()=>{
+    if(opening||daily.disabled||state.loading)return;
+    claimError='';
+    if(walletError){await loadWallet();return;}
+    if(state.balance===null){window.location.assign('/api/auth/steam?return=%2F');return;}
+    if(!state.canClaimToday)return;
+    opening=true;renderCase();
     try{
       const response=await fetch('/api/wallet/daily-claim',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:'{}'});
-      const data=await response.json().catch(()=>({}));
-      if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.membership=data.wallet.membership||state.membership;state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;}
-      if(!response.ok)throw new Error(data.error||'Günlük ödül alınamadı.');
-      const vipReward=data.reward?.type==='vip'?data.reward:null;
-      const amount=Number(data.reward?.amount)||0;
-      render();
-      if(vipReward){await new Promise(resolve=>setTimeout(resolve,700));}
-      else{animateReward(amount);await new Promise(resolve=>setTimeout(resolve,4300));}
-      set('dailyPrizeTitle',vipReward?'VIP KAZANDIN':(amount?'TEBRİKLER!':'BUGÜN OLMADI'));
-      set('dailyPrizeValue',vipReward?vipReward.days+' GÜNLÜK '+vipReward.rank+' VIP':(amount?'+'+fmt(amount)+' KINGCOIN':'✦'));
-      set('dailyPrizeMessage',vipReward?'VIP ödülün Rust sunucusuna otomatik gönderildi.':(amount?fmt(amount)+' KingCoin gerçek sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı; yarın tekrar deneyebilirsin.'));
-      if(prizeOverlay)prizeOverlay.hidden=false;
-      if(dailyResult)dailyResult.textContent=vipReward?vipReward.days+' günlük '+vipReward.rank+' VIP Rust sunucusuna aktarılıyor.':(amount?'+'+fmt(amount)+' KingCoin sunucu cüzdanına eklendi.':'Bugünkü kasa hakkın kullanıldı.');
-    }catch(error){if(dailyResult)dailyResult.textContent=error.message;}
-    finally{await loadWallet();}
-  },true);
-  document.getElementById('dailyPrizeClose')?.addEventListener('click',()=>{if(prizeOverlay)prizeOverlay.hidden=true;});
-  prizeOverlay?.addEventListener('click',event=>{if(event.target===prizeOverlay)prizeOverlay.hidden=true;});
-  document.querySelectorAll('.task-claim').forEach(button=>{button.disabled=true;button.textContent='YAKINDA';button.title='Üyelik doğrulaması yapılmadığı için ödül verilmiyor.';});
-  document.querySelectorAll('.task-disclaimer').forEach(node=>node.textContent='Discord ve YouTube ödülleri, üyelik doğrulaması bağlanana kadar kapalıdır. Bu sayfada sahte coin verilemez.');
-  try{localStorage.removeItem('kingteam_demo_wallet_v2');}catch(error){}
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Ödül alınamadı.');
+      const reward=data.reward;
+      if(!reward||!(reward.type==='vip'||reward.type==='coin'&&Number.isInteger(reward.amount)&&reward.amount>=0&&reward.amount<=100))throw new Error('Ödül doğrulanamadı. Cüzdanını kontrol et.');
+      lastReward=reward.type==='vip'?'vip':reward.amount;
+      await spin(lastReward);
+      state.canClaimToday=false;
+      if(data.wallet){
+        state.balance=Number(data.wallet.balance)||0;
+        state.history=Array.isArray(data.wallet.history)?data.wallet.history:state.history;
+      }
+    }catch(error){
+      claimError=error instanceof SyntaxError?'Ödül yanıtı okunamadı. Cüzdanını kontrol et.':error.message;
+      await loadWallet();
+    }finally{opening=false;render();clock();}
+  });
+  clock();window.setInterval(clock,1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock();});
   loadWallet();
-  window.setInterval(()=>{if(!state.loading)render();},2500);
-  window.setInterval(()=>{
-    const reset=document.getElementById('dailyCoinReset');
-    if(!reset)return;
-    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-    const get=type=>Number(parts.find(part=>part.type===type)?.value||0);
-    const left=(23-get('hour'))*3600+(59-get('minute'))*60+(60-get('second'));
-    reset.textContent='Sonraki hak için: '+String(Math.floor(left/3600)).padStart(2,'0')+':'+String(Math.floor(left%3600/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')+' · İstanbul saati';
-  },1000);
+  window.setInterval(()=>{if(!state.loading&&!opening)render();},2500);
 })();
-</script>>
+</script>
 
 <div class="kt-confirm-overlay" id="ktRemoveConfirm" aria-hidden="true">
   <div class="kt-confirm-card" role="dialog" aria-modal="true" aria-labelledby="ktConfirmTitle">
@@ -3074,30 +3172,10 @@ r) repeat(4,minmax(0,1fr))}
 #steamArea .steam-logout{order:3!important}
 </style>
 
-<style id="kingteam-crate-reel-style">
-.daily-wheel-wrap{height:174px!important;overflow:hidden!important;background:linear-gradient(145deg,#15100a,#30200d 55%,#0b0b0b)!important;border:2px solid #b88737!important;border-radius:12px!important;box-shadow:inset 0 0 25px #000,0 0 18px #c58b2b33!important}
-.daily-wheel-pointer{z-index:5!important;color:#ffd66d!important;text-shadow:0 2px 8px #000}
-.daily-wheel-center{z-index:6!important;background:#15100b!important;border:1px solid #e0b34e!important;border-radius:50%!important;box-shadow:0 0 18px #d69c36!important}
-.kt-crate-reel-window{position:absolute;inset:0 0 0 0;overflow:hidden;display:flex;align-items:center}
-.kt-crate-reel{display:flex;align-items:center;gap:10px;min-width:max-content;padding:0 50%;transform:translateX(0);will-change:transform}
-.kt-crate-reel span{width:112px;height:112px;flex:0 0 112px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;box-sizing:border-box;border:1px solid #8e682e;border-radius:10px;background:linear-gradient(145deg,#302312,#100d09);color:#f6d47c;font-weight:950;font-size:13px;box-shadow:inset 0 0 18px #000,0 5px 12px #000}
-.kt-crate-reel span:nth-child(3n){border-color:#4c9c9b;color:#9ff1e5}
-.kt-crate-reel span:nth-child(4n){border-color:#a66bd4;color:#e4c2ff}
-.kt-crate-reel.kt-spinning{transition:transform 5.2s cubic-bezier(.08,.72,.08,1)}
-.kt-crate-reel.kt-spinning span{animation:ktLootGlow .7s infinite alternate}
-@keyframes ktLootGlow{from{filter:brightness(.85)}to{filter:brightness(1.35);box-shadow:0 0 18px #e4b64c66}}
-</style>
 
 
-<style id="kingteam-final-reel-and-profile">
-#dailyCoinWheel{position:relative!important;overflow:hidden!important;min-height:150px!important;background:radial-gradient(ellipse at center,#3a2912,#100c07 72%)!important}
-.kt-reel-window{position:absolute;inset:0;overflow:hidden;display:flex;align-items:center}
-.kt-reel-track{display:flex;align-items:center;gap:12px;padding-left:45%;will-change:transform}
-.kt-reel-track span{width:116px;height:112px;flex:0 0 116px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid #b78a3d;border-radius:10px;background:linear-gradient(145deg,#342515,#100d09);color:#ffe0a0;font-weight:900;box-shadow:inset 0 0 20px #000,0 5px 15px #000}
-.kt-reel-track span:nth-child(4n){border-color:#a46bd0;color:#e6c8ff;box-shadow:0 0 15px #995bc655}
-.kt-reel-track span:nth-child(3n){border-color:#4b9e9a;color:#aaf1e5}
-.kt-reel-marker{position:absolute;left:50%;top:0;transform:translateX(-50%);color:#ffce61;font-size:22px;text-shadow:0 2px 8px #000;z-index:4}
-.kt-reel-track.kt-running{transition:transform 4.4s cubic-bezier(.08,.72,.08,1)}
+
+<style id="kingteam-finder-profile">
 .finder-steam-profile{display:flex;align-items:center;gap:12px;margin:10px 0;padding:12px;border:1px solid #b88c3d;border-radius:10px;background:#11100d;color:#f4e4c2}
 .finder-steam-profile[hidden]{display:none!important}
 .finder-steam-profile img{width:52px;height:52px;object-fit:cover;border-radius:8px}
