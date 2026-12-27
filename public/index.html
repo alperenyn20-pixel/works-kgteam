@@ -2,7 +2,11 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KINGTEAM | Rust Topluluğu</title>
+<title>KINGTEAM | Rust 3X Türkiye</title>
+<meta name="theme-color" content="#101113">
+<meta name="description" content="KINGTEAM Rust 3X sunucusuna katıl. Canlı oyuncu sayısını, cuma wipe saatini, sıralamaları ve klan ilanlarını takip et.">
+<link rel="icon" href="/rust-logo.webp">
+<link rel="preload" as="image" href="/rust-base-background.png">
 <style>
 :root{--gold:#ffb51b;--orange:#bd431c;--ink:#090909;--panel:#11100ff2;--edge:#75401f}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#090807;color:#f5f0e8;font-family:Arial,Helvetica,sans-serif}
@@ -563,13 +567,173 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
 @media(prefers-reduced-motion:reduce){.daily-wheel-spin{transition:none!important}}
 </style>
 
+<style id="kt-community-theme">
+:root{--gold:#ffc34c;--kt-line:#323438;--kt-surface:#141619;--kt-sub:#bbc0c6;color-scheme:dark}
+body{background:#0d0e10;color:#f7f7f4;font-family:"Segoe UI",Arial,sans-serif}
+body>.wrap,body>header>.wrap{width:min(1280px,92%)}
+body>header{background:#0e1012f7;border-bottom:1px solid #ffffff20;box-shadow:none;backdrop-filter:blur(16px)}
+body>header .nav{min-height:72px;gap:16px;flex-wrap:wrap}
+body>header .nav>nav{width:auto!important;flex:1 1 445px!important;justify-content:center!important;gap:clamp(14px,2vw,32px)!important}
+body>header .nav>nav>a{flex:0 0 auto!important;padding:0!important;min-height:48px!important;font-size:14px!important;color:#d1d3d6}
+body>header .brand small{letter-spacing:2px!important;font-size:9px!important}
+body>header .brand>span:last-child{font-size:23px!important;letter-spacing:-.7px!important}
+#steamArea{margin-left:auto;border:0;padding:0}
+#steamLogin{padding:11px 16px;background:#22262b;color:#fff;border:1px solid #444850;border-radius:7px;font-size:14px}
+#steamLogin:hover{border-color:var(--gold)}
+:where(a,button,input,select,summary):focus-visible{outline:3px solid #ffd779;outline-offset:3px}
+#home,#server,#vip,#leaderboard,#clan-player-finder,#community-news{scroll-margin-top:130px}
+#home{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:40px;align-items:center;justify-content:stretch;min-height:clamp(470px,39vw,620px);padding:68px max(4%,calc((100% - 1280px)/2));text-align:left;background:linear-gradient(90deg,#07090bf5,rgba(9,10,13,.62) 34%,#03040714 65%,#05060891),url('/rust-base-background.png') center 44%/cover;border:0}
+#home:after{background:linear-gradient(0deg,#0d0e10,transparent 32%,transparent 86%,#08090b40)}
+#home .hero-content{padding:0;margin:0;min-width:0}
+.kt-kicker,.kt-line,#home .hero-wipe h2{font-size:12px;font-weight:800;letter-spacing:1.8px;color:var(--gold)}
+.kt-kicker{display:flex;align-items:center;gap:12px}
+.kt-kicker:before{content:"";width:32px;height:3px;background:var(--gold)}
+#home h1{font:1000 clamp(56px,7.5vw,110px)/1 "Arial Black","Segoe UI",Arial,sans-serif;letter-spacing:-.065em;margin:14px 0;text-shadow:0 5px 24px #0006;color:#fff}
+#home h1 span{color:var(--gold)}
+.kt-lead{margin:0 0 28px;color:#eeeae4;font-size:clamp(16px,1.4vw,19px);line-height:1.55;text-shadow:0 2px 5px #000}
+.kt-actions,.kt-actions>*{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kt-actions>*{justify-content:center;min-height:52px;border:1px solid #ffffff4a;color:#fff;background:#131519de;font:700 15px "Segoe UI",Arial,sans-serif;padding:0 20px;border-radius:7px;cursor:pointer;transition:background .18s,transform .18s}
+.kt-actions svg{width:18px;height:18px}
+.kt-actions .kt-play{color:#191205;background:var(--gold);border-color:var(--gold)}
+.kt-play svg{fill:currentColor}
+.kt-actions>*:hover{transform:translateY(-2px);border-color:var(--gold)}
+.kt-play:hover{background:#ffd57c}
+#ktConnectResult{font-size:14px;margin-top:12px;line-height:1.6;color:#fff}
+#ktConnectResult code,#copyFeedback code{user-select:all;color:var(--gold);overflow-wrap:anywhere}
+#home .hero-socials{margin:19px 0 0;padding:0;gap:24px;background:none;box-shadow:none;border:0}
+#home .hero-socials a{display:flex;width:auto;height:36px;gap:8px;background:none;border:0;color:#e4e5e7;font-size:14px;font-weight:600}
+#home .hero-socials a:hover{color:var(--gold)}
+#home .hero-wipe{position:relative;inset:auto;transform:none;margin:0;width:100%;text-align:left;background:linear-gradient(135deg,#1a1b1eec,#0c0d10ed);backdrop-filter:blur(14px);border:1px solid #ffffff30;border-radius:14px;box-shadow:0 18px 50px #0005;padding:24px}
+.kt-line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--kt-sub);letter-spacing:1px}
+#ktHeroState{font-weight:700;letter-spacing:0;color:#ffca77;display:flex;align-items:center;gap:7px}
+#ktHeroState[data-online=true]{color:#74e2a0}
+#ktHeroState:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.kt-pop{font-size:14px;color:var(--kt-sub);margin:15px 0 10px}
+.kt-pop b{font-size:30px;color:#fff;margin-right:5px}
+.kt-track{background:#ffffff1c;border-radius:6px;overflow:hidden}
+#ktPopulation{width:0;height:5px;background:var(--gold);transition:width .35s}
+#home .hero-wipe h2{margin:24px 0 12px;font-size:12px}
+#home .wipe-unit{background:#ffffff08;border-color:#ffffff1c;padding:11px 0}
+#home .wipe-unit b{font-size:25px;color:#fff;font-variant-numeric:tabular-nums}
+#home .wipe-unit small,#home .hero-wipe p{font-size:12px;color:var(--kt-sub)}
+#home .hero-wipe p{margin:14px 0 0}
+.kt-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 28px}
+.kt-shortcuts a{display:flex;align-items:center;gap:16px;background:#191b1f;border:1px solid var(--kt-line);border-radius:10px;padding:20px;transition:border-color .18s,background .18s}
+.kt-shortcuts a:hover{border-color:#cd993e;background:#24211b}
+.kt-shortcuts svg{color:var(--gold);flex:none;width:27px;height:27px}
+.kt-shortcuts strong,.kt-shortcuts small{display:block}
+.kt-shortcuts strong{font-size:17px}
+.kt-shortcuts small{color:var(--kt-sub);margin-top:4px;font-size:13px}
+.kt-shortcuts a:after{content:"↗";color:#aaa;margin-left:auto}
+main.wrap>.content{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:22px;margin:0 0 22px}
+main.wrap .panel,main.wrap>.feature-panel{min-width:0;border:1px solid var(--kt-line);border-radius:13px;background:var(--kt-surface);box-shadow:none;padding:clamp(16px,2vw,28px)}
+main.wrap .panel:before,main.wrap>.feature-panel:before{display:none}
+main.wrap .panel h2,main.wrap>.feature-panel h2{font-size:21px;letter-spacing:-.4px;text-transform:none;line-height:1.25}
+main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block;width:4px;height:18px;vertical-align:-2px;margin-right:11px;background:var(--gold);font-size:0}
+#server .server-shot{display:none}
+#server .server-combined-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#server .server-info-column,#server .server-live-column,#vip .kingcoin-shop,#clan-player-finder .finder-result-card{background:#101214;border:1px solid var(--kt-line);border-radius:9px}
+#server .stat,#community-news .news{border-color:var(--kt-line)}
+#server .stat span,#community-news .news small,main .feature-note,#clan-player-finder .finder-heading p{font-size:14px;color:var(--kt-sub);line-height:1.55}
+#community-news .news{padding:18px 0;align-items:flex-start}
+#community-news .symbol{flex:none;color:var(--gold);background:#2a251b;border-color:#483a21}
+#vip{grid-column:1/-1}
+#vip .kingcoin-shop{padding:18px;margin-bottom:18px}
+#vip .vip-grid,#vip .coin-rank-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#vip .vip,#vip .coin-rank{background:#1b1e22;border:1px solid #383b41;border-radius:9px;padding:18px;box-shadow:none;min-width:0}
+#vip .vip.featured{border-color:#ab8239;background:linear-gradient(150deg,#30291c,#181818)}
+#vip .vip .crown{display:none}
+#vip .vip ul{font-size:14px;min-height:0;margin:18px auto}
+#vip .vip button,#clan-player-finder .finder-action,#leaderboard .ranking-tab,.finder-tab{min-height:44px;border-radius:7px}
+#vip .vip:not(.featured) button,#leaderboard .ranking-tab,.finder-tab{background:#212429;border:1px solid #383c42;color:#f3f4f5}
+#leaderboard .ranking-tab.active,#clan-player-finder .finder-tab.active,#clan-player-finder .finder-action.primary,#vip .featured button{background:var(--gold);color:#171307;box-shadow:none;border-color:var(--gold)}
+#leaderboard .ranking-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#leaderboard .ranking-tab{text-align:center;font-size:14px}
+#clan-player-finder :is(input,select){font-size:16px;min-height:44px}
+#clan-player-finder .finder-result-card :is(p,small){font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#vip .kingcoin-shop :is(p,small),#vip .coin-rank :is(b,span),#vip .vip-current-membership{font-size:14px;line-height:1.5}
+#vip .coin-rank button{font-size:14px!important;min-height:42px}
+#vip .coin-rank-title img,#vip .vip-rank-title img{width:38px;height:44px}
+#leaderboard .leaderboard-row,#clan-player-finder .finder-result-card{padding:15px}
+#leaderboard .leaderboard-row small{line-height:1.6;font-size:13px}
+@media(max-width:1160px){
+ main.wrap>.content{grid-template-columns:minmax(0,1fr)}
+ #community-news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #community-news h2{grid-column:1/-1;margin:0}
+ #community-news .news{border:0;padding:10px 0}
+ .kt-shortcuts a{padding:15px;gap:10px}
+ .kt-shortcuts a:after{display:none}
+ body>header .nav{padding:12px 0 0;gap:8px 12px}
+ body>header .nav>nav{order:4;flex:1 0 100%!important;justify-content:space-between!important}
+}
+@media(max-width:960px){
+ #home{grid-template-columns:minmax(0,1fr) 300px;gap:22px}
+ #home .hero-wipe{padding:18px}
+ .kt-actions>*{padding:0 12px;font-size:14px}
+ .kt-shortcuts{grid-template-columns:1fr 1fr}
+ #community-news .news .symbol{display:none}
+}
+@media(max-width:790px){
+ body>header{position:relative}
+ #home,#server,#vip,#leaderboard,#clan-player-finder,#community-news{scroll-margin-top:12px}
+ #home{grid-template-columns:minmax(0,1fr);padding-block:56px 22px;gap:25px;background:linear-gradient(0deg,#0d0e10 4%,#0b0c0d99 68%,#0506086b),url('/rust-base-background.png') center/cover}
+ #home h1{font-size:clamp(42px,14vw,84px)}
+ #home .hero-wipe{max-width:100%;padding:18px}
+ #home .hero-wipe h2{margin-top:16px}
+ #home .hero-socials{margin-top:12px}
+ .kt-lead{font-size:16px;margin-bottom:20px}
+ .kt-pop{margin-top:10px}
+ .kt-pop b{font-size:24px}
+ #server .server-combined-grid,#community-news,#vip .vip-grid,#vip .coin-rank-grid{grid-template-columns:minmax(0,1fr)!important}
+ #community-news .news .symbol{display:grid}
+ #vip .coin-rank{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;text-align:center}
+ #vip .coin-rank b{flex-direction:row;justify-content:center;flex-wrap:wrap}
+ #vip .coin-rank button{grid-column:1/-1}
+ #vip .vip ul{min-height:0}
+ body>header .nav>nav{gap:8px!important}
+ body>header .nav>nav>a{font-size:13px!important}
+ body>header .nav{gap:8px}
+ body>header .brand small{display:none}
+ body>header .brand>span:last-child{font-size:19px!important}
+ body>header .brand{gap:7px!important}
+ body>header .rust-mark{width:30px;height:30px;flex-basis:30px}
+ body>header #steamArea{gap:6px!important;max-width:100%;flex-wrap:wrap!important}
+ #steamLogin{font-size:12px;padding:9px 10px}
+ #steamArea .steam-profile{min-width:0;max-width:45%;overflow:hidden}
+ .kt-shortcuts{margin:0 0 16px;gap:9px}
+ .kt-shortcuts a{padding:14px;flex-direction:column;align-items:flex-start}
+ .kt-shortcuts strong{font-size:16px}
+ .kt-shortcuts small{font-size:12px;line-height:1.4}
+ #clan-player-finder .finder-heading{flex-wrap:wrap;gap:10px}
+ #clan-player-finder .finder-tabs{flex-wrap:wrap}
+ #clan-player-finder .finder-tab{flex:1;padding:8px}
+ #leaderboard .ranking-tab{font-size:13px;padding:8px 3px}
+ main.wrap>.content{gap:16px;margin-bottom:16px}
+}
+@media(max-width:480px){
+ .kt-actions>*{width:100%;min-height:46px}
+ .kt-actions{gap:8px}
+ body>header .nav>nav>a{font-size:clamp(11px,3.1vw,13px)!important}
+ body>header .nav>nav{gap:4px!important}
+ #home{padding-top:40px}
+ #server .server-combined-grid .stat{grid-template-columns:1fr!important}
+ #server .server-combined-grid .stat strong{text-align:left!important}
+ #vip .kingcoin-shop{padding:10px}
+ #vip .coin-rank{grid-template-columns:minmax(0,1fr)}
+ #ktHeroState{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .kt-actions>*,#ktPopulation,.kt-shortcuts a{transition:none}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap nav">
 <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button><a class="brand" href="#home"><span class="rust-mark"><img class="rust-symbol" src="rust-logo.webp" alt="Rust"></span><span>KING<b>TEAM</b><small>RUST • GAMING COMMUNITY</small></span></a>
-<nav><a class="active" href="#home">⌂ Ana Sayfa</a><a href="#server">▤ Sunucu</a><a href="#vip">♛ VIP Pass</a><a href="#leaderboard">🏆 Sıralama</a></nav>
+<nav aria-label="Ana menü"><a class="active" href="#home">Ana sayfa</a><a href="#server">Sunucu</a><a href="#vip">VIP Pass</a><a href="#leaderboard">Sıralama</a><a href="#clan-player-finder">İlanlar</a></nav>
 <div class="account" id="steamArea">
-  <a class="logout" id="steamLogin" href="/api/auth/steam?return=%2F">♟ Steam ile Giriş Yap</a>
+  <a class="logout" id="steamLogin" href="/api/auth/steam?return=%2F">Steam ile giriş</a>
 </div>
 </div></header>
 <div class="drawer-overlay" id="drawerOverlay"></div>
@@ -612,19 +776,30 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
   </div>
 </aside>
 
-<section class="hero" id="home"><div class="hero-content"><div><span class="hero-mark"><img class="rust-wordmark" src="rust-logo.webp" alt="Rust"></span><h1 style="display:inline-block">RUST<br><span>KINGTEAM</span></h1></div><div class="tagline">R U S T&nbsp; T O P L U L U Ğ U</div><div class="mottos"><span><i>⚒</i>Hayatta Kal</span><span><i>▦</i>Üs İnşa Et</span><span><i>✹</i>Baskın Yap</span><span><i>♟</i>Ekibe Katıl</span></div><a class="btn" href="#server">▶ Sunucuya Katıl</a><a class="btn dark" href="#vip">♛ VIP Pass'leri İncele</a><a class="btn dark" href="https://www.youtube.com/@KingTeamYT_" target="_blank">▶ YouTube'a Abone Ol</a>
+<section class="hero" id="home">
+<div class="hero-content">
+  <div class="kt-kicker">RUST &nbsp; / &nbsp; TÜRKİYE &nbsp; / &nbsp; 3X</div>
+  <h1>KING<span>TEAM</span></h1>
+  <p class="kt-lead">Ekibini kur, üssünü savun. Her cuma yeni bir başlangıç.</p>
+  <div class="kt-actions">
+    <a class="kt-play" href="steam://connect/dual-magenta-centipede.shockbyte.gg:25954"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l14 9-14 9z"/></svg>Sunucuya katıl</a>
+    <button type="button" id="ktCopyConnect"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg>F1 komutunu kopyala</button>
+  </div>
+  <div id="ktConnectResult" role="status" hidden></div>
 <div class="hero-socials" aria-label="KINGTEAM sosyal hesapları">
-  <span>BİZİ TAKİP ET</span>
+
   <a href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener noreferrer" aria-label="Discord">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18 18 0 0 0 5.5 2.8l1.2-2a11.7 11.7 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.7 11.7 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.9-3.2-12.4ZM8.8 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18 18 0 0 0 5.5 2.8l1.2-2a11.7 11.7 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.7 11.7 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.9-3.2-12.4ZM8.8 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>Discord
   </a>
   <a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>YouTube
   </a>
 </div></div>
-  <aside class="hero-wipe" aria-label="Wipe sayacı">
-    <h2><span class="mark">◷</span>WIPE SAYACI</h2>
-    <span class="status-pill"><span class="status-dot"></span> </span>
+  <aside class="hero-wipe" aria-label="Sunucu durumu ve wipe sayacı">
+    <div class="kt-line"><strong>SUNUCU DURUMU</strong><span id="ktHeroState">Kontrol ediliyor…</span></div>
+    <div class="kt-pop"><b id="ktHeroCount">— / 30</b> oyuncu</div>
+    <div class="kt-track"><div id="ktPopulation"></div></div>
+    <h2>SONRAKİ WIPE</h2>
     <div class="wipe-clock" id="wipeClock">
       <div class="wipe-unit"><b>--</b><small>Gün</small></div>
       <div class="wipe-unit"><b>--</b><small>Saat</small></div>
@@ -635,7 +810,10 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
   </aside>
 </section>
 <main class="wrap">
-<h2 class="section-head">KingTeam Dünyası</h2>
+<div class="kt-shortcuts" role="navigation" aria-label="Hızlı erişim"><a href="#leaderboard"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V11h6v10M9 21V4h6v17M15 21v-7h6v7M2 21h20"/></svg><span><strong>Sıralama</strong><small>Oyuncu, kill ve klan</small></span></a>
+<a href="#clan-player-finder"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4a4 4 0 0 1 0 7m1 4q4 1 4 6"/></svg><span><strong>Takım bul</strong><small>Oyuncu ve klan ilanları</small></span></a>
+<a href="#vip"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6l5 5 5-8 5 8 5-5-3 11H5zM6 21h12"/></svg><span><strong>VIP Pass</strong><small>Rütbeler ve kitler</small></span></a>
+<a href="#community-news"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h5l12-5v16L8 15H3zM8 9v6m-3 0 2 6h4l-2-5"/></svg><span><strong>Duyurular</strong><small>Wipe ve etkinlikler</small></span></a></div>
 
 
 <section class="content">
@@ -650,7 +828,7 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
     </div>
     <div class="server-live-column">
       <h3><span class="mark">◉</span>Canlı Sunucu Durumu</h3>
-      <span class="status-pill"><span class="status-dot"></span> </span>
+      <span class="status-pill">Kontrol ediliyor…</span>
       <div class="stat"><span>Sunucu Durumu</span><strong id="serverStatusValue">Kontrol ediliyor…</strong></div>
       <div class="stat"><span>Oyuncu Sayısı</span><strong id="serverPlayerCount">-- / 30</strong></div>
       <div class="feature-links">
@@ -663,10 +841,12 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
       </div>
     </div>
   </div>
-  <p class="feature-note" id="copyFeedback">Canlı sunucu bilgileri henüz bağlanmadı.</p>
+  <p class="feature-note" id="copyFeedback" role="status">Rust’ta F1 tuşuna basıp <code>connect 157.85.85.77:25954</code> yazabilirsin.</p>
 </article>
-<article class="panel" id="vip"><h2><span class="mark">♛</span>Askerî Rütbe Paketleri</h2><div class="kingcoin-shop">
-  <div><h3>✦ KingCoin ile VIP Al</h3><p>Oyun içinde kazandığın KingCoin'leri VIP rütbelerine dönüştür.</p></div>
+
+<article class="panel" id="community-news"><h2><span class="mark">⚑</span>Duyurular & Etkinlikler</h2><div class="news"><span class="symbol">⚒</span><span><b>Yeni wipe duyurusu</b><small>Her cuma 18.00 · İstanbul saati.</small></span></div><div class="news"><span class="symbol">♛</span><span><b>VIP paketleri</b><small>ER, Yüzbaşı ve Orgeneral paketleri mağazada yayında.</small></span></div><div class="news"><span class="symbol">🏆</span><span><b>Hafta sonu etkinliği</b><small>Cumartesi 20:00 · Takım etkinliği ve ödüller.</small></span></div></article>
+<article class="panel" id="vip"><h2><span class="mark">♛</span>VIP Pass</h2><div class="kingcoin-shop">
+  <div><h3>KingCoin ile VIP al</h3><p>Rütbeni seç ve KingCoin bakiyenle 30 günlük VIP al.</p></div>
   <div class="vip-current-membership" id="vipCurrentMembership" aria-live="polite">Steam ile giriş yapınca mevcut üyeliğin burada görünür.</div>
   <div class="coin-rank-grid">
     <div class="coin-rank"><b class="coin-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</b><span>10.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ER" onclick="purchaseVipWithCoins('ER')">Coin ile Al</button></div>
@@ -674,18 +854,17 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
     <div class="coin-rank"><b class="coin-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</b><span>30.000 KCoin</span><button type="button" class="coin-vip-buy" data-rank="ORGENERAL" onclick="purchaseVipWithCoins('ORGENERAL')">Coin ile Al</button></div>
   </div>
   <p id="coinPurchaseFeedback" class="feature-note" aria-live="polite"></p>
-  <small>Satın alma doğrulandığında VIP üyeliğin 30 gün boyunca hesabına tanımlanır.</small>
+  <small>Satın alma onaylandığında üyeliğin hesabına tanımlanır.</small>
 </div>
-<div class="vip-grid"><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</h3><ul><li>Başlangıç kiti</li><li>Özel sohbet etiketi</li><li>VIP ayrıcalıkları</li></ul><div class="price">₺100 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ER')">🔎 İncele</button></div><div class="vip featured"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-yuzbasi.svg" alt="YÜZBAŞI rütbe işareti">YÜZBAŞI</h3><ul><li>Gelişmiş başlangıç kiti</li><li>Özel kozmetik</li><li>Ekstra ayrıcalıklar</li></ul><div class="price">₺150 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('YÜZBAŞI')">🔎 İncele</button></div><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</h3><ul><li>Elite başlangıç kiti</li><li>Özel kozmetik seti</li><li>Öncelikli destek</li></ul><div class="price">₺300 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ORGENERAL')">🔎 İncele</button></div></div></article>
-<article class="panel" id="community-news"><h2><span class="mark">⚑</span>Duyurular & Etkinlikler</h2><div class="news"><span class="symbol">⚒</span><span><b>Yeni wipe duyurusu</b><small>Her cuma 18.00 · İstanbul saati.</small></span></div><div class="news"><span class="symbol">♛</span><span><b>VIP paketleri</b><small>ER, Yüzbaşı ve Orgeneral paketleri mağazada yayında.</small></span></div><div class="news"><span class="symbol">🏆</span><span><b>Hafta sonu etkinliği</b><small>Cumartesi 20:00 · Takım etkinliği ve ödüller.</small></span></div></article>
+<div class="vip-grid"><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-er.svg" alt="ER rütbe işareti">ER</h3><ul><li>Başlangıç kiti</li><li>Özel sohbet etiketi</li><li>VIP ayrıcalıkları</li></ul><div class="price">₺100 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ER')">Paketi incele</button></div><div class="vip featured"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-yuzbasi.svg" alt="YÜZBAŞI rütbe işareti">YÜZBAŞI</h3><ul><li>Gelişmiş başlangıç kiti</li><li>Özel kozmetik</li><li>Ekstra ayrıcalıklar</li></ul><div class="price">₺150 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('YÜZBAŞI')">Paketi incele</button></div><div class="vip"><div class="crown">♛</div><h3 class="vip-rank-title"><img src="vip-orgeneral.svg" alt="ORGENERAL rütbe işareti">ORGENERAL</h3><ul><li>Elite başlangıç kiti</li><li>Özel kozmetik seti</li><li>Öncelikli destek</li></ul><div class="price">₺300 <small style="font-size:11px">/ Ay</small></div><button type="button" onclick="openVipDetail('ORGENERAL')">Paketi incele</button></div></div></article>
 </section>
 
 <section class="feature-panel" id="leaderboard" style="margin-bottom:22px">
   <h2><span class="mark">🏆</span>Sıralama </h2>
   <div class="ranking-tabs" role="tablist" aria-label="Sıralama türü">
-    <button type="button" class="ranking-tab active" data-ranking="players" role="tab" aria-selected="true">👤 Oyuncu Sıralaması</button>
-    <button type="button" class="ranking-tab" data-ranking="kills" role="tab" aria-selected="false">⚔ Kill Sıralaması</button>
-    <button type="button" class="ranking-tab" data-ranking="clans" role="tab" aria-selected="false">🛡 Klan Sıralaması</button>
+    <button type="button" class="ranking-tab active" data-ranking="players" role="tab" aria-selected="true">Oyuncular</button>
+    <button type="button" class="ranking-tab" data-ranking="kills" role="tab" aria-selected="false">Kill</button>
+    <button type="button" class="ranking-tab" data-ranking="clans" role="tab" aria-selected="false">Klanlar</button>
   </div>
   <div class="leaderboard-list" id="leaderboardList" aria-live="polite"></div>
   <div class="ranking-pagination" id="rankingPagination" aria-label="Sıralama sayfaları"></div>
@@ -693,7 +872,7 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
 </section>
 <section class="feature-panel find-community" id="clan-player-finder">
   <div class="finder-heading">
-    <div><h2><span class="mark">⚔</span>Klan & Oyuncu Bul</h2><p>Oyuncular kendilerine klan, klanlar da yeni takım arkadaşları bulsun.</p></div>
+    <div><h2><span class="mark">⚔</span>Klan & Oyuncu Bul</h2><p>Bir klana katıl veya ekibine yeni oyuncular bul.</p></div>
     <div class="finder-heading-right"><span class="demo-chip">TOPLULUK</span><button type="button" id="finderExpandOpen" class="finder-expand-button">⛶ Ekranı Büyüt</button></div>
   </div>
   <div class="finder-notification-bar">
@@ -947,7 +1126,23 @@ function closePlayerProfile(){
 
 <script>
 (function(){
-  const address='157.85.85.77:25954';
+  const address=document.getElementById('serverAddressDisplay').textContent.trim();
+  const copyConnect=document.getElementById('ktCopyConnect');
+  copyConnect.addEventListener('click',async()=>{
+    const result=document.getElementById('ktConnectResult');
+    const command='connect '+address;
+    try{
+      await navigator.clipboard.writeText(command);
+      result.textContent='Kopyalandı. Rust’ta F1’e bas, komutu yapıştır ve Enter’a bas.';
+    }catch{
+      result.textContent='Rust’ta F1’e bas ve bu komutu gir ';
+      const code=document.createElement('code');
+      code.textContent=command;
+      result.append(code);
+    }
+    result.hidden=false;
+  });
+  let checking=false;
   const copyButton=document.getElementById('copyServerIp');
   const feedback=document.getElementById('copyFeedback');
   if(copyButton){
@@ -961,20 +1156,36 @@ function closePlayerProfile(){
     });
   }
   async function refreshServerStatus(){
+    if(checking||document.hidden)return;
+    checking=true;
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),10000);
     const status=document.getElementById('serverStatusValue');
     const players=document.getElementById('serverPlayerCount');
     const badge=document.querySelector('#server .server-live-column .status-pill');
     try{
-      const response=await fetch('/api/server-status',{cache:'no-store'});
+      const response=await fetch('/api/server-status',{cache:'no-store',signal:controller.signal});
       const data=await response.json();
       const online=response.ok&&data.online;
+      const capacity=Number(data.maxPlayers)>0?Number(data.maxPlayers):30;
       document.getElementById('ktMapSize').textContent=data.mapSize?data.mapSize+' m':'—';
       document.getElementById('ktLastWipe').textContent=data.lastWipe&&Date.parse(data.lastWipe)>0?
         new Date(data.lastWipe).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'}):'—';
       if(status)status.textContent=online?'Çevrimiçi':response.ok?'Çevrimdışı':'Durum alınamadı';
-      if(players)players.textContent=online&&typeof data.players==='number'&&Number.isFinite(data.players)?`${data.players} / ${data.maxPlayers}`:`— / ${data.maxPlayers||30}`;
+      if(players)players.textContent=online&&typeof data.players==='number'&&Number.isFinite(data.players)?`${data.players} / ${capacity}`:`— / ${capacity}`;
       if(badge){const dot=document.createElement('span');dot.className='status-dot';dot.style.background=online?'#50df7d':'#d69b32';badge.replaceChildren(dot,document.createTextNode(online?' ÇEVRİMİÇİ':response.ok?' ÇEVRİMDIŞI':' BİLİNMİYOR'));}
-    }catch(e){if(status)status.textContent='Durum alınamadı';if(players)players.textContent='— / 30';}
+    }catch(e){if(status)status.textContent='Durum alınamadı';if(players)players.textContent='— / 30';
+      if(badge)badge.textContent='BİLİNMİYOR';
+    }finally{
+      clearTimeout(timeout);
+      checking=false;
+      const state=document.getElementById('ktHeroState');
+      state.textContent=status.textContent;
+      state.dataset.online=String(status.textContent==='Çevrimiçi');
+      document.getElementById('ktHeroCount').textContent=players.textContent;
+      const [n,max]=players.textContent.split('/').map(Number);
+      document.getElementById('ktPopulation').style.width=(max>0&&Number.isFinite(n)?Math.min(100,Math.max(0,n/max*100)):0)+'%';
+    }
   }
   refreshServerStatus();window.setInterval(refreshServerStatus,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshServerStatus();});
   // Haftalık wipe: her cuma 18.00 Türkiye saati (UTC+3).
@@ -1489,7 +1700,8 @@ async function purchaseKingTeamVip(){
 .vip .crown{color:#ddd;transition:color .2s ease,text-shadow .2s ease,transform .2s ease}
 .vip:hover .crown,.vip:focus-within .crown{color:#ffd34e;text-shadow:0 0 6px #ffdc65,0 0 14px #ffb51b,0 0 25px #ff9d00;transform:scale(1.12)}
 .vip.featured .crown{color:#ffd34e}
-</style>\n<style>
+</style>
+<style>
 /* Tum VIP kartlari Orgeneral ornegindeki dikey siralamada */
 .vip-grid .vip{display:flex;flex-direction:column;align-items:stretch;min-width:0}
 .vip-grid .vip .crown{display:block;align-self:center;margin:0 0 8px;font-size:28px;line-height:1.15;color:#eee}
@@ -1590,7 +1802,8 @@ async function purchaseKingTeamVip(){
     if(Array.isArray(data)){datasets.players=data.map(p=>({...p,scoreLabel:p.scoreLabel??((p.kills??p.score??'—')+' kill')}));category='players';page=1;tabs.forEach(t=>{const a=t.dataset.ranking==='players';t.classList.toggle('active',a);t.setAttribute('aria-selected',String(a));});render();}
   };
   render();refreshRanks();
-})();</script>\n<style>
+})();</script>
+<style>
 /* Oyuncu sıralaması: ilk 5, isteğe bağlı ilk 20 */
 .kt-clan-stat summary{cursor:pointer;list-style:none}.kt-clan-stat small{display:block;color:#d6c7ae;font-size:12px;margin-top:4px}.kt-clan-stat p{background:#1b140c;padding:10px 14px;margin:0;color:#ead5ab;font-size:13px}
 .leaderboard-list{display:grid;gap:7px;margin-top:12px}
@@ -1609,7 +1822,8 @@ async function purchaseKingTeamVip(){
 .server-live-column .feature-links .feature-btn{width:100%;min-width:0;max-width:100%;margin:0;text-align:center}
 .server-live-column .feature-links .discord-feature-btn{display:inline-flex;justify-content:center}
 @media(max-width:600px){.server-combined-grid .stat{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-</style>\n<style>
+</style>
+<style>
 /* Sunucu IP ve Discord butonlarını aynı hizada, eşit ölçüde tut */
 .server-live-column{min-width:0;overflow:hidden}
 .server-live-column .feature-links{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;width:100%;min-width:0}
@@ -1687,7 +1901,8 @@ async function purchaseKingTeamVip(){
 .wallet-history-details small{color:#958879;font-size:10px}
 .transaction-footnote{display:block;margin-top:12px;color:#948575;font-size:10px;line-height:1.5}
 @media(max-width:520px){.transaction-stats{gap:6px}.transaction-stat{padding:10px 5px}.transaction-stat small{font-size:10px}.profile-transactions{padding:12px!important}}
-</style>\n<style>
+</style>
+<style>
 /* Son düzeltme: IP kopyala ve Discord butonları eşit ölçüde */
 .server-combined-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important}
 .server-info-column,.server-live-column{min-width:0!important;width:100%;box-sizing:border-box;overflow:hidden}
@@ -1710,7 +1925,8 @@ async function purchaseKingTeamVip(){
 .task-claim:disabled,#dailyCoinClaim:disabled{opacity:.55;cursor:default}
 @media(max-width:760px){.server-combined-grid{grid-template-columns:minmax(0,1fr)!important}}
 @media(max-width:520px){.kcoin-task-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}.kcoin-task-row>div{grid-column:1/-1}.kcoin-task-row .task-visit,.kcoin-task-row .task-claim,.kcoin-task-row #dailyCoinClaim{width:100%}.server-live-column .feature-links{gap:7px!important}.server-live-column .feature-links #copyServerIp{font-size:12px!important}}
-</style>\n
+</style>
+
 
 <style>
 /* Satın Al çağrıları: daha g
@@ -1940,7 +2156,8 @@ async function purchaseKingTeamVip(){
 #profileCoinClaim{cursor:pointer!important}
 .kcoin-modal-backdrop{pointer-events:none}
 .kcoin-modal-backdrop.is-open{pointer-events:auto;display:flex!important}
-</style>\n\n\n
+</style>
+
 
 <style>
 .daily-bonus-section{text-align:center}
@@ -2095,7 +2312,7 @@ header .nav>nav>a:focus-visible{outline:2px solid var(--gold,#f3c65b)!important;
       if(!target)return;
       event.preventDefault();
       setActive(target.id);
-      target.scrollIntoView({behavior:'smooth',block:'start'});
+      target.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
       history.replaceState(null,'','#'+target.id);
     });
   });
@@ -2518,7 +2735,8 @@ header .nav>nav>a:hover{
 .leaderboard-name-wrap{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .leaderboard-weekly-vip{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid #a77a32;border-radius:4px;background:#24190b;color:#f2c66b;font-size:10px;font-weight:900;white-space:nowrap;box-shadow:0 0 8px #d59b3433}
 </style>
-\n<script>
+
+<script>
 /* KingCoin artık Steam hesabına bağlı sunucu cüzdanından okunur. */
 (function(){
   const state={balance:null,history:[],membership:null,canClaimToday:false,loading:true,showAll:false};
@@ -2798,8 +3016,7 @@ function showKingteamRemoveConfirm(){return new Promise(resolve=>{const modal=do
 .promo-entry-card #promoEntryClose{position:absolute;right:12px;top:9px;border:0;background:transparent;color:#f2c66c;font-size:26px;cursor:pointer}
 .promo-entry-card small{display:block;margin-top:10px}
 </style>
-</body>
-</html>
+
 
 <style>
 .profile-modal .account-dash-grid{grid-template-columns:minmax(170px,2f
@@ -3057,3 +3274,6 @@ r) repeat(4,minmax(0,1fr))}
  });
 })();
 </script>
+
+</body>
+</html>
