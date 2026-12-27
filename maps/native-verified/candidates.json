@@ -1,0 +1,535 @@
+[
+  {
+    "name": "kingteam-native-1500-342558168-20261227-145111-1dc71d",
+    "seed": 342558168,
+    "missing": [
+      "supermarket_1",
+      "water_treatment_plant_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.91 % of the square agrees, 0.04 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "5 monuments stand as the game stands them (5 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "4 ways down for 4 stations: 1 under an entrance bunker, 3 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Water Treatment, Supermarket",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": true,
+        "detail": "41 % of the square is land (asked for 43 %, give or take 5)",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Water Treatment around the middle",
+        "ok": false,
+        "detail": "not on the map",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "airfield_1": 1,
+      "compound": 1,
+      "fishing_village_a": 1,
+      "gas_station_1": 1,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1
+    }
+  },
+  {
+    "name": "kingteam-native-1500-174390267-20261227-145141-50aed1",
+    "seed": 174390267,
+    "missing": [
+      "compound",
+      "gas_station_1",
+      "water_treatment_plant_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.90 % of the square agrees, 0.05 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "4 monuments stand as the game stands them (4 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "4 ways down for 4 stations: 2 under an entrance bunker, 2 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Outpost, Water Treatment, Gas Station",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": true,
+        "detail": "44 % of the square is land (asked for 43 %, give or take 5)",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Water Treatment around the middle",
+        "ok": false,
+        "detail": "not on the map",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "airfield_1": 1,
+      "fishing_village_a": 1,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1,
+      "supermarket_1": 1
+    }
+  },
+  {
+    "name": "kingteam-native-1500-711029-20261227-145213-5520c6",
+    "seed": 711029,
+    "missing": [
+      "gas_station_1",
+      "water_treatment_plant_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.78 % of the square agrees, 0.08 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "5 monuments stand as the game stands them (5 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "6 ways down for 6 stations: 3 under an entrance bunker, 3 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Water Treatment, Gas Station",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": true,
+        "detail": "43 % of the square is land (asked for 43 %, give or take 5)",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Water Treatment around the middle",
+        "ok": false,
+        "detail": "not on the map",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "airfield_1": 1,
+      "compound": 1,
+      "fishing_village_a": 1,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1,
+      "supermarket_1": 1
+    }
+  },
+  {
+    "name": "kingteam-native-1500-1296666763-20261227-145241-062497",
+    "seed": 1296666763,
+    "missing": [
+      "compound",
+      "gas_station_1",
+      "supermarket_1",
+      "water_treatment_plant_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.89 % of the square agrees, 0.04 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "3 monuments stand as the game stands them (3 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "4 ways down for 4 stations: 2 under an entrance bunker, 2 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Outpost, Water Treatment, Gas Station, Supermarket",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": true,
+        "detail": "42 % of the square is land (asked for 43 %, give or take 5)",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Water Treatment around the middle",
+        "ok": false,
+        "detail": "not on the map",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "airfield_1": 1,
+      "fishing_village_a": 1,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1
+    }
+  },
+  {
+    "name": "kingteam-native-1500-7969421-20261227-145308-8d1929",
+    "seed": 7969421,
+    "missing": [
+      "airfield_1",
+      "gas_station_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.85 % of the square agrees, 0.10 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "5 monuments stand as the game stands them (5 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "5 ways down for 5 stations: 2 under an entrance bunker, 3 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Airfield, Gas Station",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": true,
+        "detail": "43 % of the square is land (asked for 43 %, give or take 5)",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Water Treatment around the middle",
+        "ok": true,
+        "detail": "170 m from the middle (at most 600 m)",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "compound": 1,
+      "fishing_village_a": 1,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1,
+      "supermarket_1": 1,
+      "water_treatment_plant_1": 1,
+      "watertreatment_pipe_access_point": 2
+    },
+    "load_test": {
+      "state": "done",
+      "seconds": 20,
+      "game_build": "27502668",
+      "game_branch": "public",
+      "game_updated": 1798383060,
+      "map_sha256": "a5ed3192c57759cb9b3b2f66adc050a77b5cba478775b3757ddd7546a6d66237",
+      "loaded": {
+        "url": "file:///home/runner/work/_temp/rustmapgen/data/jobs/load-eded744ab109/loadtesteded744ab109.map",
+        "size": 1500,
+        "cached": true,
+        "checksum": "41f91ceb30a952752ff3c66498a47f01",
+        "prefabs": 1310,
+        "paths": 13,
+        "monuments": 18,
+        "entities": 10842,
+        "seconds": 16.8
+      },
+      "log_trouble": [],
+      "tested_utc": "2026-12-27T14:55:19Z",
+      "exit_code": 0,
+      "network_isolated": false,
+      "mod_loaded": true,
+      "game_error": null,
+      "cpu_c_start": null,
+      "cpu_c_peak": null,
+      "free_gb_start": 14.2
+    }
+  },
+  {
+    "name": "kingteam-native-1500-82961791-20261227-145336-c76f7c",
+    "seed": 82961791,
+    "missing": [
+      "gas_station_1",
+      "supermarket_1",
+      "water_treatment_plant_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.85 % of the square agrees, 0.08 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "4 monuments stand as the game stands them (4 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "4 ways down for 4 stations: 1 under an entrance bunker, 3 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Water Treatment, Gas Station, Supermarket",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": false,
+        "detail": "38 % of the square is land (asked for 43 %, give or take 5); the shore moves 20 m at the most, which on this seed reaches 37 %",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Water Treatment around the middle",
+        "ok": false,
+        "detail": "not on the map",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "airfield_1": 1,
+      "compound": 1,
+      "fishing_village_a": 1,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1
+    }
+  },
+  {
+    "name": "kingteam-native-1500-4862231-20261227-145405-110c90",
+    "seed": 4862231,
+    "missing": [
+      "airfield_1",
+      "supermarket_1",
+      "water_treatment_plant_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.77 % of the square agrees, 0.08 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "5 monuments stand as the game stands them (5 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "5 ways down for 5 stations: 3 under an entrance bunker, 2 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Airfield, Water Treatment, Supermarket",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": true,
+        "detail": "44 % of the square is land (asked for 43 %, give or take 5)",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Outpost around the middle",
+        "ok": true,
+        "detail": "100 m from the middle (at most 600 m)",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "compound": 1,
+      "fishing_village_a": 1,
+      "gas_station_1": 2,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1
+    }
+  },
+  {
+    "name": "kingteam-native-1500-342558168-20261227-145431-805a03",
+    "seed": 342558168,
+    "missing": [
+      "supermarket_1",
+      "water_treatment_plant_1"
+    ],
+    "checks": [
+      {
+        "rule": "Sea and land tagged as the heights say",
+        "ok": true,
+        "detail": "99.90 % of the square agrees, 0.05 % of the land is tagged as sea",
+        "kind": "structure"
+      },
+      {
+        "rule": "Monuments on the ground",
+        "ok": true,
+        "detail": "5 monuments stand as the game stands them (5 looked at on all of their ground)",
+        "kind": "structure"
+      },
+      {
+        "rule": "Tunnel entrances joined to the tunnels",
+        "ok": true,
+        "detail": "4 ways down for 4 stations: 1 under an entrance bunker, 3 under a monument",
+        "kind": "structure"
+      },
+      {
+        "rule": "Wanted monuments placed",
+        "ok": false,
+        "detail": "not placed: Water Treatment, Supermarket",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Nothing blocked is on the map",
+        "ok": true,
+        "detail": "none present",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Land as asked",
+        "ok": true,
+        "detail": "42 % of the square is land (asked for 43 %, give or take 5)",
+        "kind": "recipe"
+      },
+      {
+        "rule": "Outpost around the middle",
+        "ok": true,
+        "detail": "401 m from the middle (at most 600 m)",
+        "kind": "recipe"
+      }
+    ],
+    "counts": {
+      "airfield_1": 1,
+      "compound": 1,
+      "fishing_village_a": 1,
+      "gas_station_1": 1,
+      "harbor_2": 1,
+      "lighthouse": 1,
+      "oilrig_1": 1,
+      "oilrig_2": 1,
+      "radtown_small_3": 1
+    }
+  }
+]

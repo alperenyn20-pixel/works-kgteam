@@ -1,0 +1,28 @@
+{
+ "state": "done",
+ "seconds": 20,
+ "game_build": "27502668",
+ "game_branch": "public",
+ "game_updated": 1798383060,
+ "map_sha256": "a5ed3192c57759cb9b3b2f66adc050a77b5cba478775b3757ddd7546a6d66237",
+ "loaded": {
+  "url": "file:///home/runner/work/_temp/rustmapgen/data/jobs/load-eded744ab109/loadtesteded744ab109.map",
+  "size": 1500,
+  "cached": true,
+  "checksum": "41f91ceb30a952752ff3c66498a47f01",
+  "prefabs": 1310,
+  "paths": 13,
+  "monuments": 18,
+  "entities": 10842,
+  "seconds": 16.8
+ },
+ "log_trouble": [],
+ "tested_utc": "2026-12-27T14:55:19Z",
+ "exit_code": 0,
+ "network_isolated": false,
+ "mod_loaded": true,
+ "game_error": null,
+ "cpu_c_start": null,
+ "cpu_c_peak": null,
+ "free_gb_start": 14.2
+}
