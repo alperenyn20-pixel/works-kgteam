@@ -370,10 +370,12 @@ async function handleCommunityRequest(request, env) {
     status: "new", createdAt: new Date().toISOString(), discordSent: false
   };
   const key = "community-requests-v1";
-  const existing = await kv.get(key, "json");
-  const requests = Array.isArray(existing) ? existing : [];
-  requests.unshift(item);
-  await kv.put(key, JSON.stringify(requests.slice(0, 300)));
+  if(files.length){
+    for(let i=0;i<files.length;i++){
+      await kv.put("kt-request-file:"+item.id+":"+i,await files[i].arrayBuffer(),{expirationTtl:604800});
+    }
+    item.attachmentExpiry=Date.now()+604800000;
+  }
 
   let discordSent = false;
   const webhook = String(env.DISCORD_WEBHOOK_URL || "").trim();
@@ -395,9 +397,8 @@ async function handleCommunityRequest(request, env) {
   }
   item.discordSent = discordSent;
   const latest = await kv.get(key, "json");
-  const latestRequests = Array.isArray(latest) ? latest : requests;
-  const updated = latestRequests.map(entry => entry.id === item.id ? {...entry, discordSent} : entry);
-  if (!updated.some(entry => entry.id === item.id)) updated.unshift(item);
+  const updated = Array.isArray(latest) ? latest : [];
+  updated.unshift(item);
   await kv.put(key, JSON.stringify(updated.slice(0, 300)));
   return json({ ok: true, discordSent, item }, 201);
 }
@@ -629,6 +630,13 @@ async function handleRequest(request, env) {
     if (!(await adminGateValid(request, env, admin.steamId))) return json({ error: "Admin paneli parolası gerekli." }, 401);
   }
   if (path === "/api/analytics/visit") return analyticsApi(request, env);
+  if (path === "/api/admin/request-file" && request.method==="GET") {
+    const id=url.searchParams.get("id")||"", index=url.searchParams.get("index")||"";
+    if(!/^[0-9a-f-]{36}$/.test(id)||!/^[0-4]$/.test(index))return json({error:"Ek bulunamadı."},404);
+    const file=await env.KINGTEAM_SESSIONS.get("kt-request-file:"+id+":"+index,"arrayBuffer");
+    if(!file)return json({error:"Ek bulunamadı veya saklama süresi doldu."},404);
+    return new Response(file,{headers:{"Content-Type":"application/octet-stream","Content-Disposition":"attachment","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}});
+  }
   if (path === "/api/admin/analytics") return analyticsApi(request, env, true);
   if (path === "/api/admin/clans/config" && request.method === "GET") {
     const token = await clanToken(env);
