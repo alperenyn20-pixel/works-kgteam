@@ -110,7 +110,7 @@ footer{text-align:center;padding:24px;background:#080706;border-top:2px solid #6
 
 
 .menu-toggle{width:48px;height:48px;flex:0 0 48px;border:1px solid var(--gold);border-radius:8px;background:#100d09;color:var(--gold);font-size:27px;line-height:1;cursor:pointer;box-shadow:0 0 12px #d99b2630}
-.menu-toggle:hover{background:#24180b}
+.menu-toggle:hover,.menu-toggle:active{background:#100d09;transform:none;box-shadow:none}
 .drawer-overlay{position:fixed;inset:0;background:#000a;z-index:1000;opacity:0;visibility:hidden;transition:.25s}
 .side-drawer{position:fixed;z-index:1001;left:0;top:0;bottom:0;width:min(330px,88vw);box-sizing:border-box;padding:18px 16px;background:linear-gradient(160deg,#17130f,#070605);border-right:1px solid #8b5b21;box-shadow:12px 0 40px #000b;transform:translateX(-105%);transition:transform .28s ease;overflow-y:auto}
 body.drawer-open .drawer-overlay{opacity:1;visibility:visible}
@@ -730,48 +730,48 @@ main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block
 </head>
 <body>
 <header><div class="wrap nav">
-<button class="menu-toggle" id="menuToggle" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button><a class="brand" href="#home"><span class="rust-mark"><img class="rust-symbol" src="rust-logo.webp" alt="Rust"></span><span>KING<b>TEAM</b><small>RUST • GAMING COMMUNITY</small></span></a>
+<button class="menu-toggle" id="menuToggle" aria-controls="sideDrawer" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button><div class="brand"><span class="rust-mark"><img class="rust-symbol" src="rust-logo.webp" alt="Rust"></span><span>KING<b>TEAM</b><small>RUST • GAMING COMMUNITY</small></span></div>
 <nav aria-label="Ana menü"><a class="active" href="#home">Ana sayfa</a><a href="#server">Sunucu</a><a href="#vip">VIP Pass</a><a href="#leaderboard">Sıralama</a><a href="#clan-player-finder">İlanlar</a></nav>
 <div class="account" id="steamArea">
   <a class="logout" id="steamLogin" href="/api/auth/steam?return=%2F">Steam ile giriş</a>
 </div>
 </div></header>
 <div class="drawer-overlay" id="drawerOverlay"></div>
-<aside class="side-drawer" id="sideDrawer" aria-hidden="true">
+<aside class="side-drawer" id="sideDrawer" role="dialog" aria-label="KINGTEAM menüsü" aria-modal="true" inert aria-hidden="true">
   <div class="drawer-head">
     <div class="drawer-brand"><span class="drawer-crown"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M3 8 11 14 20 2 29 14 37 8 33 27H7Z"/><path d="M7 31h26"/></svg></span><span>KING<b>TEAM</b><small>RUST TOPLULUĞU</small></span></div>
     <button class="drawer-close" id="drawerClose" type="button" aria-label="Menüyü kapat">×</button>
   </div>
   <nav class="drawer-nav" aria-label="Yan menü">
-    <div class="drawer-group-title">GENEL</div>
-    <a href="#my-account"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></span><span class="drawer-label">Hesabım</span></a>
+    <div class="drawer-group-title">HESABIM</div>
+    <a href="#my-account"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></span><span class="drawer-label">Profilim</span></a>
+    <button type="button" id="ktDrawerCoin" class="drawer-action"><span class="drawer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 8v8m6-8-5 4 5 4"/></svg></span><span class="drawer-label">Günlük kasa</span><small>KingCoin</small></button>
+    <button type="button" id="drawerPromoOpen" class="drawer-action"><span class="drawer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v3m0 3v2m0 3v3"/></svg></span><span class="drawer-label">Promosyon kodu gir</span></button>
+    <div class="drawer-group-title">SUNUCU</div>
     <a href="#home"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="drawer-label">Ana Sayfa</span></a>
-    <button type="button" id="drawerPromoOpen" class="drawer-action"><span class="drawer-icon">🎟</span><span class="drawer-label">Promosyon Kodu Gir</span></button>
     <a href="#server"><span class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="16" height="6" rx="1"/><path d="M8 7h.01M8 17h.01"/></svg></span><span class="drawer-label">Sunucu Bilgileri</span></a>
-    <a href="#vip"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="m3 8 4 3 5-7 5 7 4-3-2 11H5z"/><path d="M5 21h14"/></svg></span><span class="drawer-label">VIP Paketleri</span></a>
-    <a href="#community-news"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg></span><span class="drawer-label">Duyurular</span></a>
     <a href="#wipe"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span class="drawer-label">Wipe Takvimi</span></a>
+    <a href="#vip"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="m3 8 4 3 5-7 5 7 4-3-2 11H5z"/><path d="M5 21h14"/></svg></span><span class="drawer-label">VIP Paketleri</span></a>
     <a href="#leaderboard"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5"/></svg></span><span class="drawer-label">Oyuncu Sıralaması</span></a>
     <a href="#clan-player-finder"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></span><span class="drawer-label">Oyuncu & Klan Bul</span></a>
+    <a href="#community-news"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M5 21V4m0 1c6-4 8 4 14 0v10c-6 4-8-4-14 0"/></svg></span><span class="drawer-label">Duyurular</span></a>
     <div class="drawer-group-title">TOPLULUK MERKEZİ</div>
-    <a href="#admin-application"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2z"/></svg></span><span class="drawer-label">Admin Başvurusu</span></a>
     <a href="#support-request"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 13v-1a9 9 0 0 1 18 0v1M3 13h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z"/></svg></span><span class="drawer-label">Destek Talebi</span></a>
     <a href="#report-issue"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="m12 3 10 18H2z"/><path d="M12 9v5m0 3h.01"/></svg></span><span class="drawer-label">Şikayet / Rapor</span></a>
     <a href="#suggestion"><span class="drawer-icon"><svg viewBox="0 0 24 24"><path d="m12 2 2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z"/></svg></span><span class="drawer-label">Öneri / İstek</span></a>
+    <a href="#admin-application"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21v-2a6 6 0 0 1 12 0v2z"/></svg></span><span class="drawer-label">Admin Başvurusu</span></a>
     <a href="#faq"><span class="drawer-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.5 1.8c-1.2 1.1-2 1.5-2 3m0 3h.01"/></svg></span><span class="drawer-label">Sıkça Sorulan Sorular</span></a>
   </nav>
   <div class="drawer-social">
-    <b>BİZİ TAKİP ET</b>
+
     <div>
-      <a href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener" aria-label="Discord" class="social-brand discord-brand">
+      <a href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener" aria-label="Discord" class="social-brand discord-brand">Discord
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18 18 0 0 0 5.5 2.8l1.2-2a11.7 11.7 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.7 11.7 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.9-3.2-12.4ZM8.8 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
       </a>
-      <a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener" aria-label="YouTube" class="social-brand youtube-brand">
+      <a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener" aria-label="YouTube" class="social-brand youtube-brand">YouTube
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>
       </a>
-      <a href="#instagram" aria-label="Instagram" class="social-brand instagram-brand">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M7 2.8h10A4.2 4.2 0 0 1 21.2 7v10a4.2 4.2 0 0 1-4.2 4.2H7A4.2 4.2 0 0 1 2.8 17V7A4.2 4.2 0 0 1 7 2.8Z"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.7" r="1.2" fill="currentColor"/></svg>
-      </a>
+
     </div>
   </div>
 </aside>
@@ -1205,20 +1205,38 @@ function closePlayerProfile(){
   const overlay=document.getElementById('drawerOverlay');
   const drawer=document.getElementById('sideDrawer');
   function closeMenu(){
+    if(!document.body.classList.contains('drawer-open'))return;
     document.body.classList.remove('drawer-open');
-    openBtn?.setAttribute('aria-expanded','false');
-    drawer?.setAttribute('aria-hidden','true');
+    openBtn.setAttribute('aria-expanded','false');
+    drawer.inert=true;
+    drawer.setAttribute('aria-hidden','true');
+    openBtn.focus({preventScroll:true});
   }
   function openMenu(){
     document.body.classList.add('drawer-open');
-    openBtn?.setAttribute('aria-expanded','true');
-    drawer?.setAttribute('aria-hidden','false');
+    drawer.inert=false;
+    openBtn.setAttribute('aria-expanded','true');
+    drawer.setAttribute('aria-hidden','false');
+    const current=location.hash||'#home';
+    drawer.querySelectorAll('.drawer-nav a').forEach(link=>{
+      if(link.getAttribute('href')===current)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+    drawer.querySelector('.drawer-nav').scrollTop=0;
+    closeBtn.focus({preventScroll:true});
   }
-  openBtn?.addEventListener('click',openMenu);
-  closeBtn?.addEventListener('click',closeMenu);
-  overlay?.addEventListener('click',closeMenu);
-  drawer?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+  openBtn.addEventListener('click',openMenu);
+  closeBtn.addEventListener('click',closeMenu);
+  overlay.addEventListener('click',closeMenu);
+  drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+  drawer.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();closeMenu();}
+    if(e.key!=='Tab')return;
+    const links=drawer.querySelectorAll('button,a[href]');
+    const end=links[links.length-1];
+    if(e.shiftKey&&document.activeElement===closeBtn){e.preventDefault();end.focus();}
+    else if(!e.shiftKey&&document.activeElement===end){e.preventDefault();closeBtn.focus();}
+  });
 })();
 </script>
 
@@ -2211,7 +2229,7 @@ async function purchaseKingTeamVip(){
 </g></svg></div>
   <div class="kc-strip" aria-hidden="true"><div id="kcTrack"></div><i></i></div>
   <div class="kc-controls"><button type="button" id="dailyCoinClaim" disabled>Kontrol ediliyor…</button><div class="kc-time"><span>Yenilenme · 00.00 TSİ</span><strong id="dailyCoinReset">--:--:--</strong></div></div>
-  <div id="kcNotice" role="status" aria-live="polite"></div>
+  <div class="kc-receipt"><div id="kcNotice" role="status" aria-live="polite"></div><button id="kcReplay" type="button" hidden title="Yeni ödül verilmez">Tekrar izle</button></div>
   <div class="kc-social"><div class="kc-heading"><h3>Topluluk görevleri</h3><span>Yakında</span></div>
   <p>Üyelik doğrulaması açıldığında bu görevlerden KingCoin kazanabileceksin.</p>
   <div class="kc-links"><a href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18 18 0 0 0 5.5 2.8l1.2-2a11.7 11.7 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.7 11.7 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.9-3.2-12.4ZM8.8 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>Discord’a katıl<span>↗</span></a><a href="https://www.youtube.com/@KingTeamYT_" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.2 3.6-6.2 3.6Z"/></svg>YouTube’a git<span>↗</span></a></div></div>
@@ -2463,6 +2481,7 @@ header .nav>nav>a:hover{
       document.getElementById('drawerClose')?.click();
       return;
     }
+    if(['admin-application','support-request','report-issue','suggestion','faq'].includes(key))return;
     const target=document.getElementById(key);
     if(target){
       event.preventDefault();
@@ -2910,7 +2929,7 @@ header .nav>nav>a:hover{
   const coinArt='<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="27" r="23" fill="#945013"/><circle cx="26" cy="24" r="22" fill="url(#kcMetal)" stroke="#ffe6a0" stroke-width="1.4"/><circle cx="26" cy="24" r="17" fill="#ae631a" stroke="#7b400d"/><circle cx="26" cy="25" r="16" fill="url(#kcCore)"/><path d="M17 14h5v8l8-8h7L27 24l10 11h-7l-8-9v9h-5Z" fill="#6c360c"/></svg>';
   const vipArt='<svg viewBox="0 0 52 52" aria-hidden="true"><path fill="url(#kcMetal)" stroke="#ffe196" d="M4 12l12 10L26 6l10 16 12-10-6 25H10zm7 28h30v5H11z"/><path fill="#693599" d="M26 20l5 7-5 6-5-6z"/></svg>';
   const day=t=>new Date(t+10800000).toISOString().slice(0,10);
-  let currentDay=day(Date.now()),opening=false,lastButton=null,claimError='',lastReward=null,walletError=false;
+  let currentDay=day(Date.now()),opening=false,replaying=false,lastButton=null,claimError='',lastReward=null,walletError=false;
   function paint(tile,value){
     const vip=value==='vip';
     tile.className='kc-tile';
@@ -2919,7 +2938,7 @@ header .nav>nav>a:hover{
   }
   function fillTrack(){
     track.style.transition='none';
-    track.style.setProperty('--step','-5');
+    track.style.transform='';track.style.opacity='';
     track.replaceChildren();
     for(let i=0;i<54;i++){
       const tile=document.createElement('div');
@@ -2941,14 +2960,15 @@ header .nav>nav>a:hover{
     const labels={spin:'Kasa açılıyor…',wait:'Kontrol ediliyor…',retry:'Tekrar dene',login:'Steam ile giriş yap',ready:'Kasayı aç',used:'✓ Bugün açıldı'};
     daily.dataset.mode=mode;
     daily.disabled=['spin','wait','used'].includes(mode);
-    daily.textContent=labels[mode];
+    daily.textContent=replaying?'Tekrar oynatılıyor…':labels[mode];
     set('kcBalance',guest?'—':fmt(state.balance)+' KC');
     const value=mode==='used'?rewardToday():null;
     if(mode==='used'&&value===null&&track.dataset.reward!=='unknown'){
       track.children[5].innerHTML='<b>✓</b><small>Açıldı</small>';
       track.dataset.reward='unknown';
     }
-    let text={spin:'Ödülün belirleniyor…',wait:'Günlük hakkın kontrol ediliyor.',retry:'Cüzdan yüklenemedi. Bağlantını kontrol et.',login:'Kasayı açmak için Steam hesabınla giriş yap.',ready:'Bugün bir açılış hakkın var.',used:'Yeni kasan gece yarısında açılacak.'}[mode];
+    document.getElementById('kcReplay').hidden=value===null;
+    let text={spin:replaying?'Önceki açılış oynatılıyor. Yeni ödül verilmez.':'Ödülün belirleniyor…',wait:'Günlük hakkın kontrol ediliyor.',retry:'Cüzdan yüklenemedi. Bağlantını kontrol et.',login:'Kasayı açmak için Steam hesabınla giriş yap.',ready:'Bugün bir açılış hakkın var.',used:'Yeni kasan gece yarısında açılacak.'}[mode];
     if(value!==null){
       text=value==='vip'?'Bugünkü ödülün • 7 günlük Er VIP':value>0?'Bugünkü ödülün • +'+fmt(value)+' KingCoin':'Bugün 0 KingCoin çıktı. Yarın tekrar deneyebilirsin.';
       if(track.dataset.reward!==String(value)){
@@ -2956,7 +2976,7 @@ header .nav>nav>a:hover{
         track.dataset.reward=String(value);
       }
     }
-    if(!opening && (mode==='ready'||mode==='login') && track.dataset.reward){fillTrack();delete track.dataset.reward;}
+    if(!opening && (mode==='ready'||mode==='login') && track.dataset.reward){track.parentElement.classList.remove('kc-landed');fillTrack();delete track.dataset.reward;}
     if(claimError&&!opening&&mode!=='used')text=claimError;
     notice.dataset.kind=mode==='retry'||claimError&&mode!=='used'?'error':value!==null?'won':'';
     if(notice.textContent!==text)notice.textContent=text;
@@ -2975,9 +2995,13 @@ header .nav>nav>a:hover{
     document.body.classList.remove('kcoin-modal-open');lastButton?.focus();
   }
   document.addEventListener('click',event=>{
-    const trigger=event.target.closest('#headerCoinClaim,#profileCoinClaim');
+    const trigger=event.target.closest('#headerCoinClaim,#profileCoinClaim,#ktDrawerCoin');
     if(!trigger)return;
-    event.preventDefault();lastButton=trigger;
+    event.preventDefault();
+    if(trigger.id==='ktDrawerCoin'){
+      document.getElementById('drawerClose').click();
+      lastButton=document.getElementById('menuToggle');
+    }else lastButton=trigger;
     panel.hidden=false;panel.classList.add('is-open');panel.setAttribute('aria-hidden','false');
     document.body.classList.add('kcoin-modal-open');panel.querySelector('.kc-panel').scrollTop=0;
     clock();renderCase();close.focus({preventScroll:true});
@@ -2997,14 +3021,49 @@ header .nav>nav>a:hover{
   },true);
   async function spin(value){
     fillTrack();
-    paint(track.children[46],value);
+    const target=46;
+    paint(track.children[target],value);
     track.dataset.reward=String(value);
-    void track.offsetWidth;
-    const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:3600;
-    track.style.transition='transform '+delay+'ms cubic-bezier(.12,.68,.1,1)';
-    track.style.setProperty('--step','-46');
-    if(delay)await new Promise(done=>setTimeout(done,delay+60));
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const duration=reduced?1800:4500;
+    const strip=track.parentElement;
+    strip.classList.remove('kc-landed');
+    strip.classList.add('kc-rolling');
+    const move=index=>{
+      const step=track.children[1].offsetLeft-track.children[0].offsetLeft;
+      track.style.transform='translate3d('+(-index*step)+'px,-50%,0)';
+    };
+    move(5);
+    await new Promise(done=>{
+      let start;
+      function frame(now){
+        if(start===undefined)start=now;
+        const t=Math.min(1,(now-start)/duration);
+        if(reduced){
+          track.style.opacity=String(0.18+0.82*Math.abs(1-2*t));
+          move(t<0.5?5:target);
+        }else{
+          const eased=1-Math.pow(1-t,3);
+          move(5+(target-5)*eased);
+        }
+        if(t<1)requestAnimationFrame(frame);
+        else done();
+      }
+      requestAnimationFrame(frame);
+    });
+    track.style.opacity='';
+    track.style.transform='translate3d(calc(-46 * (var(--cw) + var(--gap))),-50%,0)';
+    strip.classList.remove('kc-rolling');
+    strip.classList.add('kc-landed');
   }
+  document.getElementById('kcReplay').addEventListener('click',async()=>{
+    if(opening||state.loading)return;
+    const previous=rewardToday();
+    if(previous===null)return;
+    opening=true;replaying=true;renderCase();
+    try{await spin(previous);}
+    finally{opening=false;replaying=false;renderCase();clock();}
+  });
   daily.addEventListener('click',async()=>{
     if(opening||daily.disabled||state.loading)return;
     claimError='';
@@ -3353,5 +3412,48 @@ r) repeat(4,minmax(0,1fr))}
 })();
 </script>
 
+<style id="kt-side-menu">
+body>header .brand,.drawer-brand{pointer-events:none;cursor:default;user-select:none}
+body.drawer-open{overflow:hidden}
+body.drawer-open>header{pointer-events:none}
+#drawerOverlay{background:#04060abc;backdrop-filter:blur(5px);cursor:default}
+#sideDrawer{width:min(348px,94vw);background:linear-gradient(160deg,#1b1e24,#101217 40%);border-right:1px solid #383d46;box-shadow:16px 0 60px #0007;padding:0;display:flex;flex-direction:column;overflow:hidden;color:#f6f6f7}
+#sideDrawer .drawer-head{flex:none;padding:18px 21px;border-color:#ffffff14;min-height:74px}
+#sideDrawer .drawer-crown{width:40px;height:40px;border-radius:10px;background:#ffc04a13;border:1px solid #ffc04a40}
+#sideDrawer .drawer-crown svg{width:25px;height:21px;fill:#ffca63;stroke:#ffca63}
+#sideDrawer .drawer-brand{font-size:21px;letter-spacing:-.6px}
+#sideDrawer .drawer-brand small{font-size:9px;letter-spacing:2.6px;color:#a9afbc;margin-top:2px}
+#drawerClose{background:#252932;color:#f0f2f6;font-size:23px;border-radius:10px;border:1px solid #ffffff12}
+#drawerClose:hover{background:#313741}
+#sideDrawer .drawer-nav{flex:1 1 auto;min-height:0;gap:2px;justify-content:flex-start;padding:6px 14px 14px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#414752 transparent}
+#sideDrawer .drawer-nav>*{flex:none}
+#sideDrawer .drawer-group-title{font:700 10px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:1.8px;color:#929cad;padding:17px 12px 6px}
+#sideDrawer .drawer-nav :is(a,button){width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:12px;text-align:left;align-items:center;color:#e1e5ee;min-height:clamp(37px,4.4vh,48px);padding:7px 12px;border:1px solid transparent;border-radius:9px;background:transparent;font:600 14px/1.35 "Segoe UI",Arial,sans-serif;cursor:pointer}
+#sideDrawer .drawer-nav .drawer-label{font:inherit;text-align:left;width:auto;white-space:normal;color:inherit}
+#sideDrawer .drawer-icon{width:22px;height:21px;color:#abb4c4}
+#sideDrawer .drawer-icon svg{width:20px;height:20px}
+#sideDrawer .drawer-nav :is(a,button):hover{background:#ffffff0c;color:#fff}
+#sideDrawer .drawer-nav a[aria-current]{background:#ffc45112;color:#ffcc70;box-shadow:inset 3px 0 #ffc451}
+#sideDrawer .drawer-nav a[aria-current] .drawer-icon,#sideDrawer #ktDrawerCoin .drawer-icon{color:#ffc451}
+#ktDrawerCoin small{padding:3px 8px;background:#ffbe3614;border-radius:6px;font-size:11px;color:#ffd076}
+#sideDrawer .drawer-social{flex:none;border-color:#ffffff16;padding:13px 16px max(13px,env(safe-area-inset-bottom));background:#14171c}
+#sideDrawer .drawer-social>div{margin:0;display:grid;grid-template-columns:1fr 1fr}
+#sideDrawer .drawer-social a{width:100%;height:40px;gap:8px;background:#1e222b;border:1px solid #313742;font-size:13px;color:#e3e7ef;border-radius:9px}
+#sideDrawer .drawer-social svg{order:-1;width:19px;height:19px}
+#sideDrawer .discord-brand svg{color:#949dff}
+#sideDrawer .youtube-brand svg{color:#ff5962}
+#sideDrawer .drawer-social a:hover{border-color:#747d8c}
+.kc-receipt{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 14px}
+#kcReplay{border:0;background:transparent;font-size:13px;color:#cad3e0;text-decoration:underline;text-underline-offset:3px;padding:5px}
+#kcReplay:hover{color:#fff}
+#kcTrack{transition:none!important}
+.kc-rolling #kcTrack{will-change:transform}
+.kc-rolling i{box-shadow:0 0 22px #ffbd4280,inset 0 0 12px #ffd37735}
+.kc-landed i{animation:kc-reveal .85s ease-out}
+@keyframes kc-reveal{from{background:#ffda803b;box-shadow:0 0 44px #ffd67aaa}to{background:transparent;box-shadow:0 0 22px #ffb32544}}
+@media(max-width:650px){#sideDrawer .drawer-nav :is(a,button){min-height:44px}}
+@media(max-height:520px){#sideDrawer .drawer-head{min-height:54px;padding:7px 15px}#sideDrawer .drawer-social{padding:6px 14px}}
+@media(prefers-reduced-motion:reduce){#sideDrawer,#drawerOverlay{transition:none}.kc-landed i{animation:none}}
+</style>
 </body>
 </html>
