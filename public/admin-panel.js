@@ -94,6 +94,20 @@
     $("ktAnalyticsContent").hidden=true;
     load("analytics","ktAnalyticsStatus",()=>api("/api/admin/analytics?days="+$("ktAnalyticsDays").value),renderAnalytics,"ktAnalyticsRefresh");
   }
+  function selectDay(date){
+    const row=series.find(row=>row.date===date);
+    if(!row)return;
+    $("ktReportDay").value=date;
+    const prev=series[series.indexOf(row)-1];
+    const diff=prev?.visitors!=null && row.visitors!=null?row.visitors-prev.visitors:null;
+    $("ktReportSummary").textContent=dayLabel(date)+" · "+(row.visitors==null?"Bu tarihte ölçüm yok":fmt(row.visitors)+" tekil tarayıcı · "+fmt(row.views)+" sayfa açılışı"+(diff===null?"":" · Önceki güne göre "+(diff>0?"+":"")+fmt(diff)));
+    $("ktAnalyticsChart").querySelectorAll("[data-date]").forEach(el=>el.classList.toggle("kt-picked",el.dataset.date===date));
+  }
+  $("ktReportDay")?.addEventListener("change",e=>selectDay(e.target.value));
+  $("ktAnalyticsChart").addEventListener("click",e=>{
+    const column=e.target.closest("[data-date]");
+    if(column)selectDay(column.dataset.date);
+  });
   function renderAnalytics(data) {
     series=Array.isArray(data.series)?data.series:[];
     const known=series.filter(row=>row.visitors!=null);
@@ -113,11 +127,17 @@
       bar.style.height=row.visitors==null?"3px":Math.max(2,row.visitors/max*100)+"%";
       if(row.visitors===0)bar.classList.add("missing");
       column.title=dayLabel(row.date)+" · "+(row.visitors==null?"Kayıt yok":fmt(row.visitors)+" ziyaretçi · "+fmt(row.views)+" görüntüleme");
-      column.append(bar);chart.append(column);
+      column.dataset.date=row.date; column.append(bar);chart.append(column);
     });
     $("ktAnalyticsAxis").textContent=series.length?dayLabel(series[0].date)+" — "+dayLabel(series.at(-1).date):"";
     $("ktAnalyticsRows").innerHTML=[...series].reverse().map(row=>'<tr><td>'+escape(dayLabel(row.date))+'</td><td>'+fmt(row.visitors)+'</td><td>'+fmt(row.views)+'</td></tr>').join("");
     $("ktAnalyticsContent").hidden=false;
+    const picker=$("ktReportDay");
+    if(picker&&series.length){
+      picker.min=series[0].date;picker.max=series.at(-1).date;
+      selectDay(series.some(row=>row.date===picker.value)?picker.value:picker.max);
+      chart.scrollLeft=chart.scrollWidth;
+    }
   }
   function download(name,text,type){
     const url=URL.createObjectURL(new Blob([text],{type}));const link=document.createElement("a");
@@ -143,6 +163,22 @@
     b.disabled=true;try{await api("/api/admin/ads","DELETE",{type:b.dataset.adType,id:b.dataset.adId});loadAds();window.refreshKingTeamAds?.();}
     catch(error){alert(error.message);b.disabled=false;}
   });
+  $("ktAdminRequests").addEventListener("click",async e=>{
+    const btn=e.target.closest("[data-file-id]");if(!btn)return;
+    const {fileId:id,fileIndex:index}=btn.dataset;
+    const item=requests.find(entry=>entry.id===id);
+    if(!item?.files?.[index])return;
+    const before=version;btn.disabled=true;
+    try{
+      const response=await fetch("/api/admin/request-file?"+new URLSearchParams({id,index}),{cache:"no-store",credentials:"same-origin"});
+      if(!response.ok||!response.headers.get("content-type")?.includes("application/octet-stream"))throw Error("Ek indirilemedi. Oturumu ve 7 günlük saklama süresini kontrol et.");
+      const blob=await response.blob();
+      if(before!==version||overlay.hidden)return;
+      const name=String(item.files[index]).replace(/[^a-zA-Z0-9_ .-]/g,"_");
+      download(/\.(pdf|png|jpe?g|webp|txt|mp4|mov|webm|zip|docx?)$/i.test(name)?name:name+".bin",blob,"application/octet-stream");
+    }catch(error){alert(error.message);}
+    finally{btn.disabled=false;}
+  });
   function renderRequests(){
     const type=$("ktAdminRequestFilter").value,state=$("ktAdminRequestState").value,q=$("ktAdminRequestSearch").value.trim().toLocaleLowerCase("tr-TR");
     show("ktAdminNewCount",fmt(requests.filter(r=>r.status==="new").length));show("ktAdminRequestCount",fmt(requests.length));
@@ -151,7 +187,7 @@
       const details=Object.entries(item.fields||{}).map(([k,v])=>'<p><b>'+escape(k)+'</b> '+escape(v)+'</p>').join("");
       const status={new:"Yeni",seen:"Okundu",closed:"Kapalı"}[item.status]||"Yeni";
       const controls=item.status==="closed"?'<button class="kt-admin-btn" data-request="'+escape(item.id)+'" data-status="new">Yeniden aç</button>':(item.status==="new"?'<button class="kt-admin-btn" data-request="'+escape(item.id)+'" data-status="seen">Okundu işaretle</button>':"")+'<button class="kt-admin-btn" data-request="'+escape(item.id)+'" data-status="closed">Kapat</button>';
-      return '<article class="kt-admin-row"><div class="kt-admin-meta"><b>'+escape(item.typeLabel)+' · '+status+'</b><small>'+escape(item.sender)+(item.steamId?' · Steam '+escape(item.steamId):"")+' · '+escape(time(item.createdAt))+'</small>'+details+((item.files||[]).length?'<small>Ek dosyalar: '+item.files.map(escape).join(", ")+'</small>':"")+'<small>Discord bildirimi: '+(item.discordSent?"Gönderildi":"Gönderilemedi")+'</small></div><div class="kt-admin-actions">'+controls+'</div></article>';
+      return '<article class="kt-admin-row"><div class="kt-admin-meta"><b>'+escape(item.typeLabel)+' · '+status+'</b><small>'+escape(item.sender)+(item.steamId?' · Steam '+escape(item.steamId):"")+' · '+escape(time(item.createdAt))+'</small>'+details+((item.files||[]).length?'<small>Ek dosyalar: '+item.files.map((name,index)=>Number(item.attachmentExpiry)>Date.now()?'<button type="button" class="kt-admin-btn kt-download" data-file-id="'+escape(item.id)+'" data-file-index="'+index+'">↓ '+escape(name)+'</button>':escape(name)+' (arşivde yok)').join(" ")+'</small>':"")+'<small>Discord bildirimi: '+(item.discordSent?"Gönderildi":"Gönderilemedi")+'</small></div><div class="kt-admin-actions">'+controls+'</div></article>';
     }).join(""):'<p class="kt-admin-empty">Eşleşen topluluk mesajı yok.</p>';
   }
   function loadRequests(){load("requests","ktAdminRequests",()=>api("/api/admin/requests"),d=>{requests=Array.isArray(d.requests)?d.requests:[];renderRequests();},"ktAdminRequestRefresh");}
