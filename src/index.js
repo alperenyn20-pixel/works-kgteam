@@ -420,7 +420,21 @@ async function handleAdminRequestsApi(request, env) {
 }
 
 const RUST_SERVER = { address: "157.85.85.77:25954", queryAddress: "157.85.85.77:25955", joinAddress: "dual-magenta-centipede.shockbyte.gg:25954" };
-async function handleServerStatus() {
+async function handleServerStatus(env) {
+  // A recent authenticated Rust heartbeat takes priority over Steam discovery.
+  const ns = env.KINGTEAM_WALLET_DO;
+  if (ns) {
+    try {
+      const res = await ns.get(ns.idFromName("kingteam-clans-v1")).fetch("https://clans.internal/internal/clan-ranking?status=1");
+      if (res.ok) {
+        const {server,updated} = await res.json();
+        if (server && Date.now()-updated < 150000) {
+          return json({ online:true, address:RUST_SERVER.address, players:server.online,
+            maxPlayers:server.capacity || 30, mapSize:server.size, lastWipe:server.wipe, updated });
+        }
+      }
+    } catch { /* Fall back to Steam if the Rust bridge is unavailable. */ }
+  }
   const endpoint = new URL("https://api.steampowered.com/ISteamApps/GetServersAtAddress/v1/");
   endpoint.searchParams.set("addr", RUST_SERVER.queryAddress);
   try {
@@ -524,7 +538,33 @@ function cleanClanBoard(data) {
     }
     rows.push(record);
   }
-  return { season: data.season, version: data.version, rows };
+  const result = { season: data.season, version: data.version, rows };
+  // Legacy versions publish only rows. Keep those clients working during the rollout.
+  if (data.players === undefined && data.kills === undefined && data.server === undefined) return result;
+  for (const category of ["players","kills"]) {
+    const list = data[category];
+    if (!Array.isArray(list) || list.length > 100) return null;
+    result[category] = [];
+    for (const r of list) {
+      if (!r || typeof r.name !== "string" || r.name.length > 44 || !r.name.trim() ||
+          typeof r.tag !== "string" || (r.tag !== "" && !/^[A-Z0-9]{2,4}$/.test(r.tag)) ||
+          r.score > 100 || (category === "kills" && !r.kills)) return null;
+      const player = { name:r.name, tag:r.tag };
+      for (const key of ["kills","score","loot","wood","ore","crates","barrels"]) {
+        if (!Number.isFinite(r[key]) || r[key] < 0 || r[key] > Number.MAX_SAFE_INTEGER ||
+            (key !== "score" && key !== "loot" && !Number.isInteger(r[key]))) return null;
+        player[key] = r[key];
+      }
+      result[category].push(player);
+    }
+    result[category].sort((a,b)=>category==="kills" ? b.kills-a.kills || b.loot-a.loot :
+        b.score-a.score || b.kills-a.kills || b.loot-a.loot);
+  }
+  const s = data.server;
+  if (!s || ![s.online,s.capacity,s.size].every(x=>Number.isSafeInteger(x) && x>=0 && x<=100000) ||
+      typeof s.wipe !== "string" || s.wipe.length > 48 || !Number.isFinite(Date.parse(s.wipe))) return null;
+  result.server = {online:s.online,capacity:s.capacity,size:s.size,wipe:new Date(s.wipe).toISOString()};
+  return result;
 }
 
 async function clanBoard(request, env) {
@@ -541,9 +581,9 @@ async function clanBoard(request, env) {
   let mismatch = provided.length ^ wanted.length;
   for (let i = 0; i < wanted.length; i++) mismatch |= (provided.charCodeAt(i) || 0) ^ wanted.charCodeAt(i);
   if (mismatch) return json({error: "Yetkisiz istek."}, 403);
-  if (Number(request.headers.get("content-length")) > 65536) return json({error:"Veri çok büyük."}, 413);
+  if (Number(request.headers.get("content-length")) > 131072) return json({error:"Veri çok büyük."}, 413);
   const raw = await request.text();
-  if (raw.length > 65536) return json({error:"Veri çok büyük."}, 413);
+  if (raw.length > 131072) return json({error:"Veri çok büyük."}, 413);
   let snapshot;
   try { snapshot = cleanClanBoard(JSON.parse(raw)); } catch {}
   if (!snapshot) return json({error:"Geçersiz sıralama."}, 400);
@@ -644,7 +684,7 @@ async function handleRequest(request, env) {
     if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici girişi gerekli." }, 403);
     return getVipBridgeToken(env);
   }
-  if (path === "/api/server-status" && request.method === "GET") return handleServerStatus();
+  if (path === "/api/server-status" && request.method === "GET") return handleServerStatus(env);
   if (path === "/api/ads" && ["GET", "POST", "DELETE"].includes(request.method)) return handleAdsApi(request, env);
   if (path === "/api/admin/ads" && ["GET", "DELETE"].includes(request.method)) return handleAdminApi(request, env);
   if (path === "/api/requests" && request.method === "POST") return handleCommunityRequest(request, env);
@@ -729,7 +769,9 @@ export class KingTeamWalletDO {
     if (url.pathname === "/internal/clan-ranking") {
       const storage = this.ctx.storage;
       if (request.method === "GET") {
-        return json((await storage.get("latest")) || {season:null, rows:[], updated:null});
+        const latest = (await storage.get("latest")) || {season:null, rows:[], updated:null};
+        if (url.searchParams.get("status")==="1") return json({server:latest.server,updated:latest.updated});
+        return json(latest);
       }
       const data = cleanClanBoard(await request.json());
       if (!data) return json({error:"Geçersiz veri."}, 400);
