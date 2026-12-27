@@ -729,7 +729,7 @@ header .brand small{font-size:9px!important;letter-spacing:5px!important;color:#
     <div class="finder-form-actions"><button type="submit" class="finder-action primary">İlanı Yayınla</button><button type="button" class="finder-action" id="finderCancel">Vazgeç</button></div>
     <small>Oyuncu adı ve profil fotoğrafı Steam hesabından otomatik alınır.</small>
   </form>
-  <p class="feature-note">Davet ve bildirimler için sunucu bağlantısı bekleniyor.</p>
+  <p class="feature-note">İlanları herkes görebilir. İlan vermek veya davet göndermek için Steam ile giriş yap.</p>
   <div class="finder-expanded" id="finderExpanded" hidden>
     <div class="finder-expanded-inner">
       <div class="finder-expanded-head"><h2>DETAYLI TOPLULUK ARAMASI</h2><button type="button" id="finderExpandClose" class="finder-action">✕ Kapat</button></div>
@@ -2255,17 +2255,29 @@ header .nav>nav>a:hover{
   // Tek ilan kuralı Worker/KV tarafında uygulanır; tarayıcı localStorage kilidi kullanılmaz.
   let currentPlayerHasClan=false;
   let currentSteamId='';
+  async function loadFinderOwner(){
+    try{
+      const me=await fetch('/api/me',{cache:'no-store'});
+      if(!me.ok)return;
+      const user=await me.json();
+      currentSteamId=user.steamId||'';
+      if(currentSteamId)render();
+    }catch(err){console.warn('Steam oturumu okunamadı.',err);}
+  }
+  let adsLoading=false,adsRequest=0;
   async function loadSharedAds(){
-    // İlan listesi herkese açık: Steam oturum kontrolü başarısız olsa bile ilanları yüklemeye devam et.
-    try{const me=await fetch('/api/me',{cache:'no-store'});if(me.ok){const u=await me.json();currentSteamId=u.steamId||'';}}catch(err){console.warn('Steam oturumu okunamadı; herkese açık ilanlar yine yüklenecek.',err);}
+    const request=++adsRequest;
+    adsLoading=true;
+    render();
     try{
       const ads=await fetch('/api/ads',{cache:'no-store'});
       if(!ads.ok){const raw=await ads.text();throw new Error('İlan servisi HTTP '+ads.status+(raw?' • '+raw.slice(0,180):''));}
       const d=await ads.json();
-      if(!ads.ok)throw new Error(d.error||'İlan servisi yanıt vermedi.');
+      if(request!==adsRequest)return;
       finderLoadError='';
       own={players:Array.isArray(d.ads?.players)?d.ads.players:[],clans:Array.isArray(d.ads?.clans)?d.ads.clans:[]};
-    }catch(err){finderLoadError=err.message||'İlanlar yüklenemedi.';console.warn('Ortak ilanlar yüklenemedi. KV bağlantısını ve /api/ads yanıtını kontrol et.',err);}
+    }catch(err){if(request!==adsRequest)return;finderLoadError=err.message||'İlanlar yüklenemedi.';console.warn('Ortak ilanlar yüklenemedi. KV bağlantısını ve /api/ads yanıtını kontrol et.',err);}
+    adsLoading=false;
     render();
   }
   const all=()=>[...(type==='players'?seedPlayers:seedClans),...(own[type]||[])].filter(x=>type!=='clans'||Number(x.members||1)<4);
@@ -2312,6 +2324,7 @@ header .nav>nav>a:hover{
       actions.append(invite);if(x.ownerId&&currentSteamId&&x.ownerId===currentSteamId){const remove=document.createElement('button');remove.type='button';remove.className='finder-remove-own';remove.textContent='İlanımı Kaldır';remove.addEventListener('click',async()=>{const ok=await showKingteamRemoveConfirm();if(!ok)return;try{const r=await fetch('/api/ads',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,id:x.id})});const d=await readApiJson(r,'İlan silme');own[type]=(own[type]||[]).filter(o=>o.id!==x.id);render();}catch(err){alert(err.message);}});actions.append(remove);}card.append(info,actions);host.append(card);
     });
     $('finderEmpty').hidden=results.length>0;
+    if(!results.length&&adsLoading){$('finderEmpty').textContent='İlanlar yükleniyor…';return;}
     if(!results.length){$('finderEmpty').textContent=finderLoadError?'İlanlar yüklenemedi: '+finderLoadError+' Cloudflare’da KINGTEAM_SESSIONS KV bağlantısını kontrol edin.':own[type]?.length?'Aramana uygun ilan bulunamadı. Filtreleri değiştirmeyi deneyebilirsin.':(type==='players'?'Henüz oyuncu ilanı yok. Oyuncular Steam ile giriş yapıp “Oyuncu İlanı Oluştur” üzerinden profilini yayınlayınca burada görünür.':'Henüz klan ilanı yok. Klanlar “Klan İlanı Oluştur” üzerinden ilan verince burada görünür.');}
   }
   document.querySelectorAll('.finder-tab').forEach(btn=>btn.addEventListener('click',()=>{
@@ -2472,11 +2485,9 @@ header .nav>nav>a:hover{
     $('finderExpanded').hidden=true;$('finderFilterToggle')?.classList.remove('active');
     $('finderFilterToggle').textContent=isPlayers?'⚙ Oyuncu Filtreleri':'⚙ Klan Filtreleri';
   }));
-  notifications=notifications.filter(n=>!n.demo&&!(n.message||'').includes('RİHLET')&&!(n.title||'').includes('KARA KARTAL klanından davet'));
-  saveNotifications();
-  renderInbox();
-  render();
   loadSharedAds();
+  loadFinderOwner();
+  renderInbox();
 })();
 </script>
 
