@@ -501,6 +501,55 @@ async function handleKingTeamWalletApi(request, env) {
   return json(result, response.status);
 }
 
+// The Rust server publishes a full snapshot. No player names or Steam IDs are stored.
+async function clanToken(env) {
+  if (!env.KINGTEAM_SESSION_SECRET || env.KINGTEAM_SESSION_SECRET.length < 32) return null;
+  return hmac("kingteam/clan-ranking/write/v1", env.KINGTEAM_SESSION_SECRET);
+}
+
+function cleanClanBoard(data) {
+  if (!data || typeof data.version !== "string" || !/^[0-9]{18,19}$/.test(data.version) ||
+      typeof data.season !== "string" || !/^[0-9a-f]{32}$/.test(data.season) ||
+      !Array.isArray(data.rows) || data.rows.length > 100) return null;
+  const rows = [], tags = new Set();
+  for (const row of data.rows) {
+    if (!row || typeof row.tag !== "string" || !/^[A-Z0-9]{2,4}$/.test(row.tag) || tags.has(row.tag) ||
+        !Number.isInteger(row.members) || row.members < 1 || row.members > 8 || row.score > 100) return null;
+    const record = { tag: row.tag, members: row.members };
+    tags.add(row.tag);
+    for (const key of ["score", "kills", "loot", "barrels", "crates", "ore", "wood", "totalKills"]) {
+      const n = row[key];
+      if (!Number.isFinite(n) || n < 0 || n > Number.MAX_SAFE_INTEGER) return null;
+      record[key] = n;
+    }
+    rows.push(record);
+  }
+  return { season: data.season, version: data.version, rows };
+}
+
+async function clanBoard(request, env) {
+  const ns = env.KINGTEAM_WALLET_DO;
+  if (!ns) return json({error: "Sıralama hazır değil."}, 503);
+  const board = ns.get(ns.idFromName("kingteam-clans-v1"));
+  const endpoint = "https://clans.internal/internal/clan-ranking";
+  if (request.method === "GET") return board.fetch(endpoint);
+  if (request.method !== "POST") return json({error: "Geçersiz yöntem."}, 405);
+  const token = await clanToken(env);
+  if (!token) return json({error: "Bağlantı hazırlanamadı."}, 503);
+  const provided = request.headers.get("Authorization") || "";
+  const wanted = "Bearer " + token;
+  let mismatch = provided.length ^ wanted.length;
+  for (let i = 0; i < wanted.length; i++) mismatch |= (provided.charCodeAt(i) || 0) ^ wanted.charCodeAt(i);
+  if (mismatch) return json({error: "Yetkisiz istek."}, 403);
+  if (Number(request.headers.get("content-length")) > 65536) return json({error:"Veri çok büyük."}, 413);
+  const raw = await request.text();
+  if (raw.length > 65536) return json({error:"Veri çok büyük."}, 413);
+  let snapshot;
+  try { snapshot = cleanClanBoard(JSON.parse(raw)); } catch {}
+  if (!snapshot) return json({error:"Geçersiz sıralama."}, 400);
+  return board.fetch(endpoint, {method:"POST", body:JSON.stringify(snapshot)});
+}
+
 async function handleRequest(request, env) {
   const url = new URL(request.url), path = url.pathname;
   if (path === "/api/admin/password/login" && request.method === "POST") {
@@ -527,6 +576,14 @@ async function handleRequest(request, env) {
     if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici Steam girişi gerekli." }, 403);
     if (!(await adminGateValid(request, env, admin.steamId))) return json({ error: "Admin paneli parolası gerekli." }, 401);
   }
+  if (path === "/api/admin/clans/config" && request.method === "GET") {
+    const token = await clanToken(env);
+    if (!token) return json({error:"Sunucu anahtarı eksik."}, 503);
+    return json({Endpoint: "https://works-kgteam.kgteamkingteamworkersdev.workers.dev/api/kt-clans", Token:token}, 200, {
+      "Content-Disposition": 'attachment; filename="Clans.json"', "X-Content-Type-Options":"nosniff"
+    });
+  }
+  if (path === "/api/kt-clans") return clanBoard(request, env);
   if (path === "/api/wallet" || path === "/api/wallet/daily-claim" || path === "/api/wallet/vip-purchase" || path === "/api/wallet/promo-redeem") return handleKingTeamWalletApi(request, env);
   if (path === "/api/admin/vip-promo-codes" && request.method === "POST") {
     let body;
@@ -669,6 +726,21 @@ export class KingTeamWalletDO {
 
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === "/internal/clan-ranking") {
+      const storage = this.ctx.storage;
+      if (request.method === "GET") {
+        return json((await storage.get("latest")) || {season:null, rows:[], updated:null});
+      }
+      const data = cleanClanBoard(await request.json());
+      if (!data) return json({error:"Geçersiz veri."}, 400);
+      const accepted = await storage.transaction(async tx => {
+        const previous = await tx.get("latest");
+        if (previous && BigInt(previous.version) >= BigInt(data.version)) return false;
+        await tx.put("latest", {...data, updated:Date.now()});
+        return true;
+      });
+      return new Response(accepted ? "ok" : "stale", {status:accepted ? 200 : 409, headers:{"Cache-Control":"no-store"}});
+    }
     let body = {};
     try { body = await request.json(); } catch { return this.response({ error: "Geçersiz istek." }, 400); }
     const sql = this.ctx.storage.sql;
