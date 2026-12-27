@@ -1,3 +1,4 @@
+import { analyticsApi, handleAnalyticsStorage } from "./analytics.js";
 import { setupShopierWebhook, handleShopierWebhook, getVipBridgeToken, getVipBridgeJobs, acknowledgeVipBridgeJob } from "./shopier-vip.js";
 const SESSION_COOKIE = "__Host-kt_session";
 const ADMIN_GATE_COOKIE = "__Host-kt_admin_gate";
@@ -199,7 +200,7 @@ async function handleAdsApi(request, env) {
   if (request.method === "GET") {
     const stored = await kv.get(key, "json");
     const { data, changed } = pruneExpiredAds(stored);
-    if (changed) await kv.put(key, JSON.stringify(data));
+    // Expired entries are hidden on reads; the next mutation prunes them.
     return json({ ads: data });
   }
   const user = await getSessionUser(request, env);
@@ -215,7 +216,10 @@ async function handleAdsApi(request, env) {
       ownerId: user.steamId,
       name: String(type === "players" ? (user.name || item.name || "Steam Oyuncusu") : (item.name || "")).trim().slice(0, 48),
       avatar: String(user.avatar || "").slice(0, 500),
-      rustHours: Number.isFinite(Number(user.rustHours)) ? Number(user.rustHours) : null,
+      rustHours: user.rustHours != null && Number.isFinite(Number(user.rustHours)) ? Number(user.rustHours) : null,
+      activity: String(item.activity || "").slice(0, 40),
+      age: String(item.age || "").slice(0, 20),
+      mic: String(item.mic || "").slice(0, 10),
       contact: String(item.contact || "").trim().slice(0, 100),
       region: String(item.region || "").slice(0, 40),
       style: String(item.style || "").slice(0, 40),
@@ -224,7 +228,9 @@ async function handleAdsApi(request, env) {
     };
     if (!clean.name || !clean.contact) return json({ error: "İlan adı ve iletişim bilgisi gerekli." }, 400);
     if (type === "clans") {
-      clean.members = 1; clean.maxMembers = 4; clean.recruiting = "Alım açık";
+      clean.members = Math.max(1, Math.min(4, Math.trunc(Number(item.members) || 1))); clean.maxMembers = 4;
+      clean.recruiting = clean.members === 4 || item.recruiting === "Alım kapalı" ? "Alım kapalı" : "Alım açık";
+      clean.minHours = Math.max(0, Math.min(100000, Math.trunc(Number(item.minHours) || 0)));
     }
     const stored = await kv.get(key, "json");
     const { data } = pruneExpiredAds(stored);
@@ -311,7 +317,7 @@ async function handleAdminApi(request, env) {
   if (request.method === "GET") {
     const stored = await kv.get(key, "json");
     const { data, changed } = pruneExpiredAds(stored);
-    if (changed) await kv.put(key, JSON.stringify(data));
+    // Expired entries are hidden on reads; the next mutation prunes them.
     return json({ ok: true, ads: data, admin: { steamId: user.steamId, name: user.name } });
   }
   if (request.method === "DELETE") {
@@ -388,8 +394,11 @@ async function handleCommunityRequest(request, env) {
     } catch (error) { console.error("Discord bildirim isteği başarısız oldu:", error); }
   }
   item.discordSent = discordSent;
-  requests[0] = item;
-  await kv.put(key, JSON.stringify(requests.slice(0, 300)));
+  const latest = await kv.get(key, "json");
+  const latestRequests = Array.isArray(latest) ? latest : requests;
+  const updated = latestRequests.map(entry => entry.id === item.id ? {...entry, discordSent} : entry);
+  if (!updated.some(entry => entry.id === item.id)) updated.unshift(item);
+  await kv.put(key, JSON.stringify(updated.slice(0, 300)));
   return json({ ok: true, discordSent, item }, 201);
 }
 async function handleAdminRequestsApi(request, env) {
@@ -499,6 +508,7 @@ async function handleKingTeamWalletApi(request, env) {
   try { result = JSON.parse(responseText); } catch { return new Response(responseText, { status: response.status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }); }
   if (result.wallet) {
     const candidates = [];
+    if (result.wallet.ownMembership) candidates.push(result.wallet.ownMembership);
     for (const item of Array.isArray(result.wallet.history) ? result.wallet.history : []) {
       const match = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · (\d+) gün$/u);
       const purchasedAt = Date.parse(item.date || "");
@@ -507,9 +517,11 @@ async function handleKingTeamWalletApi(request, env) {
     }
     try {
       const shopier = await env.KINGTEAM_SESSIONS?.get("vip-membership:" + String(user.steamId), "json");
-      if (shopier && Number(shopier.expiresAt) > Date.now()) candidates.push(shopier);
+      if (shopier) candidates.push(shopier);
     } catch (error) { console.error("VIP üyelik kaydı okunamadı:", error); }
-    const active = candidates.filter(item => Number(item.expiresAt) > Date.now()).sort((a, b) => Number(b.purchasedAt) - Number(a.purchasedAt))[0] || null;
+    const latest = candidates.sort((a, b) => Number(b.purchasedAt) - Number(a.purchasedAt))[0];
+    const active = latest && Number(latest.expiresAt) > Date.now() ? latest : null;
+    delete result.wallet.ownMembership;
     result.wallet.membership = active ? { rank: active.rank, purchasedAt: Number(active.purchasedAt), expiresAt: Number(active.expiresAt) } : null;
   }
   return json(result, response.status);
@@ -616,10 +628,12 @@ async function handleRequest(request, env) {
     if (!admin || !ADMIN_STEAM_IDS.has(String(admin.steamId))) return json({ error: "Yönetici Steam girişi gerekli." }, 403);
     if (!(await adminGateValid(request, env, admin.steamId))) return json({ error: "Admin paneli parolası gerekli." }, 401);
   }
+  if (path === "/api/analytics/visit") return analyticsApi(request, env);
+  if (path === "/api/admin/analytics") return analyticsApi(request, env, true);
   if (path === "/api/admin/clans/config" && request.method === "GET") {
     const token = await clanToken(env);
     if (!token) return json({error:"Sunucu anahtarı eksik."}, 503);
-    return json({Endpoint: "https://works-kgteam.kgteamkingteamworkersdev.workers.dev/api/kt-clans", Token:token}, 200, {
+    return json({Endpoint: new URL("/api/kt-clans", request.url).href, Token:token}, 200, {
       "Content-Disposition": 'attachment; filename="Clans.json"', "X-Content-Type-Options":"nosniff"
     });
   }
@@ -635,7 +649,7 @@ async function handleRequest(request, env) {
     }
     const namespace = env.KINGTEAM_WALLET_DO;
     if (!namespace) return json({ error: "Promosyon kayıt servisi ayarlı değil." }, 503);
-    const code = "KG-" + rank.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^A-Z]/g, "") + "-" + randomToken().slice(0, 20).toUpperCase();
+    const code = "KG-" + rank.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z]/g, "") + "-" + randomToken().slice(0, 20).toUpperCase();
     const codeHash = await sha256Hex(code);
     const stub = namespace.get(namespace.idFromName("kingteam-wallet-global"));
     const response = await stub.fetch("https://wallet.internal/internal/create-vip-promo", {
@@ -698,8 +712,12 @@ async function handleRequest(request, env) {
     return json({ authenticated: true, steamLinked: true, steamId: user.steamId, name: user.name, avatar: user.avatar, rustHours: user.rustHours ?? null, isAdmin: ADMIN_STEAM_IDS.has(String(user.steamId)) });
   }
   if (path === "/api/logout" && (request.method === "GET" || request.method === "POST")) {
-    return json({ ok: true }, 200, { "Set-Cookie": cookie(SESSION_COOKIE, "", 0) });
+    const headers = new Headers({"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});
+    headers.append("Set-Cookie", cookie(SESSION_COOKIE, "", 0));
+    headers.append("Set-Cookie", cookie(ADMIN_GATE_COOKIE, "", 0));
+    return new Response(JSON.stringify({ok:true}),{headers});
   }
+  if (path.startsWith("/api/")) return json({error:"API uç noktası veya yöntem bulunamadı."},404);
   return env.ASSETS.fetch(request);
 }
 export default {
@@ -724,6 +742,7 @@ export class KingTeamWalletDO {
     sql.exec("CREATE TABLE IF NOT EXISTS vip_promo_codes (code_hash TEXT PRIMARY KEY, rank TEXT NOT NULL, days INTEGER NOT NULL, max_uses INTEGER NOT NULL, created_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS coin_promo_codes (code_hash TEXT PRIMARY KEY, amount INTEGER NOT NULL, max_uses INTEGER NOT NULL, created_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS vip_purchase_locks (steam_id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS wallet_membership (steam_id TEXT PRIMARY KEY, rank TEXT NOT NULL, purchased_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS steam_login_events (id INTEGER PRIMARY KEY AUTOINCREMENT, steam_id TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL)");
   }
 
@@ -747,12 +766,33 @@ export class KingTeamWalletDO {
       balance: Number(row.balance) || 0,
       history,
       canClaimToday: String(row.last_daily || "") !== this.todayKey(),
-      lastDaily: row.last_daily || ""
+      lastDaily: row.last_daily || "",
+      ownMembership: this.ownMembership(steamId)
     };
+  }
+
+  ownMembership(steamId) {
+    const sql=this.ctx.storage.sql;
+    const current=sql.exec("SELECT rank, purchased_at AS purchasedAt, expires_at AS expiresAt FROM wallet_membership WHERE steam_id=?",steamId).toArray()[0];
+    if(current)return current;
+    // Existing wallets are backfilled lazily from their retained VIP transaction history.
+    const rows=sql.exec("SELECT label, created_at FROM wallet_history WHERE steam_id=? AND label LIKE '% VIP satın alımı · % gün' ORDER BY id DESC",steamId).toArray();
+    for(const item of rows){
+      const membership=this.membershipFromLabel(item.label,Number(item.created_at));
+      if(membership)return membership;
+    }
+    return null;
+  }
+
+  membershipFromLabel(label, now) {
+    const match=String(label).match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · (\d+) gün$/u);
+    return match ? {rank:match[1],purchasedAt:now,expiresAt:now+Number(match[2])*86400000} : null;
   }
 
   record(steamId, label, delta, now) {
     const sql = this.ctx.storage.sql;
+    const membership=this.membershipFromLabel(label,now);
+    if(membership)sql.exec("INSERT INTO wallet_membership(steam_id,rank,purchased_at,expires_at) VALUES(?,?,?,?) ON CONFLICT(steam_id) DO UPDATE SET rank=excluded.rank,purchased_at=excluded.purchased_at,expires_at=excluded.expires_at",steamId,membership.rank,membership.purchasedAt,membership.expiresAt);
     sql.exec("INSERT INTO wallet_history (steam_id, label, delta, created_at) VALUES (?, ?, ?, ?)", steamId, label, delta, now);
     sql.exec("DELETE FROM wallet_history WHERE steam_id = ? AND id NOT IN (SELECT id FROM wallet_history WHERE steam_id = ? ORDER BY id DESC LIMIT 100)", steamId, steamId);
   }
@@ -785,6 +825,7 @@ export class KingTeamWalletDO {
     }
     let body = {};
     try { body = await request.json(); } catch { return this.response({ error: "Geçersiz istek." }, 400); }
+    if (["/internal/site-visit","/internal/site-analytics"].includes(url.pathname)) return handleAnalyticsStorage(this.ctx,url.pathname,body);
     const sql = this.ctx.storage.sql;
     if (url.pathname === "/internal/create-coin-promo") {
       const codeHash = String(body.codeHash || "");
@@ -803,7 +844,7 @@ export class KingTeamWalletDO {
     }
     if (url.pathname === "/internal/login-event") {
       const steamId = String(body.steamId || ""), name = String(body.name || "Steam oyuncusu").slice(0, 48);
-      if (!/^7656119\\d{10}$/.test(steamId)) return this.response({ error: "SteamID geçersiz." }, 400);
+      if (!/^7656119\d{10}$/.test(steamId)) return this.response({ error: "SteamID geçersiz." }, 400);
       sql.exec("INSERT INTO steam_login_events (steam_id, name, created_at) VALUES (?, ?, ?)", steamId, name, Date.now());
       sql.exec("DELETE FROM steam_login_events WHERE id NOT IN (SELECT id FROM steam_login_events ORDER BY id DESC LIMIT 1000)");
       return this.response({ ok: true });
@@ -926,13 +967,10 @@ export class KingTeamWalletDO {
         const previous = sql.exec("SELECT order_id, rank FROM vip_requests WHERE steam_id = ? AND request_id = ?", steamId, requestId).toArray()[0];
         if (previous) return { duplicate: true, orderId: previous.order_id, rank: previous.rank, wallet: this.wallet(steamId) };
         const now = Date.now();
-        const historyRows = sql.exec("SELECT label, created_at FROM wallet_history WHERE steam_id = ? AND label LIKE '% VIP satın alımı · % gün' ORDER BY id DESC LIMIT 20", steamId).toArray();
-        const ownMembership = historyRows.map(item => {
-          const m = String(item.label || "").match(/^(ER|YÜZBAŞI|ORGENERAL) VIP satın alımı · (\\d+) gün$/u);
-          return m ? { rank: m[1], expiresAt: Number(item.created_at) + Number(m[2]) * 86400000 } : null;
-        }).find(item => item && item.expiresAt > now) || null;
-        const shopierMembership = body.shopierMembership && Number(body.shopierMembership.expiresAt) > now ? body.shopierMembership : null;
-        const activeMembership = [ownMembership, shopierMembership].filter(Boolean).sort((a,b)=>Number(b.expiresAt)-Number(a.expiresAt))[0] || null;
+        const ownMembership = this.ownMembership(steamId);
+        const shopierMembership = body.shopierMembership || null;
+        const latestMembership = [ownMembership, shopierMembership].filter(Boolean).sort((a,b)=>Number(b.purchasedAt)-Number(a.purchasedAt))[0];
+        const activeMembership = latestMembership && Number(latestMembership.expiresAt)>now ? latestMembership : null;
         if (activeMembership) {
           if (activeMembership.rank === rank) return { error: "Bu VIP rütben zaten aktif. Aynı rütbeyi süresi dolmadan tekrar alamazsın.", status: 409, wallet: this.wallet(steamId) };
           if (!body.replaceMembership) return { error: "Aktif VIP üyeliğin var. Farklı rütbeye geçişi onaylamalısın.", status: 409, wallet: this.wallet(steamId) };

@@ -13,7 +13,7 @@ code{color:#9df5ae}
 </head>
 <body><main>
 <h1>KINGTEAM VIP otomasyonu</h1>
-<p>Önce siteye Steam hesabınla giriş yap. Shopier bağlantısını yalnızca KINGTEAM yöneticisi kurabilir.</p>
+<p>Önce siteye Steam hesabınla giriş yap. Shopier bağlantısını yalnızca KINGTEAM yöneticisi kurabilir. <a href="/#admin-integrations" style="color:#f0c45c">Yönetim panelindeki Sunucu bağlantıları bölümünü aç.</a></p>
 <button id="setup">Shopier sipariş bildirimini kur</button>
 <button id="token">Sunucu bağlantı anahtarını göster</button>
 <p id="result">Hazır.</p>
@@ -25,6 +25,7 @@ async function call(path,method){
  try{
   const response=await fetch(path,{method,credentials:"same-origin",headers:{"Accept":"application/json"}});
   const data=await response.json();
+  if(response.status===401||response.status===403){location.assign("/#admin-integrations");return;}
   if(!response.ok) throw new Error(data.error||"İstek başarısız oldu.");
   if(data.token){result.textContent="Sunucu anahtarı (yalnızca senin admin oturumunda görünür):\n"+data.token;}
   else if(data.alreadyConfigured) result.textContent="Shopier bildirimi daha önce kurulmuş.";

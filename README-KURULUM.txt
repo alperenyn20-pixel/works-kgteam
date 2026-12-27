@@ -60,3 +60,10 @@ Bu KV binding mevcut namespace'inize bağlı olmalı. Eksikse /api/ads bu kez 50
 Deploy sonrası kontrol:
 - https://works-kgteam.alperenyn20-dfd.workers.dev/api/ads adresini giriş yapılmış tarayıcıda açınca JSON yanıtı gelmeli.
 - Giriş yapılmamışsa 401 JSON beklenir; 404 olmamalı.
+
+
+Yönetim paneli ve ziyaretçi analizi
+- Mevcut Cloudflare Worker ve KINGTEAM_WALLET_DO binding'i kullanılır. Yeni KV veya Durable Object migration gerekmez.
+- GitHub main dalından dağıtımdan sonra admin Steam hesabı ve ADMIN_PANEL_PASSWORD ile yönetim panelini aç.
+- Ziyaretçi analizi Türkiye saatiyle günlük tekil tarayıcıları ve sayfa açılışlarını gösterir. Kayıt ilk ölçüm ile başlar; eski günler veri yok olarak görünür. Son 365 gün tutulur. Tarayıcı depolaması kapalıysa veya kullanıcı ölçümü kapattıysa ziyaret sayılmaz.
+- Test: Node.js 22.13+ ile npm test. Testler yerel SQLite ve sahte KV kullanır; gerçek Steam, Shopier veya Rust sunucusuna işlem göndermez.

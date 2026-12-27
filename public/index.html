@@ -882,7 +882,7 @@ main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block
   <div class="finder-tabs" role="tablist" aria-label="Arama türü">
     <button type="button" class="finder-tab active" data-finder="players" role="tab" aria-selected="true">👤 Oyuncu Bul</button>
     <button type="button" class="finder-tab" data-finder="clans" role="tab" aria-selected="false">🛡 Klan Ara</button>
-    <button type="button" id="finderFilterToggle" class="finder-action">⚙ Filtrele</button>
+    <button type="button" id="finderFilterToggle" class="finder-action">⚙ Filtrele</button><button type="button" id="finderRefresh" class="finder-action">↻ Yenile</button>
   </div>
   <div class="finder-toolbar">
     <input id="finderSearch" type="search" placeholder="Oyuncu veya klan ara..." aria-label="Oyuncu veya klan ara">
@@ -903,6 +903,8 @@ main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block
       <input id="finderContact" maxlength="70" required placeholder="Discord kullanıcı adı / iletişim">
       <select id="finderFormRegion"><option>Türkiye</option><option>Avrupa</option><option>Global</option></select>
       <select id="finderFormStyle"><option>Farm</option><option>PvP</option><option>Casual</option><option>Raid</option></select>
+      <div id="finderPlayerDetails" class="finder-form-grid wide"><label>Aktiflik<select id="finderFormActivity"><option value="">Belirtme</option><option>Her gün aktif</option><option>Hafta sonu aktif</option><option>Akşamları aktif</option></select></label><label>Yaş aralığı<select id="finderFormAge"><option value="">Belirtme</option><option>16-18</option><option>18-25</option><option>25+</option></select></label><label>Mikrofon<select id="finderFormMic"><option value="">Belirtme</option><option>Var</option><option>Yok</option></select></label></div>
+      <div id="finderClanDetails" class="finder-form-grid wide" hidden><label>Üye sayısı<input id="finderFormMembers" type="number" min="1" max="4" value="1"></label><label>Alım durumu<select id="finderFormRecruiting"><option>Alım açık</option><option>Alım kapalı</option></select></label><label>Minimum Rust saati<input id="finderFormMinHours" type="number" min="0" max="100000" value="0"></label></div>
       <input id="finderDescription" class="wide" maxlength="100" placeholder="Kısa açıklama (isteğe bağlı)">
     </div>
     <div class="finder-form-actions"><button type="submit" class="finder-action primary">İlanı Yayınla</button><button type="button" class="finder-action" id="finderCancel">Vazgeç</button></div>
@@ -929,8 +931,8 @@ main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block
         <div class="finder-expanded-grid">
           <label>Bölge<select id="clanRegion"><option value="">Tüm bölgeler</option><option>Türkiye</option><option>Avrupa</option><option>Global</option></select></label>
           <label>Klan tarzı<select id="clanStyle"><option value="">Tümü</option><option>Farm</option><option>PvP</option><option>Casual</option><option>Raid</option></select></label>
-          <label>Minimum üye sayısı<input id="clanMinMembers" type="number" min="0" max="3" placeholder="En fazla 3"></label>
-          <label>Maksimum üye sayısı<input id="clanMaxMembers" type="number" min="0" placeholder="Örn. 30"></label>
+          <label>Minimum üye sayısı<input id="clanMinMembers" type="number" min="0" max="4" placeholder="En fazla 4"></label>
+          <label>Maksimum üye sayısı<input id="clanMaxMembers" type="number" min="0" max="4" placeholder="En fazla 4"></label>
           <label>Alım durumu<select id="clanRecruiting"><option value="">Fark etmez</option><option>Alım açık</option><option>Alım kapalı</option></select></label>
           <label>Minimum oyuncu saati<input id="clanMinHours" type="number" min="0" placeholder="Örn. 300"></label>
         </div>
@@ -1018,7 +1020,8 @@ main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block
   <a class="footer-discord-mark" href="https://discord.gg/nvjyV834Zg" target="_blank" rel="noopener noreferrer" aria-label="KINGTEAM Discord sunucusuna katıl">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.7 5.3A18.4 18.4 0 0 0 15.2 4l-.6 1.2a16.8 16.8 0 0 0-5.2 0L8.8 4a18.4 18.4 0 0 0-4.5 1.3C1.5 9.5.7 13.6 1.1 17.7a18 18 0 0 0 5.5 2.8l1.2-2a11.7 11.7 0 0 1-1.9-.9l.5-.4a13 13 0 0 0 11.2 0l.5.4a11.7 11.7 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.5-2.8c.5-4.8-.8-8.9-3.2-12.4ZM8.8 14.8c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6.4 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
   </a>
-  <span>KINGTEAM RUST TOPLULUĞU · Canlı sunucu verileri bağlantı bekliyor.</span>
+  <span>KINGTEAM RUST TOPLULUĞU</span>
+  <small class="kt-privacy-note">Ziyaret istatistikleri için anonim tarayıcı anahtarı kullanılır. IP ve Steam kimliği analizde saklanmaz. <button type="button" id="ktAnalyticsOptOut">Ziyaret ölçümünü kapat</button></small>
 </footer>
 
 
@@ -1046,82 +1049,7 @@ function closePlayerProfile(){
 })();
 </script>
 
-<script>
-(async function loadSteamAccount(){
-  const area = document.getElementById('steamArea');
-  if (!area) return;
-  try {
-    const response = await fetch('/api/me', {
-      credentials: 'include', cache: 'no-store'
-    });
-    if (!response.ok) return;
-    const user = await response.json();
-    if (!user.authenticated || !user.steamLinked || !user.steamId) return;
 
-    area.innerHTML = '';
-    const profile = document.createElement('button');
-    profile.className = 'steam-profile';
-    profile.type = 'button';
-    profile.setAttribute('aria-label','Profilimi aç');
-    profile.addEventListener('click', openPlayerProfile);
-    if (user.avatar) {
-      const img = document.createElement('img');
-      img.src = user.avatar;
-      img.alt = 'Steam profil fotoğrafı';
-      profile.appendChild(img);
-    }
-    const name = document.createElement('span');
-    name.textContent = user.name || 'Steam Kullanıcısı';
-    profile.appendChild(name);
-
-    const headerCoin = document.createElement('button');
-    headerCoin.type = 'button';
-    headerCoin.id = 'headerCoinClaim';
-    headerCoin.className = 'header-coin';
-    headerCoin.setAttribute('aria-label', 'KingCoin cüzdanını aç');
-    headerCoin.innerHTML = '<span class="header-coin-symbol">✦</span><span class="header-coin-total"><b id="headerCoinBalance">—</b><small>KINGCOIN</small></span>';
-    area.appendChild(profile);
-    area.appendChild(headerCoin);
-    setTimeout(()=>window.refreshKingTeamWallet?.(),0);
-
-    const accountName=document.getElementById('playerName');
-    const accountSteam=document.getElementById('playerSteamId');
-    const accountAvatar=document.getElementById('playerAvatar');
-    const welcome=document.getElementById('accountWelcome');
-    const note=document.getElementById('accountDataNote');
-    if(accountName) accountName.textContent=user.name || 'Steam Kullanıcısı';
-    if(accountSteam) accountSteam.textContent='Steam ID: '+user.steamId;
-    if(welcome) welcome.textContent='Steam hesabın bağlandı. Oyun istatistikleri sunucu entegrasyonu bekliyor.';
-    if(accountAvatar && user.avatar){
-      accountAvatar.innerHTML='';
-      const avatarImg=document.createElement('img');
-      avatarImg.src=user.avatar;
-      avatarImg.alt='Steam profil fotoğrafı';
-      accountAvatar.appendChild(avatarImg);
-    }
-    if(note) note.textContent='Steam kimliğin doğrulandı. Sıralama, oyun süresi, kill ve KingCoin bakiyesi henüz oyun sunucusu veritabanına bağlı değil.';
-
-    const logout = document.createElement('button');
-    logout.className = 'steam-logout';
-    logout.type = 'button';
-    logout.textContent = 'Çıkış Yap';
-    logout.addEventListener('click', async () => {
-      logout.textContent = 'Çıkış yapılıyor...';
-      logout.disabled = true;
-      try {
-        await fetch('/api/logout', {
-          method: 'GET', credentials: 'include', cache: 'no-store'
-        });
-      } finally {
-        window.location.replace('/');
-      }
-    });
-    area.appendChild(logout);
-  } catch (error) {
-    console.warn('Steam oturumu kontrol edilemedi:', error);
-  }
-})();
-</script>
 
 
 <script>
@@ -1265,6 +1193,7 @@ document.querySelectorAll('.local-form').forEach(form=>{
       if(!response.ok)throw new Error(result.error||'Form gönderilemedi.');
       if(feedback)feedback.textContent=result.discordSent?'Başvurun admin paneline ve Discord ekibine gönderildi.':'Başvurun admin paneline kaydedildi; Discord webhook bağlantısı henüz yapılmadı veya bildirim gönderilemedi.';
       form.reset();
+      const attachmentList=form.querySelector('.attachment-list');if(attachmentList)attachmentList.textContent='İstersen birden fazla dosya seçebilirsin.';
     }catch(error){if(feedback)feedback.textContent=error.message||'Form gönderilemedi. Lütfen tekrar dene.';}
     finally{if(button)button.disabled=false;}
   });
@@ -1285,15 +1214,15 @@ document.querySelectorAll('.local-form').forEach(form=>{
         <div><b id="playerName">Steam hesabı bağlanmadı</b><small id="playerSteamId">Steam ile giriş yaparak profilini bağla</small></div>
       </div>
       <div class="player-stat"><small>Sıralaman</small><b id="playerRank">—</b></div>
-      <div class="player-stat"><small>Oyun Süresi</small><b id="playerHours">—</b></div>
+      <div class="player-stat"><small>Steam Rust Süresi</small><b id="profileRustHours">—</b></div>
       <div class="player-stat"><small>Kill</small><b id="playerKills">—</b></div>
       <div class="player-stat player-vip-stat"><small>Aktif Rütben</small><b id="playerVip">Yok</b><small id="vipDaysRemaining" class="vip-days-remaining">Aktif üyelik yok</small></div>
     </div>
     <section class="kingcoin-shop profile-transactions">
       <div class="transactions-heading"><div><h3>♜ Hesap Hareketleri</h3><p>KingCoin yatırma, bonus ve satın alma geçmişin.</p></div><span class="transactions-live">CÜZDAN</span></div>
       <div class="transaction-stats">
-        <div class="transaction-stat"><small>Toplam Yatırılan</small><b id="coinTotalIn">0</b><span>KCoin</span></div>
-        <div class="transaction-stat"><small>Toplam Harcanan</small><b id="coinTotalOut">0</b><span>KCoin</span></div>
+        <div class="transaction-stat"><small>Son 100 işlemden gelen</small><b id="coinTotalIn">0</b><span>KCoin</span></div>
+        <div class="transaction-stat"><small>Son 100 işlemde harcanan</small><b id="coinTotalOut">0</b><span>KCoin</span></div>
         <div class="transaction-stat"><small>İşlem Sayısı</small><b id="coinTransactionCount">0</b><span>İşlem</span></div>
       </div>
       <div class="coin-history">
@@ -1301,7 +1230,7 @@ document.querySelectorAll('.local-form').forEach(form=>{
         <div class="coin-history-empty" id="coinHistory">Henüz işlem bulunmuyor.</div>
         <button type="button" class="transaction-detail-toggle" id="transactionDetailToggle">Tüm İşlemleri Gör</button>
       </div>
-      <small class="transaction-footnote">KingCoin cüzdanı henüz sunucu hesabına bağlanmadı.</small>
+      <small class="transaction-footnote">Son 100 cüzdan hareketi gösterilir.</small>
     </section>
     <p class="account-data-note" id="accountDataNote">Oyun istatistikleri sunucu bağlantısı bekliyor.</p>
   </section>
@@ -1311,23 +1240,84 @@ document.querySelectorAll('.local-form').forEach(form=>{
 
 
 <script>
-(function(){
- const trigger=document.getElementById('demoProfileOpen');
- const backdrop=document.getElementById('profileBackdrop');
- const close=document.getElementById('profileClose');
- if(!trigger||!backdrop)return;
- trigger.addEventListener('click',function(){
-   backdrop.classList.add('is-open');
-   backdrop.setAttribute('aria-hidden','false');
-   document.body.classList.add('profile-modal-open');
- });
- function hide(){
-   backdrop.classList.remove('is-open');
-   backdrop.setAttribute('aria-hidden','true');
-   document.body.classList.remove('profile-modal-open');
- }
- close?.addEventListener('click',hide);
- backdrop.addEventListener('click',function(e){if(e.target===backdrop)hide();});
+document.getElementById('profileClose').addEventListener('click',closePlayerProfile);
+document.getElementById('profileBackdrop').addEventListener('click',e=>{if(e.target.id==='profileBackdrop')closePlayerProfile();});
+</script>
+<script>
+(async function loadSteamAccount(){
+  const area = document.getElementById('steamArea');
+  if (!area) return;
+  try {
+    const response = await fetch('/api/me', {
+      credentials: 'include', cache: 'no-store'
+    });
+    if (!response.ok) return;
+    const user = await response.json();
+    if (!user.authenticated || !user.steamLinked || !user.steamId) return;
+
+    area.innerHTML = '';
+    const profile = document.createElement('button');
+    profile.className = 'steam-profile';
+    profile.type = 'button';
+    profile.setAttribute('aria-label','Profilimi aç');
+    profile.addEventListener('click',()=>{openPlayerProfile();window.refreshKingTeamWallet?.();});
+    if (user.avatar) {
+      const img = document.createElement('img');
+      img.src = user.avatar;
+      img.alt = 'Steam profil fotoğrafı';
+      profile.appendChild(img);
+    }
+    const name = document.createElement('span');
+    name.textContent = user.name || 'Steam Kullanıcısı';
+    profile.appendChild(name);
+
+    const headerCoin = document.createElement('button');
+    headerCoin.type = 'button';
+    headerCoin.id = 'headerCoinClaim';
+    headerCoin.className = 'header-coin';
+    headerCoin.setAttribute('aria-label', 'KingCoin cüzdanını aç');
+    headerCoin.innerHTML = '<span class="header-coin-symbol">✦</span><span class="header-coin-total"><b id="headerCoinBalance">—</b><small>KINGCOIN</small></span>';
+    area.appendChild(profile);
+    area.appendChild(headerCoin);
+    setTimeout(()=>window.refreshKingTeamWallet?.(),0);
+
+    const accountName=document.getElementById('playerName');
+    const accountSteam=document.getElementById('playerSteamId');
+    const accountAvatar=document.getElementById('playerAvatar');
+    const welcome=document.getElementById('accountWelcome');
+    const note=document.getElementById('accountDataNote');
+    if(accountName) accountName.textContent=user.name || 'Steam Kullanıcısı';
+    if(accountSteam) accountSteam.textContent='Steam ID: '+user.steamId;
+    document.getElementById('profileRustHours').textContent=user.rustHours==null?'Gizli / bilinmiyor':user.rustHours.toLocaleString('tr-TR')+' sa.';
+    if(welcome) welcome.textContent='Steam hesabın bağlandı. Oyun istatistikleri sunucu entegrasyonu bekliyor.';
+    if(accountAvatar && user.avatar){
+      accountAvatar.innerHTML='';
+      const avatarImg=document.createElement('img');
+      avatarImg.src=user.avatar;
+      avatarImg.alt='Steam profil fotoğrafı';
+      accountAvatar.appendChild(avatarImg);
+    }
+    if(note) note.textContent='Kişisel sunucu sıralaması ve kill bilgisi için Rust hesabı eşleştirmesi gerekiyor.';
+
+    const logout = document.createElement('button');
+    logout.className = 'steam-logout';
+    logout.type = 'button';
+    logout.textContent = 'Çıkış Yap';
+    logout.addEventListener('click', async () => {
+      logout.textContent = 'Çıkış yapılıyor...';
+      logout.disabled = true;
+      try {
+        await fetch('/api/logout', {
+          method: 'GET', credentials: 'include', cache: 'no-store'
+        });
+      } finally {
+        window.location.replace('/');
+      }
+    });
+    area.appendChild(logout);
+  } catch (error) {
+    console.warn('Steam oturumu kontrol edilemedi:', error);
+  }
 })();
 </script>
 <div class="community-modal-backdrop" id="communityModalBackdrop" aria-hidden="true">
@@ -1576,7 +1566,7 @@ async function continueVipPayment(){
 }
 function markVipCoinPurchaseSuccess(){
  const button=document.getElementById('vipPaymentContinue');
- if(button&&selectedVipPaymentMethod()==='kingcoin'){button.textContent='✓ VIP AKTİF';button.disabled=true;}
+ if(button&&selectedVipPaymentMethod()==='kingcoin'){button.textContent='✓ AKTARIM KUYRUĞUNDA';button.disabled=true;}
 }
 function openVipDetail(rank){
  window.currentKingTeamVipRank=rank;
@@ -1973,7 +1963,7 @@ async function purchaseKingTeamVip(){
 <script>
 /* Cüzdan yüklenene kadar bakiye alanları başlangıç değeri gösterir. */
 (function(){
-  const demoBalance='0';
+  const demoBalance='—';
   const header=document.getElementById('headerCoinBalance');
   const profile=document.getElementById('coinBalance');
   if(header) header.textContent=demoBalance;
@@ -2109,7 +2099,7 @@ async function purchaseKingTeamVip(){
   if(!badge)return;
   function syncVipBadge(value){
     const raw=String(value||'').trim().toLocaleUpperCase('tr-TR');
-    const normalized=raw.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+    const normalized=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     const none=!raw || /^(YOK|—|-|VIP YOK|YOKTUR)$/.test(raw);
     badge.hidden=none;
     badge.classList.remove('rank-er','rank-yuzbasi','rank-orgeneral');
@@ -2462,13 +2452,8 @@ header .nav>nav>a:hover{
     const key=link.getAttribute('href').slice(1);
     if(key==='my-account'){
       event.preventDefault();
-      const profile=document.getElementById('profileBackdrop');
-      if(profile){
-        profile.classList.add('is-open');
-        profile.setAttribute('aria-hidden','false');
-        document.body.classList.add('profile-modal-open');
-      }
       document.getElementById('drawerClose')?.click();
+      window.kingTeamRequireSteam().then(ok=>{if(ok){openPlayerProfile();window.refreshKingTeamWallet?.();}else location.assign('/api/auth/steam?return=%2F');});
       return;
     }
     if(key==='wipe'){
@@ -2536,12 +2521,13 @@ header .nav>nav>a:hover{
       if(!me.ok)return;
       const user=await me.json();
       currentSteamId=user.steamId||'';
-      if(currentSteamId)render();
+      if(currentSteamId){render();loadInvites();}
     }catch(err){console.warn('Steam oturumu okunamadı.',err);}
   }
   let adsLoading=false,adsRequest=0;
   async function loadSharedAds(){
     const request=++adsRequest;
+    $('finderRefresh').disabled=true;
     adsLoading=true;
     render();
     try{
@@ -2553,22 +2539,23 @@ header .nav>nav>a:hover{
       own={players:Array.isArray(d.ads?.players)?d.ads.players:[],clans:Array.isArray(d.ads?.clans)?d.ads.clans:[]};
     }catch(err){if(request!==adsRequest)return;finderLoadError=err.message||'İlanlar yüklenemedi.';console.warn('Ortak ilanlar yüklenemedi. KV bağlantısını ve /api/ads yanıtını kontrol et.',err);}
     adsLoading=false;
+    $('finderRefresh').disabled=false;
     render();
   }
-  const all=()=>[...(type==='players'?seedPlayers:seedClans),...(own[type]||[])].filter(x=>type!=='clans'||Number(x.members||1)<4);
+  const all=()=>[...(type==='players'?seedPlayers:seedClans),...(own[type]||[])];
   function render(){
     const q=($('finderSearch')?.value||'').trim().toLocaleLowerCase('tr-TR');
     const region=$('finderRegion')?.value||'',style=$('finderStyle')?.value||'';
     const playerMode=type==='players';
-    const fRegion=$(playerMode?'playerRegion':'clanRegion')?.value||'';
-    const fStyle=$(playerMode?'playerStyle':'clanStyle')?.value||'';
+    
     const results=all().filter(x=>{
       if(q&&!(x.name+' '+x.desc+' '+x.contact).toLocaleLowerCase('tr-TR').includes(q))return false;
       if(region&&x.region!==region)return false;if(style&&x.style!==style)return false;
-      if(fRegion&&x.region!==fRegion)return false;if(fStyle&&x.style!==fStyle)return false;
+      
       if(playerMode){
         const hours=Number($('playerHours')?.value||0);
-        if(hours&&Number(x.hours||0)<hours)return false;
+        if(hours&&(!Number.isFinite(x.rustHours)||Number(x.rustHours)<hours))return false;
+        const activity=$('playerActivity')?.value||'';if(activity&&x.activity!==activity)return false;
         const age=$('playerAge')?.value||'';if(age&&x.age!==age)return false;
         const mic=$('playerMic')?.value||'';if(mic&&x.mic!==mic)return false;
       }else{
@@ -2596,7 +2583,9 @@ header .nav>nav>a:hover{
       const invite=document.createElement('button');invite.type='button';invite.className='finder-invite-button';
       invite.textContent=type==='players'?'Klana Davet Et':'Klana Katılma Daveti Gönder';
       invite.addEventListener('click',()=>openInvite(x,type));
-      actions.append(invite);if(x.ownerId&&currentSteamId&&x.ownerId===currentSteamId){const remove=document.createElement('button');remove.type='button';remove.className='finder-remove-own';remove.textContent='İlanımı Kaldır';remove.addEventListener('click',async()=>{const ok=await showKingteamRemoveConfirm();if(!ok)return;try{const r=await fetch('/api/ads',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,id:x.id})});const d=await readApiJson(r,'İlan silme');own[type]=(own[type]||[]).filter(o=>o.id!==x.id);render();}catch(err){alert(err.message);}});actions.append(remove);}card.append(info,actions);host.append(card);
+      invite.disabled=x.ownerId===currentSteamId||type==='clans'&&(Number(x.members)>=4||x.recruiting==='Alım kapalı');
+      const detail=document.createElement('button');detail.type='button';detail.className='finder-action';detail.textContent='Profili Gör';detail.addEventListener('click',()=>showFinderProfile(x,type));actions.append(detail);
+      actions.append(invite);if(x.ownerId&&currentSteamId&&x.ownerId===currentSteamId){const remove=document.createElement('button');remove.type='button';remove.className='finder-remove-own';remove.textContent='İlanımı Kaldır';remove.addEventListener('click',async()=>{const itemType=type;const ok=await showKingteamRemoveConfirm();if(!ok)return;try{const r=await fetch('/api/ads',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:itemType,id:x.id})});const d=await readApiJson(r,'İlan silme');adsRequest++;adsLoading=false;$('finderRefresh').disabled=false;own[itemType]=(own[itemType]||[]).filter(o=>o.id!==x.id);render();}catch(err){alert(err.message);}});actions.append(remove);}card.append(info,actions);host.append(card);
     });
     $('finderEmpty').hidden=results.length>0;
     if(!results.length&&adsLoading){$('finderEmpty').textContent='İlanlar yükleniyor…';return;}
@@ -2607,52 +2596,61 @@ header .nav>nav>a:hover{
     document.querySelectorAll('.finder-tab').forEach(b=>{const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});
     $('finderSearch').placeholder=type==='players'?'Oyuncu ara...':'Klan ara...';
     $('finderCreatePlayer').hidden=type!=='players';$('finderCreateClan').hidden=type!=='clans';
-    $('finderCreateForm').hidden=true;render();
+    $('finderCreateForm').hidden=true;$('finderSteamProfile').hidden=true;render();
   }));
-  $('clanMinMembers')?.addEventListener('input',()=>{const el=$('clanMinMembers');if(Number(el.value)>3)el.value='3';render();});
+  $('clanMinMembers')?.addEventListener('input',()=>{const el=$('clanMinMembers');if(Number(el.value)>4)el.value='4';render();});
   ['finderSearch','finderRegion','finderStyle'].forEach(id=>$(id)?.addEventListener(id==='finderSearch'?'input':'change',render));
   function openForm(which){
     type=which;
+    $('finderPlayerDetails').hidden=type!=='players';$('finderClanDetails').hidden=type!=='clans';
     document.querySelectorAll('.finder-tab').forEach(b=>{const active=b.dataset.finder===type;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));});
     $('finderCreatePlayer').hidden=type!=='players';$('finderCreateClan').hidden=type!=='clans';
     $('finderFormTitle').textContent=type==='players'?'Oyuncu İlanı Oluştur':'Klan İlanı Oluştur';
     $('finderCreateForm').hidden=false;$('finderName').placeholder=type==='players'?'Steam oyuncu adın':'Klan adı';$('finderName').readOnly=type==='players';$('finderName').value='';
     const profileBox=$('finderSteamProfile');
+    $('finderCreateForm').querySelector('button[type=submit]').disabled=true;
     if(profileBox){profileBox.hidden=false;profileBox.innerHTML='<div class="steam-profile-loading">Steam profili kontrol ediliyor…</div>';}
     fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(u=>{
-      if(!profileBox)return;
-      if(!u.authenticated||!u.steamLinked||!u.steamId){profileBox.innerHTML='<b>Steam profili gerekli</b><p>İlan oluşturmak için önce Steam hesabını bağla.</p><a href="/api/auth/steam?return=%2F%23finder">Steam ile giriş yap</a>'; $('finderCreateForm').querySelector('button[type="submit"]')?.setAttribute('disabled','disabled');}
+      if(!profileBox||$('finderCreateForm').hidden||type!==which)return;
+      if(!u.authenticated||!u.steamLinked||!u.steamId){profileBox.innerHTML='<b>Steam profili gerekli</b><p>İlan oluşturmak için önce Steam hesabını bağla.</p><a href="/api/auth/steam?return=%2F%23clan-player-finder">Steam ile giriş yap</a>'; $('finderCreateForm').querySelector('button[type="submit"]')?.setAttribute('disabled','disabled');}
       else{profileBox.innerHTML='<img src="'+(u.avatar||'')+'" alt=""><div><b>'+String(u.name||'Steam Oyuncusu').replace(/[<>&"]/g,'')+'</b><small>Steam ID: '+u.steamId+'</small><small>Rust oynama süresi: '+(u.rustHours==null?'Gizli veya alınamadı':u.rustHours+' saat')+'</small></div>'; $('finderCreateForm').querySelector('button[type="submit"]')?.removeAttribute('disabled');if(type==='players'){$('finderName').value=u.name||'Steam Oyuncusu';$('finderName').readOnly=true;$('finderName').title='Oyuncu adı Steam profilinden alınır.';}else{$('finderName').readOnly=false;}}
     }).catch(()=>{if(profileBox)profileBox.textContent='Steam profili doğrulanamadı.';});
     $('finderName').focus();render();
   }
   $('finderCreatePlayer')?.addEventListener('click',()=>openForm('players'));
   $('finderCreateClan')?.addEventListener('click',()=>openForm('clans'));
-  $('finderCancel')?.addEventListener('click',()=>$('finderCreateForm').hidden=true);
+  $('finderCancel')?.addEventListener('click',()=>{$('finderCreateForm').hidden=true;$('finderSteamProfile').hidden=true;});
   $('finderCreateForm')?.addEventListener('submit',async e=>{
     e.preventDefault();
+    const submit=e.currentTarget.querySelector('button[type=submit]');if(submit.disabled)return;submit.disabled=true;
+    const savingType=type;try{
     let authCheck;try{authCheck=await fetch('/api/me',{cache:'no-store'}).then(r=>r.json());}catch(e){}
     if(!authCheck?.authenticated||!authCheck?.steamLinked||!authCheck?.steamId){alert('İlan oluşturmak için Steam profiliyle giriş yapmalısın.');return;}
-    const item={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name:type==='players'?(authCheck.name||'Steam Oyuncusu'):$('finderName').value.trim(),contact:$('finderContact').value.trim(),region:$('finderFormRegion').value,style:$('finderFormStyle').value,desc:$('finderDescription').value.trim()||'Yeni ilan'};
+    const item={id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),name:savingType==='players'?(authCheck.name||'Steam Oyuncusu'):$('finderName').value.trim(),contact:$('finderContact').value.trim(),region:$('finderFormRegion').value,style:$('finderFormStyle').value,desc:$('finderDescription').value.trim()||'Yeni ilan'};
     if(!item.name||!item.contact)return;
-    if(type==='clans'){
-      item.members=1;item.maxMembers=4;item.recruiting='Alım açık';
+    if(savingType==='clans'){
+      item.members=Number($('finderFormMembers').value);item.maxMembers=4;item.recruiting=$('finderFormRecruiting').value;item.minHours=Number($('finderFormMinHours').value);
+    }else{item.activity=$('finderFormActivity').value;item.age=$('finderFormAge').value;item.mic=$('finderFormMic').value;
     }
     try{
-      const response=await fetch('/api/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type,item})});
+      const response=await fetch('/api/ads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:savingType,item})});
       const saved=await readApiJson(response,'İlan kaydı');
       if(!saved.item)throw new Error('Sunucu ilanı kaydettiğini doğrulamadı. KV bağlantısını kontrol et.');
-      own[type]=own[type]||[];own[type].unshift(saved.item||item);
-      await loadSharedAds();
+      adsRequest++;adsLoading=false;$('finderRefresh').disabled=false;
+      for(const category of ['players','clans'])own[category]=(own[category]||[]).filter(row=>row.ownerId!==authCheck.steamId);
+      own[savingType].unshift(saved.item);
+      ktToast('İlanın yayınlandı.','success');
     }catch(err){alert(err.message||'İlan kaydedilemedi. Cloudflare Worker ve KV bağlantısını kontrol et.');return;}
-    $('finderCreateForm').reset();$('finderCreateForm').hidden=true;
+    $('finderCreateForm').reset();$('finderCreateForm').hidden=true;$('finderSteamProfile').hidden=true;
     $('finderSearch').value='';$('finderRegion').value='';$('finderStyle').value='';
     render();
+    }finally{submit.disabled=false;}
   });
   $('finderCreateClan').hidden=true;
   let inboxInvites=[];
   async function loadInvites(){
-    try{const r=await fetch('/api/invites',{cache:'no-store'});if(!r.ok)return;const d=await r.json();inboxInvites=Array.isArray(d.invites)?d.invites:[];renderInbox();}catch(e){console.warn('Davetler yüklenemedi',e);}
+    if(!currentSteamId){$('finderInboxList').textContent='Davetlerini görmek için Steam ile giriş yap.';return;}
+    try{const r=await fetch('/api/invites',{cache:'no-store'});if(r.status===401){$('finderInboxList').textContent='Davetlerini görmek için Steam ile giriş yap.';return;}if(!r.ok)throw Error('Davetler alınamadı.');const d=await r.json();inboxInvites=Array.isArray(d.invites)?d.invites:[];renderInbox();}catch(e){$('finderInboxList').textContent='Davetler yüklenemedi. Yeniden açarak tekrar dene.';console.warn('Davetler yüklenemedi',e);}
   }
   async function updateInvite(invite,status){
     try{const r=await fetch('/api/invites',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:invite.id,status})});const d=await readApiJson(r,'Davet işlemi');invite.status=d.invite?.status||status;invite.read=true;renderInbox();}
@@ -2684,7 +2682,7 @@ header .nav>nav>a:hover{
     if(!target.ownerId){alert('Bu eski/örnek ilanda davet gönderilecek Steam hesabı bağlı değil.');return;}
     if(target.ownerId===currentSteamId){alert('Kendi ilanına davet gönderemezsin.');return;}
     if(kind==='clans'&&currentPlayerHasClan){alert('Zaten bir klanın var. Başka bir klana katılma daveti gönderemezsin.');return;}
-    if(kind==='clans'&&Number(target.members||1)>=4){alert('Bu klan 4 kişilik kapasitesini doldurmuş.');return;}
+    if(kind==='clans'&&(Number(target.members||1)>=4||target.recruiting==='Alım kapalı')){alert('Bu klan 4 kişilik kapasitesini doldurmuş.');return;}
     selectedInviteTarget=target;
     $('finderInviteRecipient').value=target.name;
     $('finderInviteTitle').textContent=kind==='players'?'Oyuncuyu Klanına Davet Et':'Klana Katılma Daveti Gönder';
@@ -2695,19 +2693,19 @@ header .nav>nav>a:hover{
   $('finderInviteForm')?.addEventListener('submit',async e=>{
     e.preventDefault();
     const message=$('finderInviteMessage').value.trim();
-    if(!selectedInviteTarget?.ownerId)return;
+    const submit=e.currentTarget.querySelector('button[type=submit]');if(!selectedInviteTarget?.ownerId||submit.disabled)return;submit.disabled=true;
     try{
       const r=await fetch('/api/invites',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({targetSteamId:selectedInviteTarget.ownerId,message})});
       await readApiJson(r,'Davet gönderme');
       $('finderInviteModal').hidden=true;
       ktToast('Davet başarıyla gönderildi! Karşı tarafın bildirim kutusunda görünecek.','success');
-    }catch(err){alert(err.message||'Davet gönderilemedi.');}
+    }catch(err){alert(err.message||'Davet gönderilemedi.');}finally{submit.disabled=false;}
   });
   const closeInvite=()=>{$('finderInviteModal').hidden=true;};
   $('finderInviteClose')?.addEventListener('click',closeInvite);$('finderInviteCancel')?.addEventListener('click',closeInvite);
   $('finderInviteModal')?.addEventListener('click',e=>{if(e.target.id==='finderInviteModal')closeInvite();});
   $('finderInboxToggle')?.addEventListener('click',()=>{const panel=$('finderInboxPanel');panel.hidden=!panel.hidden;if(!panel.hidden)loadInvites();});
-  loadInvites();setInterval(loadInvites,15000);
+  setInterval(()=>{if(currentSteamId&&!document.hidden)loadInvites();},15000);
   let selectedProfile=null;
   function showFinderProfile(item,kind){
     selectedProfile={item,kind};
@@ -2760,6 +2758,15 @@ header .nav>nav>a:hover{
     $('finderExpanded').hidden=true;$('finderFilterToggle')?.classList.remove('active');
     $('finderFilterToggle').textContent=isPlayers?'⚙ Oyuncu Filtreleri':'⚙ Klan Filtreleri';
   }));
+  window.refreshKingTeamAds=loadSharedAds;
+  $('finderRefresh').addEventListener('click',loadSharedAds);
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    if(!$('finderInviteModal').hidden){closeInvite();return;}
+    if(!$('finderProfileModal').hidden){$('finderProfileModal').hidden=true;return;}
+    if(!$('finderExpanded').hidden){$('finderExpandClose').click();return;}
+    if($('clan-player-finder').classList.contains('finder-fullscreen'))$('finderExpandOpen').click();
+  });
   loadSharedAds();
   loadFinderOwner();
   renderInbox();
@@ -2801,7 +2808,7 @@ header .nav>nav>a:hover{
   const fmt=n=>Number(n||0).toLocaleString('tr-TR');
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
   function render(){
-    const balance=state.loading?'—':(state.balance===null?'Giriş yap':fmt(state.balance));
+    const balance=state.loading?'—':(walletError?'Bağlantı hatası':state.balance===null?'Giriş yap':fmt(state.balance));
     set('headerCoinBalance',balance);set('coinBalance',balance);
     set('coinTotalIn',fmt(state.history.reduce((s,x)=>s+Math.max(0,Number(x.delta)||0),0)));
     set('coinTotalOut',fmt(state.history.reduce((s,x)=>s+Math.max(0,-(Number(x.delta)||0)),0)));
@@ -2810,6 +2817,7 @@ header .nav>nav>a:hover{
     if(history){
       history.innerHTML='';
       if(state.loading)history.textContent='Cüzdan yükleniyor...';
+      else if(walletError)history.textContent='Cüzdan yüklenemedi. Tekrar açarak deneyebilirsin.';
       else if(state.balance===null)history.textContent='Gerçek cüzdanı görmek için Steam ile giriş yap.';
       else if(!state.history.length)history.textContent='Henüz işlem bulunmuyor.';
       else (state.showAll?state.history:state.history.slice(0,3)).forEach(item=>{
@@ -2853,7 +2861,7 @@ header .nav>nav>a:hover{
       const alreadyActive=!!state.membership&&state.membership.rank===button.dataset.rank&&Number(state.membership.expiresAt)>Date.now();
       const canPurchase=enough&&!alreadyActive;
       button.classList.toggle('is-affordable',canPurchase);
-      button.disabled=state.loading||state.balance===null||!canPurchase;
+      button.disabled=state.loading||walletError||(state.balance!==null&&!canPurchase);
       button.setAttribute('aria-disabled',String(!canPurchase));
       button.title=alreadyActive?'Bu üyelik zaten aktif':(enough?'Bakiyen yeterli · '+fmt(cost)+' KCoin':'Gerekli bakiye: '+fmt(cost)+' KCoin');
       button.textContent=alreadyActive?'MEVCUT ÜYELİK':(state.balance===null&&!state.loading?'STEAM İLE GİRİŞ':(enough?'✦ COIN İLE AL':'BAKİYE YETERSİZ'));
@@ -2882,28 +2890,34 @@ header .nav>nav>a:hover{
     const modal=document.getElementById('vipDetailBackdrop');
     return document.getElementById(modal?.classList.contains('is-open')?'vipCoinPurchaseFeedback':'coinPurchaseFeedback');
   };
+  let purchasingVip=false;
   window.purchaseVipWithCoins=async function(rank,alreadyConfirmed=false){
+    if(purchasingVip)return;
+    purchasingVip=true;
+    try{
+    const confirmedSwitch=!!state.membership&&Number(state.membership.expiresAt)>Date.now()&&state.membership.rank!==rank;
     if(!alreadyConfirmed&&!(await window.confirmVipRankSwitch?.(rank)))return;
     const loggedIn=await window.kingTeamRequireSteam?.();
     if(!loggedIn){window.kingTeamVipLoginPrompt?.();return;}
-    if(state.balance===null&&!await loadWallet()){window.kingTeamVipLoginPrompt?.();return;}
+    if(state.balance===null&&!await loadWallet()){const feedback=window.kingTeamCoinFeedback();if(feedback)feedback.textContent='Cüzdan yüklenemedi. Bağlantını kontrol et.';return;}
     const feedback=window.kingTeamCoinFeedback();
     const button=document.getElementById('vipPaymentContinue');
     if(button){button.disabled=true;button.textContent='İŞLENİYOR...';}
     try{
-      const response=await fetch('/api/wallet/vip-purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank,requestId:crypto.randomUUID(),replaceMembership:!!alreadyConfirmed})});
+      const response=await fetch('/api/wallet/vip-purchase',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank,requestId:crypto.randomUUID(),replaceMembership:!!alreadyConfirmed||confirmedSwitch})});
       const data=await response.json().catch(()=>({}));
       if(data.wallet){state.balance=Number(data.wallet.balance)||0;state.history=Array.isArray(data.wallet.history)?data.wallet.history:[];state.membership=data.wallet.membership||null;state.canClaimToday=!!data.wallet.canClaimToday;state.loading=false;render();}
       if(!response.ok)throw new Error(data.error||'Satın alma tamamlanamadı.');
       if(feedback)feedback.textContent=rank+' VIP için KingCoin harcandı. VIP, Rust sunucusuna aktarım kuyruğuna alındı.';
       const note=document.querySelector('.vip-detail-note');if(note)note.textContent='Ödeme alındı. VIP Rust sunucusuna aktarılıyor.';
       if(button){button.textContent='✓ SUNUCUYA AKTARILIYOR';button.disabled=true;}
-      window.setKingTeamVipRank?.(rank);window.markVipCoinPurchaseSuccess?.();
+      window.markVipCoinPurchaseSuccess?.();
     }catch(error){
       if(feedback)feedback.textContent=error.message;
       await loadWallet();
       if(button)button.disabled=false;
     }
+    }finally{purchasingVip=false;render();}
   };
   document.getElementById('transactionDetailToggle')?.addEventListener('click',event=>{
     state.showAll=!state.showAll;
@@ -3083,6 +3097,7 @@ header .nav>nav>a:hover{
       if(data.wallet){
         state.balance=Number(data.wallet.balance)||0;
         state.history=Array.isArray(data.wallet.history)?data.wallet.history:state.history;
+        state.membership=data.wallet.membership||null;
       }
     }catch(error){
       claimError=error instanceof SyntaxError?'Ödül yanıtı okunamadı. Cüzdanını kontrol et.':error.message;
@@ -3120,47 +3135,8 @@ function showKingteamRemoveConfirm(){return new Promise(resolve=>{const modal=do
 #kcoinModalBackdrop .daily-wheel-wrap{display:grid!important;visibility:visible!important;opacity:1!important;min-height:174px!important}
 #kcoinModalBackdrop .kt-reel-window,#kcoinModalBackdrop #dailyCoinWheel{display:block!important;visibility:visible!important;opacity:1!important}
 </style>
-<script id="kingteam-promo-and-admin-login">
-(()=>{
- const backdrop=document.getElementById('promoEntryBackdrop');
- const code=document.getElementById('kingCoinPromoCode'),redeem=document.getElementById('kingCoinPromoRedeem'),feedback=document.getElementById('kingCoinPromoFeedback');
- const openPromo=()=>{if(!backdrop)return;backdrop.classList.add('open');backdrop.style.display='flex';backdrop.setAttribute('aria-hidden','false');document.body.classList.add('promo-entry-open');document.getElementById('drawerClose')?.click();setTimeout(()=>code?.focus(),0);};
- document.addEventListener('click',event=>{if(event.target.closest('#drawerPromoOpen')){event.preventDefault();event.stopPropagation();openPromo();}});
- const closePromo=()=>{if(!backdrop)return;backdrop.classList.remove('open');backdrop.style.display='none';backdrop.setAttribute('aria-hidden','true');document.body.classList.remove('promo-entry-open');};
- document.getElementById('promoEntryClose')?.addEventListener('click',closePromo);
- backdrop?.addEventListener('click',e=>{if(e.target===backdrop)closePromo();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape')closePromo();});
- redeem?.addEventListener('click',async()=>{
-   const value=(code?.value||'').trim();if(!value){if(feedback)feedback.textContent='Promosyon kodunu yaz.';return;}
-   redeem.disabled=true;if(feedback)feedback.textContent='Kod doğrulanıyor…';
-   try{
-     const r=await fetch('/api/wallet/promo-redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:value})}),d=await r.json();
-     if(!r.ok)throw Error(d.error||'Kod kullanılamadı.');
-     if(feedback)feedback.textContent=d.reward?.type==='vip'?`${d.reward.days} günlük ${d.reward.rank} VIP kodu Rust sunucusuna gönderildi.`:(Number(d.amount)||0).toLocaleString('tr-TR')+' KingCoin eklendi.';if(code)code.value='';
-     await window.refreshKingTeamWallet?.();
-   }catch(e){if(feedback)feedback.textContent=e.message;}
-   finally{redeem.disabled=false;}
- });
- const host=document.getElementById('ktAdminVisitors'),search=document.getElementById('ktAdminVisitorSearch'),range=document.getElementById('ktAdminVisitorRange');
- let events=[];
- const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- function render(){
-   if(!host)return;
-   const q=(search?.value||'').trim().toLocaleLowerCase('tr-TR'),days=range?.value||'all',cutoff=days==='all'?0:Date.now()-Number(days)*86400000;
-   const rows=events.filter(x=>(!cutoff||Number(x.createdAt)>=cutoff)&&[x.name,x.steamId].join(' ').toLocaleLowerCase('tr-TR').includes(q));
-   host.innerHTML=rows.length?rows.map(x=>'<div class="kt-admin-row"><div class="meta"><b>'+esc(x.name)+'</b><small>Steam ID: '+esc(x.steamId)+' · '+esc(new Date(Number(x.createdAt)).toLocaleString('tr-TR'))+'</small></div></div>').join(''):'<div class="kt-admin-empty">Filtreye uyan Steam girişi yok.</div>';
- }
- async function load(){
-   if(!host)return;host.textContent='Yükleniyor…';
-   try{const r=await fetch('/api/admin/visitors',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Kayıtlar alınamadı.');events=Array.isArray(d.events)?d.events:[];render();}
-   catch(e){host.textContent=e.message;}
- }
- document.getElementById('ktAdminButton')?.addEventListener('click',load);
- document.getElementById('ktAdminVisitorRefresh')?.addEventListener('click',load);
- search?.addEventListener('input',render);range?.addEventListener('change',render);
-})();
-</script>
-<div class="promo-entry-backdrop" id="promoEntryBackdrop" aria-hidden="true"><section class="promo-entry-card" role="dialog" aria-modal="true" aria-labelledby="promoEntryTitle"><button type="button" id="promoEntryClose" aria-label="Kapat">×</button><h2 id="promoEntryTitle">🎟 Promosyon Kodu</h2><p>Kodunu gir, KingCoin bakiyene ekle.</p><input id="kingCoinPromoCode" autocomplete="off" placeholder="Promosyon kodu"><button type="button" id="kingCoinPromoRedeem">Kodu Kullan</button><small id="kingCoinPromoFeedback" aria-live="polite"></small></section></div>
+
+<div class="promo-entry-backdrop" id="promoEntryBackdrop" aria-hidden="true"><section class="promo-entry-card" role="dialog" aria-modal="true" aria-labelledby="promoEntryTitle"><button type="button" id="promoEntryClose" aria-label="Kapat">×</button><h2 id="promoEntryTitle">🎟 Promosyon Kodu</h2><p>KingCoin veya VIP promosyon kodunu kullan.</p><input id="kingCoinPromoCode" autocomplete="off" placeholder="Promosyon kodu"><button type="button" id="kingCoinPromoRedeem">Kodu Kullan</button><small id="kingCoinPromoFeedback" aria-live="polite"></small></section></div>
 <style>
 .drawer-action{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:12px 14px;font:inherit;cursor:pointer}
 .drawer-action:hover{background:#ffffff0d}
@@ -3176,37 +3152,7 @@ function showKingteamRemoveConfirm(){return new Promise(resolve=>{const modal=do
 
 
 <style>
-.profile-modal .account-dash-grid{grid-template-columns:minmax(170px,2f
-
-<script id="kingteam-pre-server-modal-fix">
-(function(){
-  const backdrop=document.getElementById('profileBackdrop');
-  const close=document.getElementById('profileClose');
-  function hideProfile(){
-    if(!backdrop) return;
-    backdrop.classList.remove('is-open');
-    backdrop.setAttribute('aria-hidden','true');
-    document.body.classList.remove('profile-modal-open');
-  }
-  // Capture aşamasında dinle: önceki/çakışan handler'lar kapatmayı engellemesin.
-  close?.addEventListener('click',function(e){
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    hideProfile();
-  },true);
-  backdrop?.addEventListener('click',function(e){
-    if(e.target===backdrop) hideProfile();
-  },true);
-  document.addEventListener('keydown',function(e){
-    if(e.key==='Escape' && backdrop?.classList.contains('is-open')) hideProfile();
-  },true);
-  const welcome=document.getElementById('accountWelcome');
-  if(welcome) welcome.textContent='Steam hesabın bağlandı. Rust sunucusu henüz aktif değil; oyun istatistikleri daha sonra gösterilecek.';
-  const note=document.getElementById('accountDataNote');
-  if(note) note.textContent='';
-})();
-</script>
-
-r) repeat(4,minmax(0,1fr))}
+.profile-modal .account-dash-grid{grid-template-columns:minmax(170px,2fr) repeat(4,minmax(0,1fr))}
 .profile-modal .player-card,.profile-modal .player-stat{min-width:0;box-sizing:border-box}
 .profile-modal .player-stat{align-items:flex-start;flex-direction:column;justify-content:center;gap:5px}
 .profile-modal #playerVip{display:block;max-width:100%;font-size:clamp(10px,1.45vw,13px);line-height:1.15;letter-spacing:-.35px;white-space:normal;overflow-wrap:normal;word-break:normal}
@@ -3242,151 +3188,83 @@ r) repeat(4,minmax(0,1fr))}
 .finder-steam-profile a{color:#ffcf68;font-weight:900}
 </style>
 
-<script id="kingteam-modal-close-repair">
-(function(){
- document.addEventListener('click',function(e){
-   const el=e.target.closest('[data-modal-close],[data-close-modal],.modal-close,.close-modal,.kcoin-modal-close,.profile-close');
-   if(!el)return;
-   const selector=el.getAttribute('data-modal-close')||el.getAttribute('data-close-modal');
-   const node=selector?document.querySelector(selector):el.closest('.modal-backdrop')||el.closest('[role="dialog"]')?.parentElement;
-   if(node){node.classList.remove('is-open','show','active');node.hidden=true;node.setAttribute('aria-hidden','true');document.body.classList.remove('profile-modal-open','kcoin-modal-open');}
- },true);
- document.addEventListener('keydown',function(e){
-   if(e.key!=='Escape')return;
-   document.querySelectorAll('.modal-backdrop.is-open,.modal-backdrop.show,[role="dialog"].is-open').forEach(node=>{
-     node.classList.remove('is-open','show','active');node.hidden=true;node.setAttribute('aria-hidden','true');
-   });
-   document.body.classList.remove('profile-modal-open','kcoin-modal-open');
- },true);
-})();
-</script>
 
-<style id="kingteam-admin-panel-style">
-#ktAdminButton{display:none;border:1px solid #e0ad4e;background:linear-gradient(135deg,#493313,#171009);color:#ffdc91;border-radius:9px;padding:9px 12px;font-weight:900;cursor:pointer;white-space:nowrap;order:99;flex:0 0 auto}#ktToastHost{position:fixed;right:20px;top:88px;z-index:100100;display:grid;gap:9px;pointer-events:none}.kt-toast{max-width:min(390px,calc(100vw - 32px));padding:13px 16px;border:1px solid #9d7839;border-radius:10px;background:linear-gradient(145deg,#1b211f,#0b1112);color:#f7e7c5;box-shadow:0 12px 35px #000b;font-size:13px;font-weight:800;opacity:0;transform:translateY(-8px);transition:.22s ease}.kt-toast.show{opacity:1;transform:translateY(0)}.kt-toast.success{border-color:#4e9c69}.kt-toast.error{border-color:#b94e45}
-#ktAdminOverlay{display:none;position:fixed;inset:0;z-index:99999;background:#000d;backdrop-filter:blur(7px);padding:18px;overflow:auto}#ktAdminOverlay.open{display:block}.kt-admin-box{max-width:980px;margin:4vh auto;background:#11151a;border:1px solid #b88c3d;border-radius:16px;padding:20px;color:#f5ead4;box-shadow:0 25px 90px #000}.kt-admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #594522;padding-bottom:14px}.kt-admin-head h2{margin:0;color:#ffcf69}.kt-admin-close,.kt-admin-delete{border:1px solid #785b2c;background:#241b10;color:#ffe0a0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:800}.kt-admin-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #333;flex-wrap:wrap}.kt-admin-row img{width:42px;height:42px;object-fit:cover;border-radius:50%}.kt-admin-row .meta{flex:1;min-width:180px}.kt-admin-row small{display:block;color:#b9ad99;margin-top:4px}.kt-admin-delete{border-color:#9c3d36;color:#ffc0b9;background:#301311}.kt-admin-empty{padding:25px;text-align:center;color:#c4b69e}
-@media(max-width:600px){#ktAdminButton{padding:7px 8px;font-size:11px}#ktToastHost{right:10px;top:72px}}
-</style>
-<div id="ktAdminPasswordOverlay" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:100000;background:#000d;backdrop-filter:blur(7px);padding:18px;align-items:center;justify-content:center">
-  <form id="ktAdminPasswordForm" style="width:min(420px,100%);background:#11151a;border:1px solid #b88c3d;border-radius:16px;padding:22px;color:#f5ead4;box-shadow:0 25px 90px #000">
-    <h2 style="margin:0 0 8px;color:#ffcf69">Admin paneli parolası</h2>
-    <p style="color:#b9ad99;margin:0 0 14px">Yalnızca KINGTEAM yönetici hesabı için.</p>
-    <input id="ktAdminPasswordInput" type="password" autocomplete="current-password" required maxlength="256" placeholder="Parola" style="box-sizing:border-box;width:100%;background:#0b1014;border:1px solid #594522;border-radius:8px;padding:12px;color:#f5ead4">
-    <div id="ktAdminPasswordFeedback" role="status" style="min-height:22px;color:#ffb5a8;margin-top:8px"></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" id="ktAdminPasswordCancel" class="kt-admin-close">İptal</button><button type="submit" class="kt-admin-close">Giriş yap</button></div>
+
+<link rel="stylesheet" href="/panels.css">
+<div id="ktAdminPasswordOverlay" class="kt-admin-gate" aria-hidden="true" hidden>
+  <form id="ktAdminPasswordForm" class="kt-admin-gate-card" role="dialog" aria-modal="true" aria-labelledby="ktAdminGateTitle">
+    <h2 id="ktAdminGateTitle">Yönetici girişi</h2>
+    <p>Yetkili Steam hesabın doğrulandı. Yönetim parolasını gir.</p>
+    <label for="ktAdminPasswordInput">Yönetim parolası</label>
+    <input id="ktAdminPasswordInput" type="password" autocomplete="current-password" required maxlength="256" placeholder="Parolan">
+    <p id="ktAdminPasswordFeedback" role="status"></p>
+    <div class="kt-admin-actions"><button type="button" id="ktAdminPasswordCancel" class="kt-admin-btn">İptal</button><button type="submit" class="kt-admin-btn primary">Giriş yap</button></div>
   </form>
 </div>
-<div id="ktAdminOverlay" aria-hidden="true"><section class="kt-admin-box"><div class="kt-admin-head"><div><h2>♛ KINGTEAM Yönetim Paneli</h2><small id="ktAdminWho">Yönetici doğrulanıyor…</small></div><button class="kt-admin-close" id="ktAdminClose">Kapat ✕</button></div>
-<section id="ktRankConnection" style="margin:16px 0;padding:18px;border:1px solid #9c7532;border-radius:12px;background:#101215;color:#f5f1e8;text-align:left">
- <h3 style="color:#ffcf69;margin:0 0 8px">Rust · Sıralama bağlantısı</h3>
- <p id="ktRankStatus" role="status" style="color:#f4ce7b;margin:8px 0">Bağlantı kontrol ediliyor…</p>
- <div style="display:flex;gap:10px;flex-wrap:wrap">
-  <button type="button" id="ktRankDownload" style="background:#ffca57;color:#15110c;padding:12px 18px;font-weight:800;border:0;border-radius:7px;cursor:pointer">Clans.json indir</button>
-  <button type="button" id="ktRankVerify" class="kt-admin-close">Bağlantıyı kontrol et</button>
- </div>
- <p id="ktRankGuide" role="status" style="font-size:14px;line-height:1.6;margin:12px 0 0">İndirilen dosyayı Rust sunucusunda <b>oxide/config/Clans.json</b> üzerine yükle. Ardından konsolda <b>oxide.reload Clans</b> çalıştır. Bu dosya gizlidir, GitHub’a yükleme.</p>
-</section>
-<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0"><b>Aktif ilanlar</b><input id="ktAdminSearch" type="search" placeholder="Oyuncu, Steam ID, klan veya iletişim ara" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7"><button class="kt-admin-close" id="ktAdminRefresh">Yenile</button></div><div id="ktAdminList">Yükleniyor…</div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0 12px"><b>Gelen başvuru ve mesajlar</b><select id="ktAdminRequestFilter" style="background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:9px;color:#edf3f7"><option value="all">Tüm türler</option><option value="report">Şikayet / rapor</option><option value="support">Destek talebi</option><option value="admin-application">Admin başvurusu</option><option value="suggestion">Öneri / istek</option></select><button class="kt-admin-close" id="ktAdminRequestRefresh">Yenile</button></div><div id="ktAdminRequests">Yükleniyor…</div>
-<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0 10px">
-  <b>Steam giriş kayıtları</b>
-  <input id="ktAdminVisitorSearch" type="search" placeholder="İsim veya SteamID filtrele" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7">
-  <select id="ktAdminVisitorRange" style="background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7"><option value="all">Tüm kayıtlar</option><option value="1">Son 24 saat</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select>
-  <button class="kt-admin-close" id="ktAdminVisitorRefresh">Yenile</button>
-</div>
-<small>Yalnızca Steam ile başarılı girişler kaydedilir; ziyaretçilerin IP adresleri tutulmaz.</small>
-
-<div id="ktAdminVisitors">Kayıtları yüklemek için admin panelini aç.</div><div style="margin-top:26px;padding:16px;border:1px solid #594522;border-radius:12px;background:#0b1014">
-  <h3 style="margin:0 0 8px;color:#ffcf69">7 günlük VIP promosyonu</h3>
-  <p style="margin:0 0 14px;color:#b9ad99">Kod oluşturma düğmesine basınca seçtiğin rütbe ve süre için kod hazırlanır. Kod yalnızca bir kez gösterilir.</p>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-    <label>Rütbe<br><select id="ktAdminVipRank" style="margin-top:5px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"><option>ER</option><option>YÜZBAŞI</option><option>ORGENERAL</option></select></label>
-    <label>Süre (gün)<br><input id="ktAdminVipDays" type="number" min="1" max="365" value="7" style="margin-top:5px;width:90px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
-    <label>Kullanım sayısı<br><input id="ktAdminVipUses" type="number" min="1" max="1000" value="1" style="margin-top:5px;width:110px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
-    <button id="ktAdminVipCreate" class="kt-admin-close" type="button">VIP kodu oluştur</button>
-  </div>
-
-<div id="ktAdminCoinPromoBox" style="margin-top:14px;padding:16px;border:1px solid #594522;border-radius:12px;background:#0b1014">
-    <h3 style="margin:0 0 8px;color:#ffcf69">KingCoin promosyon kodu oluştur</h3>
-    <p style="margin:0 0 14px;color:#b9ad99">Miktarı ve kullanım sayısını seç. Kod oluşturulunca yalnızca bir kez gösterilir.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-      <label>Verilecek KingCoin<br><input id="ktAdminCoinAmount" type="number" min="1" max="100000000" value="500000" style="margin-top:5px;width:150px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
-      <label>Kullanım sayısı<br><input id="ktAdminCoinUses" type="number" min="1" max="1000" value="1" style="margin-top:5px;width:110px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
-      <button id="ktAdminCoinCreate" class="kt-admin-close" type="button">KingCoin kodu oluştur</button>
+<div id="ktAdminOverlay" aria-hidden="true" hidden>
+  <section class="kt-admin-box" role="dialog" aria-modal="true" aria-labelledby="ktAdminTitle">
+    <header class="kt-admin-head"><div><h2 id="ktAdminTitle">KINGTEAM Yönetim Paneli</h2><small id="ktAdminWho">Yönetici doğrulanıyor…</small></div><button type="button" class="kt-admin-btn" id="ktAdminClose" aria-label="Yönetim panelini kapat">Kapat ×</button></header>
+    <div class="kt-admin-layout">
+      <nav class="kt-admin-nav" aria-label="Yönetim bölümleri">
+        <button data-admin-tab="analytics" aria-pressed="true">Ziyaretçi analizi</button>
+        <button data-admin-tab="ads" aria-pressed="false">İlan yönetimi</button>
+        <button data-admin-tab="requests" aria-pressed="false">Başvurular & destek</button>
+        <button data-admin-tab="steam" aria-pressed="false">Steam girişleri</button>
+        <button data-admin-tab="promo" aria-pressed="false">Promosyon kodları</button>
+        <button data-admin-tab="integration" aria-pressed="false">Sunucu bağlantıları</button>
+      </nav>
+      <main class="kt-admin-main">
+        <section data-admin-pane="analytics">
+          <div class="kt-admin-section-head"><div><h3>Ziyaretçi analizi</h3><p>Siteye gelen tarayıcılar ve sayfa açılışları · Türkiye saati</p></div><div class="kt-admin-actions"><label class="kt-admin-label">Tarih aralığı <select id="ktAnalyticsDays"><option value="7">Son 7 gün</option><option value="30" selected>Son 30 gün</option><option value="90">Son 90 gün</option><option value="365">Son 365 gün</option></select></label><button class="kt-admin-btn" id="ktAnalyticsRefresh">Yenile</button></div></div>
+          <p id="ktAnalyticsStatus" role="status" class="kt-admin-status">Veriler yükleniyor…</p>
+          <div id="ktAnalyticsContent" hidden>
+            <div class="kt-admin-metrics"><div><small>Bugün · tekil tarayıcı</small><strong id="ktAnalyticsToday">—</strong></div><div><small>Günlük ziyaretçi toplamı</small><strong id="ktAnalyticsVisitors">—</strong></div><div><small>Sayfa görüntüleme</small><strong id="ktAnalyticsViews">—</strong></div><div><small>En yoğun gün</small><strong id="ktAnalyticsPeak">—</strong></div></div>
+            <div class="kt-admin-card"><h4>Günlük ziyaretçi grafiği</h4><div class="kt-analytics-chart" id="ktAnalyticsChart" aria-label="Günlük tekil tarayıcı grafiği"></div><div class="kt-chart-axis" id="ktAnalyticsAxis"></div></div>
+            <div class="kt-admin-card"><div class="kt-admin-section-head"><h4>Tarih bazında kayıtlar</h4><button class="kt-admin-btn" id="ktAnalyticsCsv">CSV indir</button></div><div class="kt-admin-table-wrap"><table class="kt-admin-table"><thead><tr><th scope="col">Tarih</th><th scope="col">Tekil tarayıcı</th><th scope="col">Sayfa görüntüleme</th></tr></thead><tbody id="ktAnalyticsRows"></tbody></table></div></div>
+            <p class="kt-admin-hint">Aynı tarayıcı bir gün içinde bir ziyaretçi sayılır; yenilemeler görüntülemeyi artırır. Bir kişi birden fazla cihazdan sayılabilir. Seçili dönem toplamı günlük tekil sayıların toplamıdır. IP veya Steam kimliği analizde saklanmaz. Önceki günlerin verisi toplama başlamadan önce mevcut değildir. Son 365 gün gösterilir.</p>
+          </div>
+        </section>
+        <section data-admin-pane="ads" hidden>
+          <div class="kt-admin-section-head"><div><h3>İlan yönetimi</h3><p>Oyuncu ve klan ilanlarını incele, gerektiğinde kaldır.</p></div><button class="kt-admin-btn" id="ktAdminRefresh">Yenile</button></div>
+          <div class="kt-admin-metrics compact"><div><small>Oyuncu ilanı</small><strong id="ktAdminPlayerCount">—</strong></div><div><small>Klan ilanı</small><strong id="ktAdminClanCount">—</strong></div></div>
+          <div class="kt-admin-toolbar"><input id="ktAdminSearch" type="search" aria-label="İlan ara" placeholder="Oyuncu, Steam ID, klan veya iletişim ara"><select id="ktAdminAdType" aria-label="İlan türü"><option value="all">Tüm ilanlar</option><option value="players">Oyuncular</option><option value="clans">Klanlar</option></select></div><div id="ktAdminList" role="status"></div>
+        </section>
+        <section data-admin-pane="requests" hidden>
+          <div class="kt-admin-section-head"><div><h3>Başvurular & destek</h3><p>Topluluk mesajlarını incele ve durumlarını güncelle.</p></div><button class="kt-admin-btn" id="ktAdminRequestRefresh">Yenile</button></div>
+          <div class="kt-admin-metrics compact"><div><small>Yeni mesaj</small><strong id="ktAdminNewCount">—</strong></div><div><small>Toplam mesaj</small><strong id="ktAdminRequestCount">—</strong></div></div>
+          <div class="kt-admin-toolbar"><input id="ktAdminRequestSearch" type="search" aria-label="Mesaj ara" placeholder="Gönderen veya içerik ara"><select id="ktAdminRequestFilter" aria-label="Mesaj türü"><option value="all">Tüm türler</option><option value="report">Şikayet / rapor</option><option value="support">Destek talebi</option><option value="admin-application">Admin başvurusu</option><option value="suggestion">Öneri / istek</option></select><select id="ktAdminRequestState" aria-label="Mesaj durumu"><option value="all">Tüm durumlar</option><option value="new">Yeni</option><option value="seen">Okundu</option><option value="closed">Kapalı</option></select></div><div id="ktAdminRequests" role="status"></div>
+        </section>
+        <section data-admin-pane="steam" hidden>
+          <div class="kt-admin-section-head"><div><h3>Steam giriş kayıtları</h3><p>Başarılı Steam oturum açma işlemleri · son 1.000 kayıt</p></div><button class="kt-admin-btn" id="ktAdminVisitorRefresh">Yenile</button></div>
+          <div class="kt-admin-toolbar"><input id="ktAdminVisitorSearch" type="search" aria-label="Steam girişlerini ara" placeholder="İsim veya SteamID filtrele"><select id="ktAdminVisitorRange" aria-label="Zaman aralığı"><option value="all">Tüm kayıtlar</option><option value="1">Bugün</option><option value="7">Son 7 gün</option><option value="30">Son 30 gün</option></select></div><div id="ktAdminVisitors" role="status"></div>
+        </section>
+        <section data-admin-pane="promo" hidden>
+          <div class="kt-admin-section-head"><div><h3>Promosyon kodları</h3><p>Kodlar oluşturulduğunda bir kez gösterilir. Güvenli bir yere kaydet.</p></div></div>
+          <div class="kt-admin-card"><h4>VIP promosyonu</h4><form id="ktAdminVipForm" class="kt-admin-form"><label>Rütbe<select id="ktAdminVipRank"><option>ER</option><option>YÜZBAŞI</option><option>ORGENERAL</option></select></label><label>Süre (gün)<input id="ktAdminVipDays" type="number" min="1" max="365" value="7" required></label><label>Kullanım sayısı<input id="ktAdminVipUses" type="number" min="1" max="1000" value="1" required></label><button id="ktAdminVipCreate" class="kt-admin-btn primary" type="submit">VIP kodu oluştur</button></form><div id="ktAdminVipPromoResult" role="status"></div></div>
+          <div class="kt-admin-card"><h4>KingCoin promosyonu</h4><form id="ktAdminCoinForm" class="kt-admin-form"><label>Verilecek KingCoin<input id="ktAdminCoinAmount" type="number" min="1" max="100000000" value="500000" required></label><label>Kullanım sayısı<input id="ktAdminCoinUses" type="number" min="1" max="1000" value="1" required></label><button id="ktAdminCoinCreate" class="kt-admin-btn primary" type="submit">KingCoin kodu oluştur</button></form><div id="ktAdminCoinPromoResult" role="status"></div></div>
+        </section>
+        <section data-admin-pane="integration" hidden>
+          <div class="kt-admin-section-head"><div><h3>Sunucu bağlantıları</h3><p>Rust sıralaması ve VIP teslimat servisleri.</p></div></div>
+          <div id="ktRankConnection" class="kt-admin-card"><h4>Rust sıralama bağlantısı</h4><p id="ktRankStatus" role="status">Bağlantı kontrol ediliyor…</p><div class="kt-admin-actions"><button type="button" id="ktRankDownload" class="kt-admin-btn primary">Clans.json indir</button><button type="button" id="ktRankVerify" class="kt-admin-btn">Bağlantıyı kontrol et</button></div><p id="ktRankGuide" class="kt-admin-hint" role="status">Dosyayı oyun sunucusundaki oxide/config/Clans.json üzerine yükle. Konsolda oxide.reload Clans çalıştır. Bu dosyayı paylaşma.</p></div>
+          <div class="kt-admin-card"><h4>Shopier ve VIP köprüsü</h4><p class="kt-admin-hint">Sipariş bildirimini kur veya Rust VIP köprüsü için bağlantı anahtarını al.</p><div class="kt-admin-actions"><button class="kt-admin-btn" id="ktBridgeSetup">Shopier bildirimini kur</button><button class="kt-admin-btn" id="ktBridgeToken">Bağlantı anahtarını göster</button></div><div id="ktBridgeResult" role="status"></div></div>
+        </section>
+      </main>
     </div>
-    <div id="ktAdminCoinPromoResult" style="margin-top:12px;overflow-wrap:anywhere"></div>
-  </div>
-</div></section></div>
-<script id="kingteam-admin-panel">
-(()=>{
- const overlay=document.getElementById('ktAdminOverlay'),list=document.getElementById('ktAdminList');
- const nav=document.querySelector('header .nav');
- if(!nav||!overlay||!list)return;
- const btn=document.createElement('button');btn.id='ktAdminButton';btn.type='button';btn.textContent='♛ Admin Paneli';btn.setAttribute('aria-label','KINGTEAM Admin Paneli');nav.append(btn);
- const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let adminRows=[];
- function renderAdminRows(){const q=(document.getElementById('ktAdminSearch')?.value||'').trim().toLocaleLowerCase('tr-TR');const rows=adminRows.filter(({type,item})=>[item.name,item.ownerId,item.contact,item.region,item.style,item.desc,type==='players'?'oyuncu':'klan'].join(' ').toLocaleLowerCase('tr-TR').includes(q));if(!rows.length){list.innerHTML='<div class="kt-admin-empty">'+(adminRows.length?'Aramayla eşleşen ilan yok.':'Şu anda aktif ilan yok.')+'</div>';return;}list.innerHTML=rows.map(({type,item})=>`<div class="kt-admin-row"><img src="${esc(item.avatar||'')}" alt=""><div class="meta"><b>${esc(item.name||'İsimsiz ilan')}</b><small>${type==='players'?'Oyuncu ilanı':'Klan ilanı'} • Steam ID: ${esc(item.ownerId||'Bilinmiyor')} • İletişim: ${esc(item.contact||'')}</small><small>Bölge: ${esc(item.region||'Belirtilmedi')} • Oyun tarzı: ${esc(item.style||'Belirtilmedi')} • Rust: ${item.rustHours==null?'Gizli veya alınamadı':esc(item.rustHours)+' saat'}</small><small>${esc(item.desc||'')} • ${esc(item.createdAt?new Date(item.createdAt).toLocaleString('tr-TR'): '')}</small></div><button class="kt-admin-delete" data-type="${type}" data-id="${esc(item.id)}">İlanı sil</button></div>`).join('');}
- let adminRequests=[];
- function renderAdminRequests(){const host=document.getElementById('ktAdminRequests');const filter=document.getElementById('ktAdminRequestFilter')?.value||'all';const visible=filter==='all'?adminRequests:adminRequests.filter(item=>item.type===filter);if(!visible.length){host.innerHTML='<div class="kt-admin-empty">'+(adminRequests.length?'Bu filtrede kayıt yok.':'Henüz topluluk mesajı yok.')+'</div>';return;}host.innerHTML=visible.map(item=>{const details=Object.entries(item.fields||{}).map(([label,value])=>`<small><b>${esc(label)}:</b> ${esc(value)}</small>`).join('');const files=(item.files||[]).length?`<small>Ek dosyalar: ${item.files.map(esc).join(', ')}</small>`:'';return `<div class="kt-admin-row"><div class="meta"><b>${esc(item.typeLabel||'Topluluk mesajı')} · ${item.status==='closed'?'Kapalı':item.status==='seen'?'Okundu':'Yeni'}</b><small>${esc(item.sender||'Ziyaretçi')} ${item.steamId?'• Steam ID: '+esc(item.steamId):''} • ${esc(item.createdAt?new Date(item.createdAt).toLocaleString('tr-TR'):'')}</small>${details}${files}<small>Discord bildirimi: ${item.discordSent?'Gönderildi':'Gönderilemedi / bağlantı ayarlı değil'}</small></div><button class="kt-admin-close" data-request-id="${esc(item.id)}" data-status="${item.status==='closed'?'new':'closed'}">${item.status==='closed'?'Yeniden aç':'Kapat'}</button></div>`;}).join('');}
- async function loadRequests(){const host=document.getElementById('ktAdminRequests');if(!host)return;host.textContent='Yükleniyor…';try{const r=await fetch('/api/admin/requests',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Başvurular alınamadı.');adminRequests=Array.isArray(d.requests)?d.requests:[];renderAdminRequests();}catch(e){host.textContent=e.message;}}
- async function load(){list.textContent='Yükleniyor…';try{const r=await fetch('/api/admin/ads',{cache:'no-store'}),d=await r.json();if(!r.ok)throw Error(d.error||'Yönetici verileri alınamadı.');document.getElementById('ktAdminWho').textContent=`${d.admin.name} • Steam ${d.admin.steamId}`;adminRows=[];for(const type of ['players','clans'])for(const item of d.ads[type]||[])adminRows.push({type,item});renderAdminRows();loadRequests();}catch(e){list.textContent=e.message;}}
- const gate=document.getElementById('ktAdminPasswordOverlay'),gateForm=document.getElementById('ktAdminPasswordForm'),gateInput=document.getElementById('ktAdminPasswordInput'),gateFeedback=document.getElementById('ktAdminPasswordFeedback');
- btn.addEventListener('click',()=>{gate.style.display='flex';gate.setAttribute('aria-hidden','false');gateInput.focus();});
- document.getElementById('ktAdminPasswordCancel').addEventListener('click',()=>{gate.style.display='none';gate.setAttribute('aria-hidden','true');gateForm.reset();gateFeedback.textContent='';});
- const rankStatus=document.getElementById('ktRankStatus'),rankGuide=document.getElementById('ktRankGuide');
- async function verifyRankConnection(){
-   rankStatus.textContent='Bağlantı kontrol ediliyor…';
-   try{
-     const res=await fetch('/api/kt-clans',{cache:'no-store'});
-     if(!res.ok)throw Error();
-     const data=await res.json();
-     if(!Array.isArray(data.rows))throw Error();
-     if(!data.updated){rankStatus.textContent='İlk veri gelmedi. Aşağıdaki ayar dosyasını oyun sunucusuna yükle.';return;}
-     const fresh=Date.now()-data.updated<150000;
-     rankStatus.textContent=(fresh?'Veri alındı':'Son veri eski')+' • '+new Date(data.updated).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' • '+data.rows.length+' klan • '+(data.players||[]).length+' oyuncu';
-   }catch{rankStatus.textContent='Site sıralama servisine ulaşılamadı. Worker yayınını kontrol et.'}
- }
- async function downloadRankConfig(){
-   const button=document.getElementById('ktRankDownload');
-   button.disabled=true;
-   try{
-     const res=await fetch('/api/admin/clans/config',{credentials:'same-origin',cache:'no-store'});
-     if(!res.ok){rankGuide.textContent=res.status===401||res.status===403?'Yönetici oturumunu yeniden aç.':'Ayar dosyası alınamadı. Worker ayarlarını kontrol et.';return;}
-     const cfg=await res.json();
-     if(typeof cfg.Token!=='string'||cfg.Token.trim().length<32||typeof cfg.Endpoint!=='string'||!/^https:\/\/[^/]+\/api\/kt-clans$/.test(cfg.Endpoint))throw Error();
-     const link=document.createElement('a');
-     const url=URL.createObjectURL(new Blob([JSON.stringify({Endpoint:cfg.Endpoint,Token:cfg.Token.trim()},null,2)],{type:'application/json'}));
-     link.download='Clans.json';link.href=url;document.body.append(link);link.click();link.remove();
-     setTimeout(()=>URL.revokeObjectURL(url),30000);
-     rankGuide.textContent='Dosya doğrulandı. İnen dosyanın adı Clans (1).json ise Clans.json olarak değiştir. Rust sunucusunda oxide/config/Clans.json üzerine yükle. Konsolda oxide.reload Clans çalıştır ve bağlantıyı kontrol et. Dosyayı paylaşma.';
-   }catch{rankGuide.textContent='Geçerli bir bağlantı dosyası alınamadı. Mevcut ayarlarını değiştirme.'}
-   finally{button.disabled=false}
- }
- document.getElementById('ktRankVerify').addEventListener('click',verifyRankConnection);
- document.getElementById('ktRankDownload').addEventListener('click',downloadRankConfig);
- gateForm.addEventListener('submit',async e=>{e.preventDefault();const submit=gateForm.querySelector('[type=submit]');submit.disabled=true;gateFeedback.textContent='Kontrol ediliyor…';try{const r=await fetch('/api/admin/password/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:gateInput.value})}),d=await r.json();if(!r.ok)throw Error(d.error||'Giriş yapılamadı.');gate.style.display='none';gate.setAttribute('aria-hidden','true');gateForm.reset();gateFeedback.textContent='';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');verifyRankConnection();load();}catch(err){gateFeedback.textContent=err.message;}finally{submit.disabled=false;}});
- document.getElementById('ktAdminClose').addEventListener('click',()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');fetch('/api/admin/password/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});});
- document.getElementById('ktAdminRefresh').addEventListener('click',load);
- document.getElementById('ktAdminSearch').addEventListener('input',renderAdminRows);
- document.getElementById('ktAdminRequestRefresh').addEventListener('click',loadRequests);
- document.getElementById('ktAdminRequestFilter')?.addEventListener('change',renderAdminRequests);
- document.getElementById('ktAdminRequests').addEventListener('click',async e=>{const button=e.target.closest('[data-request-id]');if(!button)return;button.disabled=true;try{const r=await fetch('/api/admin/requests',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:button.dataset.requestId,status:button.dataset.status})}),d=await r.json();if(!r.ok)throw Error(d.error||'Durum güncellenemedi.');await loadRequests();}catch(error){button.disabled=false;alert(error.message);}});
- list.addEventListener('click',async e=>{const b=e.target.closest('[data-id]');if(!b)return;if(!window.confirm('Bu ilanı kalıcı olarak silmek istiyor musun?'))return;b.disabled=true;try{const r=await fetch('/api/admin/ads',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:b.dataset.type,id:b.dataset.id})}),d=await r.json();if(!r.ok)throw Error(d.error||'Silinemedi');await load();}catch(err){list.insertAdjacentHTML('afterbegin','<div class="kt-admin-empty"></div>');list.querySelector('.kt-admin-empty').textContent=err.message;b.disabled=false;}});
- document.getElementById('ktAdminVipCreate').addEventListener('click',async()=>{const button=document.getElementById('ktAdminVipCreate'),out=document.getElementById('ktAdminVipPromoResult');button.disabled=true;out.textContent='Kod hazırlanıyor…';try{const r=await fetch('/api/admin/vip-promo-codes',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({rank:document.getElementById('ktAdminVipRank').value,days:Number(document.getElementById('ktAdminVipDays').value),maxUses:Number(document.getElementById('ktAdminVipUses').value)})}),d=await r.json();if(!r.ok)throw Error(d.error||'Kod hazırlanamadı.');out.innerHTML='<b>'+esc(d.rank)+' VIP · '+esc(d.days)+' gün · '+esc(d.maxUses)+' kullanım</b><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><code id="ktAdminVipGeneratedCode" style="flex:1;padding:10px;background:#050708;border:1px solid #594522;border-radius:6px;color:#ffcf69"></code><button id="ktAdminVipCopy" class="kt-admin-close" type="button">Kopyala</button></div><small style="display:block;margin-top:6px;color:#ffb5a8">Bu kod tekrar gösterilmeyecek; güvenli bir yere kaydet.</small>';document.getElementById('ktAdminVipGeneratedCode').textContent=d.code;document.getElementById('ktAdminVipCopy').addEventListener('click',async()=>{await navigator.clipboard.writeText(d.code);document.getElementById('ktAdminVipCopy').textContent='Kopyalandı';});}catch(err){out.textContent=err.message;}finally{button.disabled=false;}});
- document.getElementById('ktAdminCoinCreate').addEventListener('click',async()=>{const button=document.getElementById('ktAdminCoinCreate'),out=document.getElementById('ktAdminCoinPromoResult');button.disabled=true;out.textContent='Kod hazırlanıyor…';try{const r=await fetch('/api/admin/coin-promo-codes',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:Number(document.getElementById('ktAdminCoinAmount').value),maxUses:Number(document.getElementById('ktAdminCoinUses').value)})}),d=await r.json();if(!r.ok)throw Error(d.error||'Kod hazırlanamadı.');out.innerHTML='<b>'+esc(Number(d.amount).toLocaleString('tr-TR'))+' KingCoin · '+esc(d.maxUses)+' kullanım</b><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><code id="ktAdminCoinGeneratedCode" style="flex:1;padding:10px;background:#050708;border:1px solid #594522;border-radius:6px;color:#ffcf69"></code><button id="ktAdminCoinCopy" class="kt-admin-close" type="button">Kopyala</button></div><small style="display:block;margin-top:6px;color:#ffb5a8">Bu kod tekrar gösterilmeyecek; güvenli bir yere kaydet.</small>';document.getElementById('ktAdminCoinGeneratedCode').textContent=d.code;document.getElementById('ktAdminCoinCopy').addEventListener('click',async()=>{await navigator.clipboard.writeText(d.code);document.getElementById('ktAdminCoinCopy').textContent='Kopyalandı';});}catch(err){out.textContent=err.message;}finally{button.disabled=false;}});
- overlay.addEventListener('click',e=>{if(e.target===overlay)document.getElementById('ktAdminClose').click();});
- fetch('/api/me',{cache:'no-store'}).then(r=>r.json()).then(u=>{if(u.authenticated&&u.isAdmin){btn.style.display='inline-flex';}}).catch(()=>{});
-})();
-</script>
+  </section>
+</div>
+<script src="/admin-panel.js"></script>
+<script src="/visit-analytics.js" defer></script>
 
 <script id="kingteam-promo-final-bind">
 (()=>{
  const modal=document.getElementById('promoEntryBackdrop');
  const open=()=>{
    if(!modal)return;
-   modal.style.display='flex';modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+   modal.style.display='flex';modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.classList.add('promo-entry-open');
    document.getElementById('drawerClose')?.click();
    document.getElementById('kingCoinPromoCode')?.focus();
  };
- const close=()=>{if(!modal)return;modal.style.display='none';modal.classList.remove('open');modal.setAttribute('aria-hidden','true');};
+ const close=()=>{if(!modal)return;modal.style.display='none';modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.classList.remove('promo-entry-open');};
  document.addEventListener('click',event=>{
    if(event.target.closest('#drawerPromoOpen')){event.preventDefault();event.stopPropagation();open();}
    if(event.target.closest('#promoEntryClose')){event.preventDefault();close();}
@@ -3394,6 +3272,7 @@ r) repeat(4,minmax(0,1fr))}
  });
  document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
  const button=document.getElementById('kingCoinPromoRedeem');
+ document.getElementById('kingCoinPromoCode')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!button.disabled){e.preventDefault();button.click();}});
  button?.addEventListener('click',async()=>{
    const input=document.getElementById('kingCoinPromoCode'),feedback=document.getElementById('kingCoinPromoFeedback');
    const code=(input?.value||'').trim();
@@ -3403,7 +3282,7 @@ r) repeat(4,minmax(0,1fr))}
      const response=await fetch('/api/wallet/promo-redeem',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});
      const data=await response.json().catch(()=>({}));
      if(!response.ok)throw Error(data.error||'Kod kullanılamadı.');
-     if(feedback)feedback.textContent=(Number(data.amount)||0).toLocaleString('tr-TR')+' KingCoin eklendi.';
+     if(feedback)feedback.textContent=data.reward?.type==='vip'?data.reward.days+' günlük '+data.reward.rank+' VIP sunucu aktarım kuyruğuna alındı.':(Number(data.amount)||0).toLocaleString('tr-TR')+' KingCoin eklendi.';
      if(input)input.value='';
      await window.refreshKingTeamWallet?.();
    }catch(error){if(feedback)feedback.textContent=error.message;}
