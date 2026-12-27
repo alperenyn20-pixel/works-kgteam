@@ -1515,7 +1515,7 @@ async function purchaseKingTeamVip(){
   const datasets={players,kills,clans};
   const note=document.querySelector('#leaderboard .feature-note');
   const hints={players:'Loot ve kill liderlerine göre 50’şer puan. Ayrıntılar için oyuncuya dokun.',kills:'Geçerli PvP öldürmeleri. Eşitlikte loot puanı belirleyici.',clans:'Üye başına loot ve kill ortalamaları 50’şer puan.'};
-  const empty={players:'Bu wipe henüz puan alan oyuncu yok.',kills:'Bu wipe henüz geçerli bir PvP öldürmesi yok.',clans:'Bu wipe henüz puan alan klan yok.'};
+  const empty={players:'Bu wipe henüz puan alan oyuncu yok.',kills:'Bu wipe henüz geçerli bir PvP öldürmesi yok.',clans:'Henüz kayıtlı klan yok.'};
   let personalReady=false, lastSync='';
   let clanStatus='Sunucudan klan verisi bekleniyor.', refreshing=false, season=null;
   const num=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
@@ -1533,7 +1533,7 @@ async function purchaseKingTeamVip(){
       season=data.season;
       datasets.clans=data.rows.map(r=>({
         name:'['+r.tag+']',scoreLabel:num.format(r.score)+' puan',
-        detail:r.members+' üye  ·  '+num.format(r.loot)+' loot/üye  ·  '+num.format(r.kills)+' kill/üye',
+        detail:r.members+(r.members<=4?' / 4 üye  ·  ':' üye  ·  ')+num.format(r.loot)+' loot/üye  ·  '+num.format(r.kills)+' kill/üye',
         totals:'Varil '+r.barrels+' · Sandık '+r.crates+' · Odun '+r.wood+' · Maden '+r.ore+' · Kill '+r.totalKills
       }));
       personalReady=Array.isArray(data.players)&&Array.isArray(data.kills);
@@ -2910,7 +2910,17 @@ r) repeat(4,minmax(0,1fr))}
     <div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" id="ktAdminPasswordCancel" class="kt-admin-close">İptal</button><button type="submit" class="kt-admin-close">Giriş yap</button></div>
   </form>
 </div>
-<div id="ktAdminOverlay" aria-hidden="true"><section class="kt-admin-box"><div class="kt-admin-head"><div><h2>♛ KINGTEAM Yönetim Paneli</h2><small id="ktAdminWho">Yönetici doğrulanıyor…</small></div><button class="kt-admin-close" id="ktAdminClose">Kapat ✕</button></div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0"><b>Aktif ilanlar</b><input id="ktAdminSearch" type="search" placeholder="Oyuncu, Steam ID, klan veya iletişim ara" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7"><button class="kt-admin-close" id="ktAdminRefresh">Yenile</button></div><div id="ktAdminList">Yükleniyor…</div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0 12px"><b>Gelen başvuru ve mesajlar</b><select id="ktAdminRequestFilter" style="background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:9px;color:#edf3f7"><option value="all">Tüm türler</option><option value="report">Şikayet / rapor</option><option value="support">Destek talebi</option><option value="admin-application">Admin başvurusu</option><option value="suggestion">Öneri / istek</option></select><button class="kt-admin-close" id="ktAdminRequestRefresh">Yenile</button></div><div id="ktAdminRequests">Yükleniyor…</div>
+<div id="ktAdminOverlay" aria-hidden="true"><section class="kt-admin-box"><div class="kt-admin-head"><div><h2>♛ KINGTEAM Yönetim Paneli</h2><small id="ktAdminWho">Yönetici doğrulanıyor…</small></div><button class="kt-admin-close" id="ktAdminClose">Kapat ✕</button></div>
+<section id="ktRankConnection" style="margin:16px 0;padding:18px;border:1px solid #9c7532;border-radius:12px;background:#101215;color:#f5f1e8;text-align:left">
+ <h3 style="color:#ffcf69;margin:0 0 8px">Rust · Sıralama bağlantısı</h3>
+ <p id="ktRankStatus" role="status" style="color:#f4ce7b;margin:8px 0">Bağlantı kontrol ediliyor…</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap">
+  <button type="button" id="ktRankDownload" style="background:#ffca57;color:#15110c;padding:12px 18px;font-weight:800;border:0;border-radius:7px;cursor:pointer">Clans.json indir</button>
+  <button type="button" id="ktRankVerify" class="kt-admin-close">Bağlantıyı kontrol et</button>
+ </div>
+ <p id="ktRankGuide" role="status" style="font-size:14px;line-height:1.6;margin:12px 0 0">İndirilen dosyayı Rust sunucusunda <b>oxide/config/Clans.json</b> üzerine yükle. Ardından konsolda <b>oxide.reload Clans</b> çalıştır. Bu dosya gizlidir, GitHub’a yükleme.</p>
+</section>
+<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:16px 0"><b>Aktif ilanlar</b><input id="ktAdminSearch" type="search" placeholder="Oyuncu, Steam ID, klan veya iletişim ara" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7"><button class="kt-admin-close" id="ktAdminRefresh">Yenile</button></div><div id="ktAdminList">Yükleniyor…</div><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:24px 0 12px"><b>Gelen başvuru ve mesajlar</b><select id="ktAdminRequestFilter" style="background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:9px;color:#edf3f7"><option value="all">Tüm türler</option><option value="report">Şikayet / rapor</option><option value="support">Destek talebi</option><option value="admin-application">Admin başvurusu</option><option value="suggestion">Öneri / istek</option></select><button class="kt-admin-close" id="ktAdminRequestRefresh">Yenile</button></div><div id="ktAdminRequests">Yükleniyor…</div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:24px 0 10px">
   <b>Steam giriş kayıtları</b>
   <input id="ktAdminVisitorSearch" type="search" placeholder="İsim veya SteamID filtrele" style="flex:1;min-width:220px;background:#0b1014;border:1px solid #35434c;border-radius:6px;padding:10px;color:#edf3f7">
@@ -2918,6 +2928,7 @@ r) repeat(4,minmax(0,1fr))}
   <button class="kt-admin-close" id="ktAdminVisitorRefresh">Yenile</button>
 </div>
 <small>Yalnızca Steam ile başarılı girişler kaydedilir; ziyaretçilerin IP adresleri tutulmaz.</small>
+
 <div id="ktAdminVisitors">Kayıtları yüklemek için admin panelini aç.</div><div style="margin-top:26px;padding:16px;border:1px solid #594522;border-radius:12px;background:#0b1014">
   <h3 style="margin:0 0 8px;color:#ffcf69">7 günlük VIP promosyonu</h3>
   <p style="margin:0 0 14px;color:#b9ad99">Kod oluşturma düğmesine basınca seçtiğin rütbe ve süre için kod hazırlanır. Kod yalnızca bir kez gösterilir.</p>
@@ -2927,7 +2938,7 @@ r) repeat(4,minmax(0,1fr))}
     <label>Kullanım sayısı<br><input id="ktAdminVipUses" type="number" min="1" max="1000" value="1" style="margin-top:5px;width:110px;background:#11151a;color:#f5ead4;border:1px solid #594522;border-radius:6px;padding:10px"></label>
     <button id="ktAdminVipCreate" class="kt-admin-close" type="button">VIP kodu oluştur</button>
   </div>
-  <div style="margin-top:16px;padding:16px;border:1px solid #594522;border-radius:12px"><strong>Klan sıralaması</strong><p>Bağlantı dosyasını sadece Rust sunucusunun oxide/config klasörüne yükle. Gizli anahtarı paylaşma.</p><a style="color:#ffcf69;font-weight:800" href="/api/admin/clans/config" download="Clans.json">Clans.json indir</a></div>
+
 <div id="ktAdminCoinPromoBox" style="margin-top:14px;padding:16px;border:1px solid #594522;border-radius:12px;background:#0b1014">
     <h3 style="margin:0 0 8px;color:#ffcf69">KingCoin promosyon kodu oluştur</h3>
     <p style="margin:0 0 14px;color:#b9ad99">Miktarı ve kullanım sayısını seç. Kod oluşturulunca yalnızca bir kez gösterilir.</p>
@@ -2955,7 +2966,38 @@ r) repeat(4,minmax(0,1fr))}
  const gate=document.getElementById('ktAdminPasswordOverlay'),gateForm=document.getElementById('ktAdminPasswordForm'),gateInput=document.getElementById('ktAdminPasswordInput'),gateFeedback=document.getElementById('ktAdminPasswordFeedback');
  btn.addEventListener('click',()=>{gate.style.display='flex';gate.setAttribute('aria-hidden','false');gateInput.focus();});
  document.getElementById('ktAdminPasswordCancel').addEventListener('click',()=>{gate.style.display='none';gate.setAttribute('aria-hidden','true');gateForm.reset();gateFeedback.textContent='';});
- gateForm.addEventListener('submit',async e=>{e.preventDefault();const submit=gateForm.querySelector('[type=submit]');submit.disabled=true;gateFeedback.textContent='Kontrol ediliyor…';try{const r=await fetch('/api/admin/password/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:gateInput.value})}),d=await r.json();if(!r.ok)throw Error(d.error||'Giriş yapılamadı.');gate.style.display='none';gate.setAttribute('aria-hidden','true');gateForm.reset();gateFeedback.textContent='';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');load();}catch(err){gateFeedback.textContent=err.message;}finally{submit.disabled=false;}});
+ const rankStatus=document.getElementById('ktRankStatus'),rankGuide=document.getElementById('ktRankGuide');
+ async function verifyRankConnection(){
+   rankStatus.textContent='Bağlantı kontrol ediliyor…';
+   try{
+     const res=await fetch('/api/kt-clans',{cache:'no-store'});
+     if(!res.ok)throw Error();
+     const data=await res.json();
+     if(!Array.isArray(data.rows))throw Error();
+     if(!data.updated){rankStatus.textContent='İlk veri gelmedi. Aşağıdaki ayar dosyasını oyun sunucusuna yükle.';return;}
+     const fresh=Date.now()-data.updated<150000;
+     rankStatus.textContent=(fresh?'Veri alındı':'Son veri eski')+' • '+new Date(data.updated).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'})+' • '+data.rows.length+' klan • '+(data.players||[]).length+' oyuncu';
+   }catch{rankStatus.textContent='Site sıralama servisine ulaşılamadı. Worker yayınını kontrol et.'}
+ }
+ async function downloadRankConfig(){
+   const button=document.getElementById('ktRankDownload');
+   button.disabled=true;
+   try{
+     const res=await fetch('/api/admin/clans/config',{credentials:'same-origin',cache:'no-store'});
+     if(!res.ok){rankGuide.textContent=res.status===401||res.status===403?'Yönetici oturumunu yeniden aç.':'Ayar dosyası alınamadı. Worker ayarlarını kontrol et.';return;}
+     const cfg=await res.json();
+     if(typeof cfg.Token!=='string'||cfg.Token.trim().length<32||typeof cfg.Endpoint!=='string'||!/^https:\/\/[^/]+\/api\/kt-clans$/.test(cfg.Endpoint))throw Error();
+     const link=document.createElement('a');
+     const url=URL.createObjectURL(new Blob([JSON.stringify({Endpoint:cfg.Endpoint,Token:cfg.Token.trim()},null,2)],{type:'application/json'}));
+     link.download='Clans.json';link.href=url;document.body.append(link);link.click();link.remove();
+     setTimeout(()=>URL.revokeObjectURL(url),30000);
+     rankGuide.textContent='Dosya doğrulandı. İnen dosyanın adı Clans (1).json ise Clans.json olarak değiştir. Rust sunucusunda oxide/config/Clans.json üzerine yükle. Konsolda oxide.reload Clans çalıştır ve bağlantıyı kontrol et. Dosyayı paylaşma.';
+   }catch{rankGuide.textContent='Geçerli bir bağlantı dosyası alınamadı. Mevcut ayarlarını değiştirme.'}
+   finally{button.disabled=false}
+ }
+ document.getElementById('ktRankVerify').addEventListener('click',verifyRankConnection);
+ document.getElementById('ktRankDownload').addEventListener('click',downloadRankConfig);
+ gateForm.addEventListener('submit',async e=>{e.preventDefault();const submit=gateForm.querySelector('[type=submit]');submit.disabled=true;gateFeedback.textContent='Kontrol ediliyor…';try{const r=await fetch('/api/admin/password/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:gateInput.value})}),d=await r.json();if(!r.ok)throw Error(d.error||'Giriş yapılamadı.');gate.style.display='none';gate.setAttribute('aria-hidden','true');gateForm.reset();gateFeedback.textContent='';overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');verifyRankConnection();load();}catch(err){gateFeedback.textContent=err.message;}finally{submit.disabled=false;}});
  document.getElementById('ktAdminClose').addEventListener('click',()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');fetch('/api/admin/password/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});});
  document.getElementById('ktAdminRefresh').addEventListener('click',load);
  document.getElementById('ktAdminSearch').addEventListener('input',renderAdminRows);
