@@ -729,6 +729,7 @@ main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block
 </style>
 </head>
 <body>
+<div class="kt-atmosphere" aria-hidden="true"></div>
 <header><div class="wrap nav">
 <button class="menu-toggle" id="menuToggle" aria-controls="sideDrawer" type="button" aria-label="Menüyü aç" aria-expanded="false">☰</button><div class="brand"><span class="rust-mark"><img class="rust-symbol" src="rust-logo.webp" alt="Rust"></span><span>KING<b>TEAM</b><small>RUST • GAMING COMMUNITY</small></span></div>
 <nav aria-label="Ana menü"><a class="active" href="#home">Ana sayfa</a><a href="#server">Sunucu</a><a href="#vip">VIP Pass</a><a href="#leaderboard">Sıralama</a><a href="#clan-player-finder">İlanlar</a></nav>
@@ -958,39 +959,39 @@ main.wrap .panel h2 .mark,main.wrap>.feature-panel h2 .mark{display:inline-block
   <div class="tools-heading"><span>♛</span><div><h2>TOPLULUK MERKEZİ</h2><p>Başvuru, destek ve geri bildirim alanı</p></div></div>
   <div class="tools-grid">
     <article class="tool-card" id="admin-application">
-      <h3>♟ Admin Başvurusu</h3><p>KingTeam ekibine katılmak için başvuru bilgilerini doldur.</p>
+      <h3><span class="kt-dialog-icon" aria-hidden="true">♟</span><span>Admin Başvurusu</span></h3><p>KingTeam ekibine katılmak için başvuru bilgilerini doldur.</p>
       <form class="local-form"><label>Steam profil bağlantın<input required placeholder="https://steamcommunity.com/..."></label><label>Yaşın<input required type="number" min="15" placeholder="Yaş"></label><label>Neden admin olmak istiyorsun?<textarea required rows="3" placeholder="Kısaca kendini tanıt..."></textarea></label><label class="attachment-field">Dosya / Fotoğraf / Video Ekle
         <input type="file" name="attachments" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip">
         <span class="attachment-list">İstersen birden fazla dosya seçebilirsin.</span>
       </label>
-      <button type="submit">Başvuruyu Gönder</button><small class="form-feedback">Gönderdiğin başvuru yönetim paneline ve Discord ekibine iletilir.</small></form>
+      <button type="submit">Başvuruyu Gönder</button><small class="form-feedback" role="status" aria-live="polite">Gönderdiğin başvuru yönetim paneline ve Discord ekibine iletilir.</small></form>
     </article>
     <article class="tool-card" id="support-request">
-      <h3>🎧 Destek Talebi</h3><p>Oyun içi sorun veya hesap desteği için talebini yaz.</p>
+      <h3><span class="kt-dialog-icon" aria-hidden="true">◉</span><span>Destek Talebi</span></h3><p>Oyun içi sorun veya hesap desteği için talebini yaz.</p>
       <form class="local-form"><label>Steam adın<input required placeholder="Steam kullanıcı adın"></label><label>Konu<input required placeholder="Destek konusu"></label><label>Açıklama<textarea required rows="3" placeholder="Sorunu açıkla..."></textarea></label><label class="attachment-field">Dosya / Fotoğraf / Video Ekle
         <input type="file" name="attachments" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip">
         <span class="attachment-list">İstersen birden fazla dosya seçebilirsin.</span>
       </label>
-      <button type="submit">Destek Talebi Gönder</button><small class="form-feedback">Gönderdiğin talep yönetim paneline ve Discord ekibine iletilir.</small></form>
+      <button type="submit">Destek Talebi Gönder</button><small class="form-feedback" role="status" aria-live="polite">Gönderdiğin talep yönetim paneline ve Discord ekibine iletilir.</small></form>
     </article>
     <article class="tool-card" id="report-issue">
-      <h3>⚠ Şikayet / Rapor</h3><p>Oyuncu ihlallerini veya sunucu sorunlarını bildir.</p>
+      <h3><span class="kt-dialog-icon" aria-hidden="true">⚠</span><span>Şikayet / Rapor</span></h3><p>Oyuncu ihlallerini veya sunucu sorunlarını bildir.</p>
       <form class="local-form"><label>Şikayet edilen oyuncu<input required placeholder="Oyuncu adı / Steam ID"></label><label>Olayın açıklaması<textarea required rows="3" placeholder="Ne olduğunu ve varsa kanıtı yaz..."></textarea></label><label class="attachment-field">Dosya / Fotoğraf / Video Ekle
         <input type="file" name="attachments" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip">
         <span class="attachment-list">İstersen birden fazla dosya seçebilirsin.</span>
       </label>
-      <button type="submit">Şikayeti Gönder</button><small class="form-feedback">Rapor ve eklediğin kanıtlar yönetim paneline ve Discord ekibine iletilir.</small></form>
+      <button type="submit">Şikayeti Gönder</button><small class="form-feedback" role="status" aria-live="polite">Rapor ve eklediğin kanıtlar yönetim paneline ve Discord ekibine iletilir.</small></form>
     </article>
     <article class="tool-card" id="suggestion">
-      <h3>✦ Öneri / İstek</h3><p>Topluluğun gelişmesi için fikirlerini bizimle paylaş.</p>
+      <h3><span class="kt-dialog-icon" aria-hidden="true">✦</span><span>Öneri / İstek</span></h3><p>Topluluğun gelişmesi için fikirlerini bizimle paylaş.</p>
       <form class="local-form"><label>Başlık<input required placeholder="Önerinin konusu"></label><label>Önerin<textarea required rows="3" placeholder="Fikrini anlat..."></textarea></label><label class="attachment-field">Dosya / Fotoğraf / Video Ekle
         <input type="file" name="attachments" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.zip">
         <span class="attachment-list">İstersen birden fazla dosya seçebilirsin.</span>
       </label>
-      <button type="submit">Öneriyi Gönder</button><small class="form-feedback">Gönderdiğin öneri yönetim paneline ve Discord ekibine iletilir.</small></form>
+      <button type="submit">Öneriyi Gönder</button><small class="form-feedback" role="status" aria-live="polite">Gönderdiğin öneri yönetim paneline ve Discord ekibine iletilir.</small></form>
     </article>
   </div>
-  <article class="tool-card faq-card" id="faq"><h3>❔ Sıkça Sorulan Sorular</h3>
+  <article class="tool-card faq-card" id="faq"><h3><span class="kt-dialog-icon" aria-hidden="true">?</span><span>Sıkça Sorulan Sorular</span></h3>
     <details><summary>Sunucuya nasıl katılırım?</summary><p>Rust'u açıp sunucu IP adresini oyun içi konsola girerek bağlanabilirsin.</p></details>
     <details><summary>Wipe tarihini nereden öğrenebilirim?</summary><p>Güncel wipe duyuruları bu sitedeki Duyurular alanında paylaşılacaktır.</p></details>
     <details><summary>VIP paketleri nasıl alınır?</summary><p>VIP paket detayları için yönetim tarafından paylaşılacak satın alma bilgilerini takip et.</p></details>
@@ -1180,21 +1181,21 @@ document.querySelectorAll('.local-form').forEach(form=>{
     if(!type){if(feedback)feedback.textContent='Bu form türü tanınmadı.';return;}
     const button=form.querySelector('button[type="submit"]');
     const uploadFiles=[...(form.querySelector('input[type="file"]')?.files||[])];
-    if(uploadFiles.length>5||uploadFiles.reduce((sum,file)=>sum+file.size,0)>8*1024*1024){if(feedback)feedback.textContent='En fazla 5 dosya ve toplam 8 MB ekleyebilirsin.';return;}
+    if(uploadFiles.length>5||uploadFiles.reduce((sum,file)=>sum+file.size,0)>8*1024*1024){if(feedback){feedback.dataset.state='error';feedback.textContent='En fazla 5 dosya ve toplam 8 MB ekleyebilirsin.';}return;}
     const controls=[...form.querySelectorAll('input:not([type="file"]),textarea')];
     const fields={};
     controls.forEach((control,index)=>{const label=(control.closest('label')?.childNodes[0]?.textContent||'').trim()||('Alan '+(index+1));fields[label]=control.value.trim();});
     const body=new FormData(form);body.set('type',type);body.set('fields',JSON.stringify(fields));
     if(button)button.disabled=true;
-    if(feedback)feedback.textContent='Gönderiliyor…';
+    if(feedback){feedback.dataset.state='loading';feedback.textContent='Gönderiliyor…';}
     try{
       const response=await fetch('/api/requests',{method:'POST',body});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'Form gönderilemedi.');
-      if(feedback)feedback.textContent=result.discordSent?'Başvurun admin paneline ve Discord ekibine gönderildi.':'Başvurun admin paneline kaydedildi; Discord webhook bağlantısı henüz yapılmadı veya bildirim gönderilemedi.';
+      if(feedback){feedback.dataset.state='success';feedback.textContent=result.discordSent?'Başvurun admin paneline ve Discord ekibine gönderildi.':'Başvurun admin paneline kaydedildi; Discord webhook bağlantısı henüz yapılmadı veya bildirim gönderilemedi.';}
       form.reset();
       const attachmentList=form.querySelector('.attachment-list');if(attachmentList)attachmentList.textContent='İstersen birden fazla dosya seçebilirsin.';
-    }catch(error){if(feedback)feedback.textContent=error.message||'Form gönderilemedi. Lütfen tekrar dene.';}
+    }catch(error){if(feedback){feedback.dataset.state='error';feedback.textContent=error.message||'Form gönderilemedi. Lütfen tekrar dene.';}}
     finally{if(button)button.disabled=false;}
   });
 });
@@ -1349,11 +1350,13 @@ body.community-modal-open{overflow:hidden}
  const close=document.getElementById('communityModalClose');
  const links=[...document.querySelectorAll('.drawer-nav a[href^="#"]')];
  let active=null,placeholder=null;
- function closePanel(){
+ function closePanel(restoreFocus=true){
+   const wasOpen=backdrop.classList.contains('is-open');
    if(active&&placeholder){placeholder.parentNode.insertBefore(active,placeholder);placeholder.remove();}
    active=null;placeholder=null;content.innerHTML='';
    backdrop.classList.remove('is-open');backdrop.setAttribute('aria-hidden','true');
    document.body.classList.remove('community-modal-open');
+   if(wasOpen&&restoreFocus)document.getElementById('menuToggle')?.focus({preventScroll:true});
  }
  links.forEach(link=>{
    const id=link.getAttribute('href').slice(1);
@@ -1362,18 +1365,31 @@ body.community-modal-open{overflow:hidden}
      event.preventDefault();
      const target=document.getElementById(id);
      if(!target)return;
-     closePanel();
+     closePanel(false);
      placeholder=document.createComment('community-panel-placeholder');
      target.parentNode.insertBefore(placeholder,target);
      active=target;
+     const heading=target.querySelector('h3');
+     if(heading){heading.id=id+'-heading';backdrop.querySelector('.community-modal').setAttribute('aria-labelledby',heading.id);}
      content.appendChild(target);
      backdrop.classList.add('is-open');backdrop.setAttribute('aria-hidden','false');
      document.body.classList.add('community-modal-open');
+     backdrop.querySelector('.community-modal').scrollTop=0;
+     close.focus({preventScroll:true});
    });
  });
  close?.addEventListener('click',closePanel);
  backdrop?.addEventListener('click',e=>{if(e.target===backdrop)closePanel();});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&backdrop.classList.contains('is-open'))closePanel();});
+ document.addEventListener('keydown',e=>{
+   if(!backdrop.classList.contains('is-open'))return;
+   if(e.key==='Escape'){e.preventDefault();closePanel();return;}
+   if(e.key==='Tab'){
+     const items=[...backdrop.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),summary,a[href]')].filter(el=>el.getClientRects().length);
+     const first=items[0],last=items.at(-1);
+     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
+     else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}
+   }
+ });
 })();
 </script>
 
@@ -3334,5 +3350,6 @@ body.drawer-open>header{pointer-events:none}
 @media(max-height:520px){#sideDrawer .drawer-head{min-height:54px;padding:7px 15px}#sideDrawer .drawer-social{padding:6px 14px}}
 @media(prefers-reduced-motion:reduce){#sideDrawer,#drawerOverlay{transition:none}.kc-landed i{animation:none}}
 </style>
+<link rel="stylesheet" href="/site-polish.css">
 </body>
 </html>

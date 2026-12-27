@@ -1,0 +1,145 @@
+/* KINGTEAM shared interface: graphite surfaces, amber accents and restrained motion. */
+:root{
+  --kt-ui-bg:#11151b;--kt-ui-card:#191f28;--kt-ui-field:#0c1117;
+  --kt-ui-border:#36414e;--kt-ui-muted:#aab5c4;--kt-ui-text:#eef1f6;
+  --kt-ui-gold:#ffca6b;--kt-ui-gold-dark:#342819;
+}
+body{position:relative;isolation:isolate;background:#0c0f13}
+.kt-atmosphere{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;user-select:none;background:radial-gradient(ellipse at 50% 0%,#1c222a,#0c0f13 67%)}
+.kt-atmosphere::before,.kt-atmosphere::after{content:"";position:absolute;pointer-events:none;inset:-22%;will-change:transform}
+.kt-atmosphere::before{
+  background:radial-gradient(ellipse at 25% 40%,#b86e1d25 0,transparent 32%),radial-gradient(ellipse at 76% 28%,#455e7e35 0,transparent 38%),radial-gradient(ellipse at 63% 79%,#a64c1823 0,transparent 30%);
+  animation:ktAtmosphereDrift 24s ease-in-out infinite alternate;
+}
+.kt-atmosphere::after{
+  background-image:radial-gradient(2px 2px at 13% 23%,#ffce7a9e 90%,transparent),radial-gradient(2px 2px at 81% 77%,#ed94478c 90%,transparent),radial-gradient(1px 1px at 58% 52%,#fff2c59e 90%,transparent),radial-gradient(1px 1px at 35% 90%,#ffc16e95 90%,transparent);
+  background-size:330px 260px,430px 350px,270px 235px,390px 270px;
+  opacity:.48;animation:ktEmberDrift 35s linear infinite;
+}
+@keyframes ktAtmosphereDrift{from{transform:translate3d(-4%,2%,0) scale(1)}to{transform:translate3d(5%,-4%,0) scale(1.1)}}
+@keyframes ktEmberDrift{from{transform:translate3d(0,10%,0)}to{transform:translate3d(-4%,-12%,0)}}
+#home{isolation:isolate;overflow:hidden}
+#home::before{content:"";position:absolute;inset:-15%;z-index:0;pointer-events:none;opacity:.48;background:radial-gradient(ellipse at 70% 38%,#ce8b302c,transparent 42%),radial-gradient(ellipse at 25% 60%,#596d8626,transparent 37%);animation:ktAtmosphereDrift 18s ease-in-out infinite alternate}
+#home .hero-content,#home .hero-wipe{z-index:2}
+#home::after{z-index:1;pointer-events:none}
+main.wrap .panel,main.wrap>.feature-panel{background:linear-gradient(145deg,#171c23f5,#12171df0)!important;border-color:#343e49!important}
+.kt-shortcuts a{background:#181e26ed;border-color:#333e4a}
+footer.kingteam-footer{background:#0d1116e8;border-top:1px solid #323b47}
+body>header{background:#10151bef;border-color:#35404c;box-shadow:0 6px 26px #0003}
+/* Header actions have shared height, type scale, focus and spacing. */
+body>header .nav{column-gap:10px}
+body>header #steamArea{align-items:center!important;gap:8px!important;flex:0 1 auto;min-width:0}
+body>header #steamArea :is(.steam-profile,.steam-logout,#steamLogin,#headerCoinClaim),body>header #ktAdminButton{
+  min-height:42px;height:42px;border:1px solid #3c4857!important;border-radius:9px!important;
+  background:#1c232d!important;color:var(--kt-ui-text)!important;box-shadow:none!important;
+  padding:0 12px!important;font:700 13px/1.15 "Segoe UI",Arial,sans-serif!important;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+body>header #steamArea .steam-profile{max-width:155px;overflow:hidden;justify-content:flex-start}
+body>header #steamArea .steam-profile span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body>header #steamArea .steam-profile img{width:28px;height:28px;border-radius:7px;border:1px solid #697686}
+body>header #steamArea #headerCoinClaim{border-color:#b78a455e!important;background:#282117!important;color:#ffd180!important;min-width:114px!important;overflow:hidden}
+body>header #headerCoinClaim .header-coin-symbol{width:25px;height:25px;flex:none;border:1px solid #dbad59;background:#ffc65b19;color:#ffd177;box-shadow:none;font-size:14px}
+body>header #headerCoinClaim .header-coin-total{align-items:flex-start;min-width:0;gap:2px}
+body>header #headerCoinClaim .header-coin-total b{font-size:14px;line-height:1.05;font-variant-numeric:tabular-nums}
+body>header #headerCoinClaim .header-coin-total small{color:#c9b28d;font-size:8px;letter-spacing:.9px}
+body>header #ktAdminButton{color:#181208!important;background:#ffca6b!important;border-color:#ffca6b!important}
+body>header #steamArea :is(.steam-profile,.steam-logout,#steamLogin,#headerCoinClaim):hover,body>header #ktAdminButton:hover{border-color:#e4b86a!important;transform:translateY(-1px);filter:brightness(1.08)}
+body>header #steamArea button:disabled{opacity:.55;cursor:wait;transform:none}
+body>header #ktAdminButton[hidden]{display:none!important}
+/* Community forms are a single, clean dialog surface. */
+.community-modal-backdrop,.profile-modal-backdrop,.vip-detail-backdrop,.promo-entry-backdrop,.finder-profile-modal,.finder-invite-modal,.vip-switch-confirm-backdrop,.kt-confirm-overlay{
+  background:#05080cce;backdrop-filter:blur(7px);
+}
+:is(.community-modal,.profile-modal,.vip-detail-modal,.promo-entry-card,.finder-profile-box,.finder-invite-box,.vip-switch-confirm,.kt-confirm-card,.kt-vip-confirm,.kc-panel){
+  color:var(--kt-ui-text)!important;background:linear-gradient(150deg,#1a2029,#10151b 75%)!important;
+  border:1px solid #414b58!important;border-radius:16px!important;box-shadow:0 22px 80px #000a!important;
+  font-family:"Segoe UI",Arial,sans-serif;scrollbar-width:thin;scrollbar-color:#4c5968 transparent;
+}
+.community-modal{width:min(600px,100%);padding:26px!important;max-height:calc(100dvh - 30px);overflow-y:auto}
+#communityModalContent>.tool-card{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;min-width:0}
+#communityModalContent .tool-card>h3{display:flex;align-items:center;gap:12px;color:var(--kt-ui-text);font-size:23px;letter-spacing:-.5px;line-height:1.2;margin:0 48px 11px 0}
+.kt-dialog-icon{display:inline-grid;place-items:center;width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:#f7bd5420;border:1px solid #f7bd5444;color:var(--kt-ui-gold);font-size:23px;font-family:"Segoe UI Symbol","Segoe UI",sans-serif}
+#communityModalContent .tool-card>p{font-size:14px;line-height:1.55;color:var(--kt-ui-muted);margin:0 0 24px;max-width:90%}
+#communityModalContent form.local-form{gap:16px}
+#communityModalContent .local-form>label{gap:7px;font-size:14px;font-weight:650;color:#dce3ec}
+:is(.community-modal,.promo-entry-card,.finder-profile-box,.finder-invite-box,.kt-admin-box,.kt-admin-gate-card) :is(input:not([type=radio]):not([type=checkbox]),textarea,select){
+  color:var(--kt-ui-text);background:var(--kt-ui-field);border:1px solid var(--kt-ui-border);border-radius:9px;
+  font:400 14px/1.5 "Segoe UI",Arial,sans-serif;box-shadow:none;min-width:0;color-scheme:dark;
+}
+#communityModalContent :is(input:not([type=file]),textarea){width:100%;padding:11px 13px;min-height:46px}
+#communityModalContent textarea{min-height:106px;resize:vertical}
+#communityModalContent :is(input,textarea)::placeholder{color:#79869a}
+#communityModalContent :is(input,textarea):focus{outline:0!important;border-color:var(--kt-ui-gold);box-shadow:0 0 0 3px #ffc66b20}
+#communityModalContent .attachment-field{margin:0;padding:15px;border:1px dashed #566476;border-radius:11px;background:#111720;color:#dae2ed}
+#communityModalContent .attachment-field input{display:block;width:100%;margin:9px 0 0;padding:7px;min-height:46px;font-size:13px;cursor:pointer}
+#communityModalContent .attachment-field input::file-selector-button{background:#303b4b;border:1px solid #4a5b70;border-radius:6px;color:#eef1f7;padding:8px 12px;margin-right:10px;font-weight:650;cursor:pointer}
+#communityModalContent .attachment-list{font-size:12px;color:#9faec1;margin-top:9px;line-height:1.5}
+#communityModalContent .local-form>button[type=submit]{justify-self:stretch;width:100%;min-height:48px;padding:12px 17px;border:1px solid #ffca6b;border-radius:9px;background:#ffca6b;color:#201707;font:800 14px "Segoe UI",Arial,sans-serif;box-shadow:0 5px 18px #c78c2520;cursor:pointer}
+#communityModalContent .local-form>button[type=submit]:hover{background:#ffd58e}
+#communityModalContent .local-form>button:disabled{cursor:wait;opacity:.65}
+#communityModalContent .form-feedback{font-size:12px;color:#aab5c4;line-height:1.55;padding:10px 12px;background:#0c1117;border:1px solid #303946;border-radius:8px}
+#communityModalContent .form-feedback[data-state=success]{color:#b5eccb;border-color:#346248;background:#11271e}
+#communityModalContent .form-feedback[data-state=error]{color:#ffc1ba;border-color:#7e4241;background:#2b1a1d}
+#communityModalContent .form-feedback[data-state=loading]{color:#ffcf80}
+#communityModalContent .faq-card details{border:1px solid #394554;background:#121922;border-radius:9px;margin:10px 0;padding:0 14px}
+#communityModalContent .faq-card summary{padding:14px 0;font-size:14px;color:#e4eaf2;cursor:pointer}
+#communityModalContent .faq-card details p{font-size:13px;line-height:1.6;color:var(--kt-ui-muted);padding:0 0 14px;margin:0}
+:is(.community-modal-close,.profile-close,.vip-detail-close,.finder-profile-close,.finder-invite-close,#promoEntryClose){
+  display:grid!important;place-items:center!important;width:36px!important;height:36px!important;right:14px!important;top:14px!important;
+  padding:0!important;border:1px solid #435063!important;background:#26303e!important;color:#dce5f2!important;border-radius:9px!important;font:400 25px/1 "Segoe UI",Arial,sans-serif!important;
+}
+:is(.community-modal-close,.profile-close,.vip-detail-close,.finder-profile-close,.finder-invite-close,#promoEntryClose):hover{background:#344257!important;color:white!important;border-color:#687a91!important}
+:is(.profile-modal,.vip-detail-modal,.promo-entry-card,.finder-profile-box,.finder-invite-box) :is(h2,h3){color:#f2f5f8}
+:is(.profile-modal,.vip-detail-modal,.promo-entry-card,.finder-profile-box,.finder-invite-box) p{color:var(--kt-ui-muted)}
+.profile-modal :is(.player-card,.player-stat,.transaction-stat,.coin-history,.kingcoin-shop),.vip-detail-modal :is(.vip-detail-prices>div,.vip-checkout-package-info,.vip-payment-choice),.finder-profile-stats span,.finder-invite-box textarea,.finder-inbox-panel,.finder-expanded-inner{
+  background:#101720!important;border:1px solid #354253!important;border-radius:10px!important;
+}
+.vip-detail-modal .vip-payment-choice.is-selected{border-color:#d5a857!important;background:#302719!important}
+.vip-detail-modal .vip-detail-tabs{border-color:#36414e}
+.vip-detail-modal .vip-detail-tabs button{color:#bdc8d7}
+.vip-detail-modal .vip-detail-tabs button.active{color:#ffcf7e;border-color:#ffca6b}
+#vipPaymentContinue,.promo-entry-card #kingCoinPromoRedeem,.finder-invite-box button[type=submit]{
+  background:#ffca6b!important;color:#201707!important;border:1px solid #ffca6b!important;border-radius:9px!important;box-shadow:none!important;text-shadow:none!important;
+}
+#vipPaymentContinue:disabled,.promo-entry-card #kingCoinPromoRedeem:disabled{opacity:.55!important;cursor:not-allowed}
+:is(.profile-modal,.vip-detail-modal,.finder-profile-box,.finder-invite-box,.promo-entry-card){max-height:calc(100dvh - 26px);overflow-y:auto}
+.kc-panel{overflow:hidden auto}
+.kc-panel .kc-top{background:#1a222d;border-color:#35414f}
+.kc-panel .kc-banner{background:radial-gradient(ellipse at 80% 60%,#ca8e2530,transparent 56%)}
+.kt-confirm-card p,.vip-switch-confirm p{color:#b4c0ce}
+.kt-confirm-card .kt-confirm-cancel,.vip-switch-confirm-actions button:first-child{background:#26303e;border-color:#435063;color:#f0f4fa}
+.kt-confirm-card .kt-confirm-delete,.vip-switch-confirm-actions button:last-child{background:#ffc86c;border-color:#ffc86c;color:#1f1709}
+.kt-admin-gate-card,.kt-admin-box{border-color:#414b58}
+.community-modal-backdrop.is-open .community-modal,.profile-modal-backdrop.is-open .profile-modal,.vip-detail-backdrop.is-open .vip-detail-modal,.promo-entry-backdrop.open .promo-entry-card,.finder-profile-modal:not([hidden]) .finder-profile-box,.finder-invite-modal:not([hidden]) .finder-invite-box,#ktAdminOverlay:not([hidden]) .kt-admin-box{animation:ktDialogIn .22s ease-out both}
+@keyframes ktDialogIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:1240px){
+ body>header .nav>nav{order:4;flex:1 0 100%!important;justify-content:space-between!important}
+}
+@media(max-width:650px){
+ body>header #steamArea{gap:5px!important}
+ body>header #steamArea :is(.steam-profile,.steam-logout,#steamLogin,#headerCoinClaim),body>header #ktAdminButton{height:36px;min-height:36px;font-size:11px!important;padding:0 8px!important;border-radius:7px!important}
+ body>header #steamArea .steam-profile{max-width:40px;padding:0 6px!important}
+ body>header #steamArea .steam-profile span{display:none}
+ body>header #steamArea .steam-profile img{width:24px;height:24px}
+ body>header #steamArea #headerCoinClaim{min-width:88px!important}
+ body>header #headerCoinClaim .header-coin-total b{font-size:12px}
+ body>header #headerCoinClaim .header-coin-symbol{width:21px;height:21px}
+ .community-modal{padding:18px!important;max-height:calc(100dvh - 18px);border-radius:13px!important}
+ #communityModalContent .tool-card>h3{font-size:20px;gap:10px;margin-right:39px}
+ #communityModalContent .tool-card>p{font-size:13px;margin-bottom:18px}
+ #communityModalContent .local-form>label{font-size:13px}
+ #communityModalContent :is(input:not([type=file]),textarea){font-size:16px}
+ .kt-dialog-icon{width:40px;height:40px;flex-basis:40px;font-size:20px}
+}
+@media(max-width:480px){
+ body>header #ktAdminButton{display:none!important}
+ body>header .nav{gap:7px!important}
+ body>header #steamArea{flex-wrap:wrap!important}
+ .kt-atmosphere::after{opacity:.28}
+}
+@media(prefers-reduced-motion:reduce){
+ .kt-atmosphere::before,.kt-atmosphere::after,#home::before,:is(.community-modal,.profile-modal,.vip-detail-modal,.promo-entry-card,.finder-profile-box,.finder-invite-box,.kt-admin-box){animation:none!important;will-change:auto}
+}
+body>header #steamArea .steam-profile:not(:has(img))::before{content:"♟";font-size:18px;color:#e6cf9e}
